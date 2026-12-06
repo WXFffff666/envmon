@@ -56,7 +56,7 @@
 | D1 | 电源灯 | D2 绿灯常亮 | 插 USB-C |
 | D2 | 电流 | 空载 30–60mA | USB 电流表（可选） |
 | D3 | 串口枚举 | 设备管理器出现 COM 口 | Win10+ 免驱 |
-| D4 | I²C 自检 | 串口三行全 `ok` | `[i2c] SHT40 ok \| SGP40 ok \| OLED ok` |
+| D4 | I²C 自检 | 日志出现 sht4x / sgp4x / ssd1306_i2c 三行 | `python -m esphome logs display.yaml` 里搜 `[C][sht4x]` `[C][sgp4x]` `[C][ssd1306_i2c]` |
 | D5 | 屏点亮 | 显示 `EnvMon booting` 后进主界面 | 仅 A 版 |
 | D6 | 按键 | 短按切页，3 页循环 | A 版；B 版看串口日志 |
 | D7 | 长按重置 | 按住 5s 后 WiFi 清空、进配网 | 串口打印 `factory reset` |

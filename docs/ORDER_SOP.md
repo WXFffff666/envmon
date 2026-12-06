@@ -121,14 +121,21 @@ EDA 自动生成，选「从 EDA 带入」即可。
 3. 上传 `firmware/.pio/build/display/firmware.bin`
 4. 完成
 
-### 方式 B：本地 PlatformIO（需装在 D 盘）
+### 方式 B：本地 ESPHome（推荐，工具链装在 D 盘）
 ```powershell
-# 先把工具链指到 D 盘，否则会写进 C:\Users\你\.platformio（约 600MB）
-setx PLATFORMIO_CORE_DIR "D:\pio"
-# 新开一个终端让它生效，然后
+# 一次性：把 3GB 工具链指到 D 盘
+setx ESPHOME_ESP_IDF_PREFIX "D:\esphome\idf"
+setx ESPHOME_DATA_DIR "D:\esphome\data"
+# 关掉终端重开后
+
+python -m pip install --target D:\esphome\pylib esphome
+$env:PYTHONPATH = "D:\esphome\pylib"
+
 cd iot-env-monitor\firmware
-pio run -e display -t upload
+copy secrets.yaml.example secrets.yaml   # 填 WiFi + 巴法云 UID
+python -m esphome run display.yaml
 ```
+详细步骤见 `docs/SETUP_WINDOWS.md`。
 
 ---
 
@@ -201,7 +208,7 @@ enclosure/out/feet_x4.stl           四个脚垫
 | 券选不了 | 尺寸>10cm / 数量≠5 / 拼板 / 非绿油 / 非 OSP / 加了阻抗 | 逐项对照第 2 步表格 |
 | 插 USB 无反应 | CC1/CC2 没接 5.1k | 改板；飞线两个 5.1k 到 GND 也能救 |
 | 串口看不到 | 用了 USB-C 6P 座（无数据脚）/ 用了纯充电线 | 换 16P 座 + 数据线 |
-| 屏不亮 | I2C 地址不是 0x3C / SDA SCL 接反 / 上拉没装 | 串口看 `[i2c]` 自检输出 |
+| 屏不亮 | I2C 地址不是 0x3C / SDA SCL 接反 / 上拉没装 | 日志看 `[C][ssd1306_i2c]` |
 | 温度比实际高 2–3℃ | 传感器离主控太近 / 外壳密闭 | 检查布局；确认进气孔没被挡 |
 | 米家看不到设备 | 主题名后缀不是 004 / 没在米家「其他平台设备」里添加巴法 | 检查主题名 |
 | 时间一直 `--:--` | 学校网络封了 NTP 123 端口 | 换 `ntp.aliyun.com`（已默认）；或手机热点验证 |

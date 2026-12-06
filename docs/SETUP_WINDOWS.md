@@ -31,7 +31,7 @@ setx ESPHOME_DATA_DIR "D:\esphome\data"
 # ESP-IDF 工具链缓存 → D 盘（这行最关键，省 3GB C 盘）
 setx ESPHOME_ESP_IDF_PREFIX "D:\esphome\idf"
 
-# PlatformIO 核心目录 → D 盘（如果用 PlatformIO 路线）
+# PlatformIO 核心目录 → D 盘（仅在改用 PlatformIO 时需要；本项目用 ESPHome）
 setx PLATFORMIO_CORE_DIR "D:\pio"
 
 # 建目录

@@ -110,7 +110,7 @@ esp32:
 - ESP-IDF 启动更快、RAM 占用更少（ESP32-C3 只有 400KB SRAM，省下来给 display buffer 用）
 - 原生 USB Serial/JTAG 支持更完整
 
-代价：首次编译要下载 ESP-IDF 工具链（约 1GB）。已在文档里写明设 `PLATFORMIO_CORE_DIR` 到 D 盘。
+代价：首次编译要下载 ESP-IDF 5.5.6 工具链（**实测 3,028 MB**）。已写进 `docs/SETUP_WINDOWS.md`：设 `ESPHOME_ESP_IDF_PREFIX=D:\esphome\idf` 就能把它挪出 C 盘。
 
 ---
 
