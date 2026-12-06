@@ -1,0 +1,31 @@
+# 编译产物
+.esphome/
+.pio/
+*.bin
+!docs/*.bin
+*.elf
+*.map
+
+# 密钥 —— 绝不提交
+secrets.yaml
+!secrets.yaml.example
+
+# 生成脚本的依赖
+.deps/
+__pycache__/
+*.pyc
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 临时
+*.tmp
+*.log
+
+# 3D 打印切片产物（STL 本身要提交，这些不要）
+enclosure/out/*.gcode
+enclosure/out/*.3mf

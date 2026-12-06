@@ -1,0 +1,272 @@
+# ============================================================================
+#  EnvMon · 带屏版（0.96" SSD1306 / 128x64）
+#  ESP32-C3-MINI-1-N4
+#
+#  这份配置全部复用 ESPHome 官方组件，没有一行自写驱动：
+#    sensor: sht4x   → 温湿度（官方组件，含 CRC 校验与加热器控制）
+#    sensor: sgp4x   → VOC Index（官方组件，内置 Sensirion Gas Index 算法）
+#    display: ssd1306_i2c → OLED（官方组件）
+#    time: sntp      → 网络对时（官方组件）
+#    mqtt            → 巴法云（用 client_id = 私钥，官方支持）
+#
+#  编译：  esphome run firmware/display.yaml
+#  说明：  需要先复制 secrets.yaml.example 为 secrets.yaml 并填值
+# ============================================================================
+
+substitutions:
+  device_name: envmon-d
+  friendly_name: "EnvMon 带屏版"
+  # 巴法云：主题前缀，后缀 004 是"温湿度传感器"品类，米家/小爱才认
+  bemfa_topic_env: "envmon004"
+  bemfa_topic_voc: "envvoc"
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+  # ESP32-C3 用单核 RISC-V，够跑这些组件
+  on_boot:
+    - priority: -100
+      then:
+        - logger.log: "EnvMon display boot done"
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf        # ESP-IDF 比 Arduino 省内存、启动更快
+    version: recommended
+
+# ---------------------------------------------------------------- 日志 / OTA / API
+logger:
+  level: INFO
+  # 原生 USB 走 USB Serial/JTAG，不需要 CH340
+  hardware_uart: USB_SERIAL_JTAG
+
+ota:
+  - platform: esphome
+
+api:
+  encryption:
+    key: !secret api_key
+
+web_server:
+  port: 80
+  version: 3
+
+# ---------------------------------------------------------------- WiFi
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # 连不上时开热点，手机连上来配网（SSID 见下）
+  ap:
+    ssid: "EnvMon-Setup"
+    password: "envmon123"
+  power_save_mode: light
+
+captive_portal:
+
+# ---------------------------------------------------------------- I²C 总线
+# 100kHz 足够（SHT40/SGP40/OLED 都不需要高速），走线更好做
+i2c:
+  sda: GPIO4
+  scl: GPIO5
+  frequency: 100kHz
+  scan: true
+
+# ---------------------------------------------------------------- 时间
+time:
+  - platform: sntp
+    id: sntp_time
+    timezone: Asia/Shanghai
+    servers:
+      - ntp.aliyun.com
+      - cn.pool.ntp.org
+      - 0.pool.ntp.org
+    on_time_sync:
+      - logger.log: "SNTP synced"
+
+# ---------------------------------------------------------------- 传感器
+sensor:
+  # --- SHT40 温湿度（官方组件）
+  - platform: sht4x
+    temperature:
+      name: "T 温度"
+      id: temp
+      accuracy_decimals: 2
+      filters:
+        - sliding_window_moving_average:
+            window_size: 5
+            send_every: 1
+    humidity:
+      name: "H 湿度"
+      id: humi
+      accuracy_decimals: 1
+      filters:
+        - sliding_window_moving_average:
+            window_size: 5
+            send_every: 1
+    precision: High
+    update_interval: 10s
+
+  # --- SGP40 VOC Index（官方组件，内部跑 Sensirion Gas Index 算法）
+  #     开机的几十分钟输出会偏低/为 0，属正常基线学习
+  - platform: sgp4x
+    voc_index:
+      name: "VOC"
+      id: voc
+      accuracy_decimals: 0
+    update_interval: 10s
+
+  # --- 诊断
+  - platform: wifi_signal
+    name: "WiFi Signal"
+    update_interval: 60s
+  - platform: uptime
+    name: "Uptime"
+    update_interval: 60s
+
+# ---------------------------------------------------------------- OLED
+# 官方 ssd1306_i2c 组件；字体用 ESPHome 自带字体文件（不额外下载）
+font:
+  - file: "gfonts://Roboto"
+    id: font_time
+    size: 22
+  - file: "gfonts://Roboto"
+    id: font_label
+    size: 10
+  - file: "gfonts://Roboto"
+    id: font_big
+    size: 26
+
+display:
+  - platform: ssd1306_i2c
+    model: "SSD1306 128x64"
+    address: 0x3C
+    update_interval: 1s
+    lambda: |-
+      // ---------- 顶栏：时间（每秒刷新，SNTP 未同步时显示 --:--）
+      char tbuf[16];
+      auto now = id(sntp_time).now();
+      if (now.is_valid()) {
+        snprintf(tbuf, sizeof(tbuf), "%02d:%02d:%02d",
+                 now.hour, now.minute, now.second);
+      } else {
+        snprintf(tbuf, sizeof(tbuf), "--:--:--");
+      }
+      it.printf(0, 0, id(font_time), "%s", tbuf);
+
+      char dbuf[16];
+      if (now.is_valid()) {
+        snprintf(dbuf, sizeof(dbuf), "%02d/%02d", now.month, now.day_of_month);
+      } else {
+        snprintf(dbuf, sizeof(dbuf), "--/--");
+      }
+      it.printf(92, 2, id(font_label), "%s", dbuf);
+      it.line(0, 24, 127, 24);
+
+      // ---------- 主体：大字温度 + 湿度 + VOC
+      if (id(temp).has_state()) {
+        it.printf(0, 28, id(font_big), "%.1f", id(temp).state);
+        it.printf(62, 36, id(font_label), "C");
+      } else {
+        it.printf(0, 28, id(font_big), "--.-");
+      }
+
+      if (id(humi).has_state()) {
+        it.printf(88, 28, id(font_label), "%.0f%%RH", id(humi).state);
+        // 湿度条 0-100% 映射到 40px
+        int w = (int)(id(humi).state * 0.4f);
+        if (w < 0) w = 0;
+        if (w > 40) w = 40;
+        it.rectangle(88, 40, 40, 6);
+        it.filled_rectangle(89, 41, w, 4);
+      }
+
+      if (id(voc).has_state()) {
+        int v = (int)id(voc).state;
+        const char *label = "GOOD";
+        if (v <= 0)        label = "WARMUP";
+        else if (v < 80)   label = "GOOD";
+        else if (v < 150)  label = "FAIR";
+        else if (v < 250)  label = "POOR";
+        else if (v < 400)  label = "BAD";
+        else               label = "VERY BAD";
+        it.printf(0, 54, id(font_label), "VOC %d %s", v, label);
+      } else {
+        it.printf(0, 54, id(font_label), "VOC warming up");
+      }
+
+# ---------------------------------------------------------------- 米家（巴法云）
+# 巴法云要求：
+#   · client_id = 控制台私钥 UID
+#   · 用户名密码可空
+#   · 温湿度走 "主题/up"，payload 是 "#温度#湿度" 旧式格式
+#   · QoS 只能用 0 或 1，用 2 会被强制下线
+mqtt:
+  broker: bemfa.com
+  port: 9501
+  client_id: !secret bemfa_uid
+  username: ""
+  password: ""
+  # 巴法云不做 HA discovery，关掉省带宽
+  discovery: false
+  # 60s 一次，米家侧看起来足够实时
+  on_connect:
+    - logger.log: "Bemfa MQTT connected"
+
+# 定时把温湿度推给米家；VOC 单独走普通主题给折线图
+interval:
+  - interval: 60s
+    then:
+      - if:
+          condition:
+            lambda: return id(temp).has_state() && id(humi).has_state();
+          then:
+            - mqtt.publish:
+                topic: "${bemfa_topic_env}/up"
+                payload: !lambda |-
+                  char buf[32];
+                  snprintf(buf, sizeof(buf), "#%.1f#%.0f",
+                           id(temp).state, id(humi).state);
+                  return std::string(buf);
+            - mqtt.publish:
+                topic: "${bemfa_topic_voc}/up"
+                payload: !lambda |-
+                  char buf[96];
+                  snprintf(buf, sizeof(buf),
+                           "{\"t\":%.1f,\"h\":%.0f,\"voc\":%d}",
+                           id(temp).state, id(humi).state,
+                           id(voc).has_state() ? (int)id(voc).state : 0);
+                  return std::string(buf);
+
+# ---------------------------------------------------------------- 状态灯
+# 蓝灯：未联网快闪 / 联网未上云慢闪 / 一切正常常亮
+# ESPHome 用 status_led 组件就够了，不用写代码
+status_led:
+  pin:
+    number: GPIO6
+    inverted: false
+
+# ---------------------------------------------------------------- 按键
+# KEY1 短按没用（屏只有一页），留着做 OTA 触发；KEY2 长按清配网
+binary_sensor:
+  - platform: gpio
+    pin:
+      number: GPIO1
+      mode: INPUT_PULLUP
+      inverted: true
+    name: "配网按键"
+    filters:
+      - delayed_on: 50ms
+    on_multi_click:
+      - timing:
+          - ON for at least 5s
+        then:
+          - logger.log: "Factory reset: clearing WiFi"
+          - button.press: factory_reset_btn
+
+button:
+  - platform: factory_reset
+    id: factory_reset_btn
+    name: "恢复出厂"
+  - platform: restart
+    name: "重启"

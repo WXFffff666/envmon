@@ -1,0 +1,79 @@
+{
+  "units": "mm",
+  "params": {
+    "wall": 1.8,
+    "fit": 0.35,
+    "corner_radius": 3.0,
+    "pcb": [
+      61.0,
+      41.0,
+      1.6
+    ],
+    "mount_inset": 2.5,
+    "stud_h": 5.0,
+    "stud_r": 2.4,
+    "pilot_diameter": 2.2,
+    "pilot_depth": 4.5,
+    "ledge_depth": 1.0,
+    "ledge_gap": 0.3
+  },
+  "outer_mm": [
+    65.3,
+    45.3,
+    19.8
+  ],
+  "A_display": {
+    "outer": [
+      65.3,
+      45.3,
+      21.6
+    ],
+    "oled_module": [
+      27.3,
+      27.3
+    ],
+    "window_glass": [
+      26.0,
+      19.0
+    ],
+    "window_face": "top",
+    "clamp_posts": 4,
+    "sensor_vents": 10,
+    "side_slits": 2,
+    "buttons": 3,
+    "note": "模块藏在顶盖背面，由 4 柱夹持，前脸只见 26x19 玻璃窗"
+  },
+  "B_noscreen": {
+    "outer": [
+      65.3,
+      45.3,
+      21.6
+    ],
+    "grille_holes": 23,
+    "side_slits": 2,
+    "buttons": 1
+  },
+  "prints": {
+    "material": "PETG 优先；PLA+ 可用但脆",
+    "layer_height": 0.2,
+    "infill": "20%",
+    "perimeters": 3,
+    "supports": "两个底壳需要（USB/按键孔悬空）；两个顶盖不需要",
+    "orientation": "顶盖正面朝下打，表面最好看"
+  },
+  "assembly": [
+    "PCB 落入 4 螺柱，M2x5 自攻 4 颗从上方锁紧",
+    "OLED 模块从顶盖背面压入 4 个卡位柱之间（可点少量热熔胶）",
+    "顶盖凸环对准底壳台阶垂直压下，四周 0.3mm 间隙",
+    "SHT40/SGP40 一侧对准顶盖 10 个进气孔，勿被排线遮挡",
+    "传感器下方不要贴胶带，保持与外界通气"
+  ],
+  "checks": [
+    "A 顶盖顶视：26.0x19.0 显示窗 + 10 个 Ø2 进气孔 + 4 个内侧卡柱",
+    "B 顶盖顶视：23 个 Ø2 格栅孔",
+    "右侧面 3 个 Ø3.6 按键孔，间距 9mm",
+    "右侧面 USB-C 9.6x3.8，插头能插到底且不顶壳",
+    "后侧 2 条 16x2.4 狭缝与顶盖进气孔形成对流",
+    "底壳 4 个 Ø2.2 自攻盲孔，M2x5 能咬住且不穿透底壁"
+  ]
+}
