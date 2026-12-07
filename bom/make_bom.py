@@ -1,13 +1,23 @@
 # -*- coding: utf-8 -*-
 """
-EnvMon v2 · BOM 生成器（实时价格核验）
+EnvMon v2 · BOM 生成器（实时价格核验 + 位号对账）
 
 档位：
-  base      基础板（必要功能：温湿度 + VOC + 时钟 + 米家）
-  gas       燃气扩展板（MiCS-5524，可选）
-  water     水位扩展（电极 + 座，几乎免费，可选）
+  base       基础板（必要功能：温湿度 + VOC + 时钟 + 米家）
+  base_wifi6 同 base，主控换 ESP32-C6（WiFi 6 原生）
+  gas        燃气扩展板（MiCS-5524，可选）
+  co2        真 CO2 扩展板（STCC4，可选）
+  thermo     独立温湿度计
+  water      水位（不单独打板）
 
-价格每次运行都从嘉立创 SMT 接口重新抓，不写死。
+两条硬约束（都是踩过坑才补上的）：
+  1) 每一行都必须有 Designator。嘉立创 SMT 上传 BOM 时空位号会
+     直接匹配失败；早期版本 IC/接插件行的位号是空的，等于白填。
+  2) 位号集合必须和 hardware/out/netlist.json 完全一致。早期版本
+     给 10k 电阻写了 R9/R10/R11/R12，但板上只有 R9——多出的三个
+     位号在贴片清单里找不到位置，下单会卡住。
+
+价格每次运行都从嘉立创 SMT 接口重新抓（6 小时缓存），不写死。
 """
 import os
 import sys
@@ -17,92 +27,119 @@ import time
 import urllib.request
 
 BASE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(BASE, ".."))
+NETLIST = os.path.join(ROOT, "hardware", "out", "netlist.json")
 API = ("https://jlcpcb.com/api/overseas-pcb-order/v1/shoppingCart/"
        "smtGood/selectSmtComponentList")
 
-# ---------------- 基础板元件
-# (名称, LCSC, 封装, 说明, 焊点数)
+# ---------------- 表格式
+# 元件: (型号, LCSC, 封装, 位号列表, 每颗焊点数, 说明)
+# 阻容: (值,   位号列表, 封装, LCSC, 说明)   —— 每颗 2 个焊点
+# 位号一律写全，不再靠"数量"猜。
+
+# ---------------- 基础板（EnvMon 带屏 / 无屏共用同一块 PCB）
 BASE_PARTS = [
-    ("ESP32-C3-MINI-1-N4", "C2838502", "SMD,16.6x13.2mm", "主控 WiFi+BLE5+原生USB", 53),
-    ("SHT40-AD1B-R2",      "C2909890", "DFN-4_L1.5-W1.5-P0.8", "温湿度 ±0.2C/±1.8%RH", 4),
-    ("SGP40-D-R4",         "C2874215", "DFN-6_L2.4-W2.4-P0.8", "VOC Index 0-500", 6),
-    ("ME6211C33M5G-N",     "C82942",   "SOT-23-5", "3.3V/500mA LDO", 5),
-    ("SRV05-4.TCT",        "C13612",   "SOT-23-6", "USB ESD 保护", 6),
-    ("KH-TYPE-C-16P",      "C709357",  "USB-C-SMD_16P", "USB-C 母座（必须16P）", 16),
-    ("PZ254V-12-4P",       "C492419",  "HDR-TH_4P-P2.54", "J2 OLED 排母座", 4),
-    ("PZ254V-11-02P",      "C492401",  "HDR-TH_2P-P2.54", "J4 水位电极座", 2),
-    ("TS-1187B-C",         "C405945",  "SW-SMD_4P-L4.8-W4.8", "SW1 翻页 / SW2 配网", 8),
-    ("KT-0603B",           "C2288",    "LED-0603", "D1 状态蓝灯", 2),
-    ("KT-0603G",           "C12624",   "LED-0603", "D2 电源绿灯", 2),
+    ("ESP32-C3-MINI-1-N4", "C2838502", "SMD,16.6x13.2mm", ["U1"], 53,
+     "主控 WiFi+BLE5+原生USB"),
+    ("SHT40-AD1B-R2", "C2909890", "DFN-4_L1.5-W1.5-P0.8", ["U2"], 4,
+     "温湿度 ±0.2C/±1.8%RH"),
+    ("SGP40-D-R4", "C2874215", "DFN-6_L2.4-W2.4-P0.8", ["U3"], 6,
+     "VOC Index 0-500"),
+    ("ME6211C33M5G-N", "C82942", "SOT-23-5", ["U4"], 5,
+     "3.3V/500mA LDO"),
+    ("SRV05-4.TCT", "C13612", "SOT-23-6", ["U5"], 6,
+     "USB ESD 保护"),
+    ("KH-TYPE-C-16P", "C709357", "USB-C-SMD_16P", ["J1"], 16,
+     "USB-C 母座（必须 16P）"),
+    ("PZ254V-12-4P", "C492419", "HDR-TH_4P-P2.54", ["J2"], 4,
+     "J2 OLED 排母座"),
+    ("2.54-2*4", "C2977588", "HDR-TH_2x4P-P2.54", ["J3"], 8,
+     "J3 扩展口（燃气/水位/CO2 共用）"),
+    ("PZ254V-11-02P", "C492401", "HDR-TH_2P-P2.54", ["J4"], 2,
+     "J4 水位电极座"),
+    ("TS-1187B-C", "C405945", "SW-SMD_4P-L4.8-W4.8", ["SW1", "SW2"], 4,
+     "SW1 翻页 / SW2 配网"),
+    ("KT-0603B", "C2288", "LED-0603", ["D1"], 2,
+     "D1 状态蓝灯"),
+    ("KT-0603G", "C12624", "LED-0603", ["D2"], 2,
+     "D2 电源绿灯"),
 ]
 
-# J3 扩展口（2x4P），基础板上焊
-J3 = ("2.54-2*4", "C2977588", "HDR-TH_2x4P-P2.54",
-      "J3 扩展口（燃气/水位/CO2 共用）", 8)
-
-# 基础阻容 (值, 位号列表, 封装, LCSC, 说明)
+# 基础阻容。10k 只有 R9（EN 上拉）；按键用芯片内部上拉，没有外挂电阻。
 PASSIVES = [
-    ("5.1k",  ["R7", "R8"],           "R0603", "C23186", "USB-C CC 下拉，缺了不通电"),
-    ("22R",   ["R1", "R2"],           "R0603", "C23345", "USB D+/D- 串阻"),
-    ("4.7k",  ["R3", "R4"],           "R0603", "C23162", "I2C 上拉"),
-    ("1k",    ["R5", "R6"],           "R0603", "C21190", "LED 限流"),
-    ("10k",   ["R9", "R10", "R11", "R12"], "R0603", "C25804", "EN 上拉 + 按键上拉"),
-    ("100nF", ["C1", "C4", "C5", "C7"],     "C0603", "C14663", "去耦"),
-    ("1uF",   ["C2", "C6"],           "C0603", "C15849", "LDO 输入/输出"),
-    ("10uF",  ["C3", "C8"],           "C0603", "C19702", "电源储能"),
+    ("5.1k", ["R7", "R8"], "R0603", "C23186", "USB-C CC 下拉，缺了不通电"),
+    ("22R", ["R1", "R2"], "R0603", "C23345", "USB D+/D- 串阻"),
+    ("4.7k", ["R3", "R4"], "R0603", "C23162", "I2C 上拉（全板只装这一组）"),
+    ("1k", ["R5", "R6"], "R0603", "C21190", "LED 限流"),
+    ("10k", ["R9"], "R0603", "C25804", "EN 上拉（按键走内部上拉）"),
+    ("100nF", ["C1", "C4", "C5", "C7"], "C0603", "C14663", "去耦"),
+    ("1uF", ["C2", "C6"], "C0603", "C15849", "LDO 输入/输出"),
+    ("10uF", ["C3", "C8"], "C0603", "C19702", "电源储能"),
 ]
 
-# ---------------- WiFi 6 版基础板（ESP32-C6 主控）
-# 与 base 唯一区别：主控从 ESP32-C3 换成 ESP32-C6。
+# ---------------- WiFi 6 版（与 base 同一块 PCB，只换主控）
 #   ESP32-C3-MINI-1-N4   C2838502   ¥3.1289   WiFi 4 (802.11b/g/n)
 #   ESP32-C6-MINI-1-N4   C5736265   ¥3.9972   WiFi 6 (802.11ax) 原生
 #                                   差价 ¥0.87
 # C6 原生支持 WPA3-SAE + PMF + TWT，WiFi 6/7 路由器免配置。
 # 封装相同（16.6x13.2mm），PCB 不用改。
-# 已验证：ESPHome 2026.11.2 编译成功（RAM 31.4% / Flash 42.2%）。
 WIFI6_PARTS = [
-    ("ESP32-C6-MINI-1-N4", "C5736265", "SMD,16.6x13.2mm",
-     "主控 WiFi6 原生+WPA3+BLE5", 53),
-] + BASE_PARTS[1:]      # 其余元件与 base 完全相同
+    ("ESP32-C6-MINI-1-N4", "C5736265", "SMD,16.6x13.2mm", ["U1"], 53,
+     "主控 WiFi6 原生+WPA3+BLE5"),
+] + BASE_PARTS[1:]          # 其余元件与 base 完全相同
 
-# ---------------- 温湿度计（独立产品，只测温湿度）
-# 比 EnvMon 少：SGP40（VOC）、J3（扩展口）、J4（水位）、SW1（翻页键）
+# ---------------- 温湿度计（独立产品，独立 PCB，只测温湿度）
+# 比 EnvMon 少：SGP40（VOC）、J3（扩展口）、J4（水位）、SW1（翻页键）。
+# 位号沿用主板的编号习惯，便于跨文档对照（所以没有 U3）。
 THERMO_PARTS = [
-    ("ESP32-C3-MINI-1-N4", "C2838502", "SMD,16.6x13.2mm", "主控 WiFi+BLE5", 53),
-    ("SHT40-AD1B-R2",      "C2909890", "DFN-4_L1.5-W1.5-P0.8", "温湿度 ±0.2C/±1.8%RH", 4),
-    ("ME6211C33M5G-N",     "C82942",   "SOT-23-5", "3.3V/500mA LDO", 5),
-    ("SRV05-4.TCT",        "C13612",   "SOT-23-6", "USB ESD 保护", 6),
-    ("KH-TYPE-C-16P",      "C709357",  "USB-C-SMD_16P", "USB-C 母座（必须16P）", 16),
-    ("PZ254V-12-4P",       "C492419",  "HDR-TH_4P-P2.54", "J2 OLED 排母", 4),
-    ("TS-1187B-C",         "C405945",  "SW-SMD_4P-L4.8-W4.8", "SW2 配网键", 4),
-    ("KT-0603B",           "C2288",    "LED-0603", "D1 状态蓝灯", 2),
-    ("KT-0603G",           "C12624",   "LED-0603", "D2 电源绿灯", 2),
+    ("ESP32-C3-MINI-1-N4", "C2838502", "SMD,16.6x13.2mm", ["U1"], 53,
+     "主控 WiFi+BLE5"),
+    ("SHT40-AD1B-R2", "C2909890", "DFN-4_L1.5-W1.5-P0.8", ["U2"], 4,
+     "温湿度 ±0.2C/±1.8%RH"),
+    ("ME6211C33M5G-N", "C82942", "SOT-23-5", ["U4"], 5,
+     "3.3V/500mA LDO"),
+    ("SRV05-4.TCT", "C13612", "SOT-23-6", ["U5"], 6,
+     "USB ESD 保护"),
+    ("KH-TYPE-C-16P", "C709357", "USB-C-SMD_16P", ["J1"], 16,
+     "USB-C 母座（必须 16P）"),
+    ("PZ254V-12-4P", "C492419", "HDR-TH_4P-P2.54", ["J2"], 4,
+     "J2 OLED 排母"),
+    ("TS-1187B-C", "C405945", "SW-SMD_4P-L4.8-W4.8", ["SW2"], 4,
+     "SW2 配网键"),
+    ("KT-0603B", "C2288", "LED-0603", ["D1"], 2,
+     "D1 状态蓝灯"),
+    ("KT-0603G", "C12624", "LED-0603", ["D2"], 2,
+     "D2 电源绿灯"),
 ]
 
 THERMO_PASSIVES = [
-    ("5.1k",  ["R7", "R8"],     "R0603", "C23186", "USB-C CC 下拉，缺了不通电"),
-    ("22R",   ["R1", "R2"],     "R0603", "C23345", "USB D+/D- 串阻"),
-    ("4.7k",  ["R3", "R4"],     "R0603", "C23162", "I2C 上拉"),
-    ("1k",    ["R5", "R6"],     "R0603", "C21190", "LED 限流"),
-    ("10k",   ["R9", "R10"],    "R0603", "C25804", "EN 上拉 + 按键上拉"),
+    ("5.1k", ["R7", "R8"], "R0603", "C23186", "USB-C CC 下拉，缺了不通电"),
+    ("22R", ["R1", "R2"], "R0603", "C23345", "USB D+/D- 串阻"),
+    ("4.7k", ["R3", "R4"], "R0603", "C23162", "I2C 上拉"),
+    ("1k", ["R5", "R6"], "R0603", "C21190", "LED 限流"),
+    ("10k", ["R9"], "R0603", "C25804", "EN 上拉"),
     ("100nF", ["C1", "C4", "C5"], "C0603", "C14663", "去耦"),
-    ("1uF",   ["C2", "C6"],     "C0603", "C15849", "LDO 输入/输出"),
-    ("10uF",  ["C3", "C8"],     "C0603", "C19702", "电源储能"),
+    ("1uF", ["C2", "C6"], "C0603", "C15849", "LDO 输入/输出"),
+    ("10uF", ["C3", "C8"], "C0603", "C19702", "电源储能"),
 ]
 
 # ---------------- 燃气扩展板
 GAS_PARTS = [
-    ("MICS-5524", "C3659348", "SMD-10P,7x5mm", "CO/H2/乙醇/可燃气体", 10),
-    ("SI2302",    "C181087", "SOT-23", "加热使能 MOS（低 Rds）", 3),
-    ("2.54-2*4", "C2977588", "HDR-TH_2x4P-P2.54", "J1 插主板 J3（堵Pin7防呆）", 8),
-    ("WAFER-PH2.0-2PWB", "C3029440", "SMD,P=2mm", "J2 可选外接传感器", 4),
+    ("MICS-5524", "C3659348", "SMD-10P,7x5mm", ["U1"], 10,
+     "CO/H2/乙醇/可燃气体"),
+    ("SI2302", "C181087", "SOT-23", ["Q1"], 3,
+     "加热使能 MOS（低 Rds）"),
+    ("2.54-2*4", "C2977588", "HDR-TH_2x4P-P2.54", ["J1"], 8,
+     "J1 插主板 J3（堵 Pin7 防呆）"),
+    ("WAFER-PH2.0-2PWB", "C3029440", "SMD,P=2mm", ["J2"], 4,
+     "J2 可选外接传感器"),
 ]
 GAS_PASSIVES = [
-    ("10k",  ["R1"],       "R0603", "C25804", "EN 下拉（确保上电默认关）"),
-    ("20k",  ["R2"],       "R0603", "C4184", "AO 分压上臂"),
-    ("10k",  ["R3"],       "R0603", "C25804", "AO 分压下臂"),
-    ("100nF", ["C1"],      "C0603", "C14663", "电源去耦"),
-    ("10uF", ["C2"],       "C0603", "C19702", "加热冲击储能"),
+    ("10k", ["R1"], "R0603", "C25804", "EN 下拉（确保上电默认关）"),
+    ("20k", ["R2"], "R0603", "C4184", "AO 分压上臂"),
+    ("10k", ["R3"], "R0603", "C25804", "AO 分压下臂"),
+    ("100nF", ["C1"], "C0603", "C14663", "电源去耦"),
+    ("10uF", ["C2"], "C0603", "C19702", "加热冲击储能"),
 ]
 
 # ---------------- CO2 扩展板（真 CO2 ppm）
@@ -111,32 +148,62 @@ GAS_PASSIVES = [
 #   SCD40-D-R1  ¥15.68  库存  759  SMD
 #   SCD40-D-R2  ¥15.92  库存 2169  LGA-20（难焊）
 #   SCD41-D-R2  ¥19.46  库存  259  LGA-20
-# STCC4 便宜 28-42%，库存最多，且只需 4 pin。
 CO2_PARTS = [
-    ("STCC4-D-R3", "C49191471", "SMD", "真 CO2 光声式（内置 SHT4x）", 20),
-    ("2.54-2*4", "C2977588", "HDR-TH_2x4P-P2.54", "J1 插主板 J3（堵Pin1/5/6防呆）", 8),
+    ("STCC4-D-R3", "C49191471", "SMD", ["U1"], 20,
+     "真 CO2 光声式（内置 SHT4x）"),
+    ("2.54-2*4", "C2977588", "HDR-TH_2x4P-P2.54", ["J1"], 8,
+     "J1 插主板 J3（堵 Pin1/5/6 防呆）"),
 ]
-
 CO2_PASSIVES = [
-    ("4.7k",  ["R1", "R2"], "R0603", "C23162", "I2C 上拉（板载一组即可）"),
-    ("100nF", ["C1"],       "C0603", "C14663", "电源去耦"),
-    ("1uF",   ["C2"],       "C0603", "C15849", "储能"),
+    ("4.7k", ["R1", "R2"], "R0603", "C23162", "I2C 上拉（板载一组即可）"),
+    ("100nF", ["C1"], "C0603", "C14663", "电源去耦"),
+    ("1uF", ["C2"], "C0603", "C15849", "储能"),
 ]
 
-# ---------------- 水位扩展（板都不需要，只卖线）
+# ---------------- 水位（板都不需要，只卖线）
 WATER_PARTS = [
-    ("PZ254V-11-02P", "C492401", "HDR-TH_2P-P2.54",
-     "J1 电极座（插主板 J4）", 2),
-    ("1N4148W", "C2099", "SOD-123", "D1 防反向电流（可选）", 2),
+    ("PZ254V-11-02P", "C492401", "HDR-TH_2P-P2.54", ["J1"], 2,
+     "J1 电极座（插主板 J4）"),
+    ("1N4148W", "C2099", "SOD-123", ["D1"], 2,
+     "D1 防反向电流（可选）"),
 ]
-
 WATER_PASSIVES = [
     ("10k", ["R1"], "R0603", "C25804", "R1 额外上拉（可选）"),
 ]
 
 CACHE = os.path.join(BASE, "_price_cache.json")
 
+# 与主板共用同一块 PCB 的档位 —— 只有这两档需要对账位号
+SAME_PCB = ("base", "base_wifi6")
 
+
+# ---------------------------------------------------------------- 位号对账
+def netlist_refs():
+    """读 hardware/out/netlist.json 的全部位号（元件 + 无源）。"""
+    if not os.path.exists(NETLIST):
+        return None
+    with open(NETLIST, encoding="utf-8") as f:
+        nl = json.load(f)
+    refs = {c["ref"] for c in nl["components"]}
+    refs |= {p["ref"] for p in nl["passives"]}
+    return refs
+
+
+def check_refs(rows, tier, expect):
+    """BOM 位号集合必须和网表完全一致。
+
+    返回 (missing, extra)：missing = 网表有但 BOM 漏，
+    extra = BOM 有但板上根本没有。
+    """
+    got = set()
+    for r in rows:
+        for d in r["designators"].split(","):
+            if d.strip():
+                got.add(d.strip())
+    return sorted(expect - got), sorted(got - expect)
+
+
+# ---------------------------------------------------------------- 价格
 def query(code):
     for lib in ("expand", "base"):
         body = json.dumps({"currentPage": 1, "pageSize": 8, "keyword": code,
@@ -174,7 +241,8 @@ def load_prices(codes, force=False):
         if r:
             out[c] = r; miss += 1
         else:
-            out[c] = {"code": c, "stock": 0, "price": 0.0, "model": "?", "err": True}
+            out[c] = {"code": c, "stock": 0, "price": 0.0, "model": "?",
+                      "err": True}
     cache.update(out)
     cache["_ts"] = time.time()
     json.dump(cache, open(CACHE, "w", encoding="utf-8"),
@@ -183,124 +251,38 @@ def load_prices(codes, force=False):
     return out
 
 
-def mkrow(name, lcsc, fp, note, qty, price, stock, points):
-    return {"comment": name, "designators": "", "footprint": fp, "lcsc": lcsc,
-            "note": note, "qty": qty, "unit": price, "sub": price * qty,
-            "stock": stock, "points": points * qty}
+# ---------------------------------------------------------------- 生成
+def build(parts, passives, prices):
+    """一颗元件一行；阻容按值合并成一行，位号全列出来。
 
-
-def build_base(prices):
+    返回 (rows, 元件成本/板, 焊点数/板)
+    """
     rows, total, pts = [], 0.0, 0
-    for name, lcsc, fp, note, p in BASE_PARTS:
-        q = prices.get(lcsc, {})
-        rows.append(mkrow(name, lcsc, fp, note, 1,
-                          q.get("price", 0), q.get("stock", 0), p))
-        total += q.get("price", 0); pts += p
-    # J3
-    name, lcsc, fp, note, p = J3
-    q = prices.get(lcsc, {})
-    rows.append(mkrow(name, lcsc, fp, note, 1,
-                      q.get("price", 0), q.get("stock", 0), p))
-    total += q.get("price", 0); pts += p
-    # 阻容
-    for val, des, fp, lcsc, note in PASSIVES:
+
+    for name, lcsc, fp, des, pins, note in parts:
         q = prices.get(lcsc, {})
         n = len(des)
-        rows.append(mkrow(val, lcsc, fp, note, n,
-                          q.get("price", 0), q.get("stock", 0), 2))
-        rows[-1]["designators"] = ",".join(des)
-        total += q.get("price", 0) * n; pts += 2 * n
-    return rows, total, pts
+        rows.append({
+            "comment": name, "designators": ",".join(des), "footprint": fp,
+            "lcsc": lcsc, "note": note, "qty": n,
+            "unit": q.get("price", 0), "sub": q.get("price", 0) * n,
+            "stock": q.get("stock", 0), "points": pins * n,
+        })
+        total += q.get("price", 0) * n
+        pts += pins * n
 
-
-def build_gas(prices):
-    rows, total, pts = [], 0.0, 0
-    for name, lcsc, fp, note, p in GAS_PARTS:
-        q = prices.get(lcsc, {})
-        rows.append(mkrow(name, lcsc, fp, note, 1,
-                          q.get("price", 0), q.get("stock", 0), p))
-        total += q.get("price", 0); pts += p
-    for val, des, fp, lcsc, note in GAS_PASSIVES:
+    for val, des, fp, lcsc, note in passives:
         q = prices.get(lcsc, {})
         n = len(des)
-        rows.append(mkrow(val, lcsc, fp, note, n,
-                          q.get("price", 0), q.get("stock", 0), 2))
-        rows[-1]["designators"] = ",".join(des)
-        total += q.get("price", 0) * n; pts += 2 * n
-    return rows, total, pts
+        rows.append({
+            "comment": val, "designators": ",".join(des), "footprint": fp,
+            "lcsc": lcsc, "note": note, "qty": n,
+            "unit": q.get("price", 0), "sub": q.get("price", 0) * n,
+            "stock": q.get("stock", 0), "points": 2 * n,
+        })
+        total += q.get("price", 0) * n
+        pts += 2 * n
 
-
-def build_water(prices):
-    rows, total, pts = [], 0.0, 0
-    for name, lcsc, fp, note, p in WATER_PARTS:
-        q = prices.get(lcsc, {})
-        rows.append(mkrow(name, lcsc, fp, note, 1,
-                          q.get("price", 0), q.get("stock", 0), p))
-        total += q.get("price", 0); pts += p
-    for val, des, fp, lcsc, note in WATER_PASSIVES:
-        q = prices.get(lcsc, {})
-        n = len(des)
-        rows.append(mkrow(val, lcsc, fp, note, n,
-                          q.get("price", 0), q.get("stock", 0), 2))
-        rows[-1]["designators"] = ",".join(des)
-        total += q.get("price", 0) * n; pts += 2 * n
-    return rows, total, pts
-
-
-def build_co2(prices):
-    rows, total, pts = [], 0.0, 0
-    for name, lcsc, fp, note, p in CO2_PARTS:
-        q = prices.get(lcsc, {})
-        rows.append(mkrow(name, lcsc, fp, note, 1,
-                          q.get("price", 0), q.get("stock", 0), p))
-        total += q.get("price", 0); pts += p
-    for val, des, fp, lcsc, note in CO2_PASSIVES:
-        q = prices.get(lcsc, {})
-        n = len(des)
-        rows.append(mkrow(val, lcsc, fp, note, n,
-                          q.get("price", 0), q.get("stock", 0), 2))
-        rows[-1]["designators"] = ",".join(des)
-        total += q.get("price", 0) * n; pts += 2 * n
-    return rows, total, pts
-
-
-def build_thermo(prices):
-    rows, total, pts = [], 0.0, 0
-    for name, lcsc, fp, note, p in THERMO_PARTS:
-        q = prices.get(lcsc, {})
-        rows.append(mkrow(name, lcsc, fp, note, 1,
-                          q.get("price", 0), q.get("stock", 0), p))
-        total += q.get("price", 0); pts += p
-    for val, des, fp, lcsc, note in THERMO_PASSIVES:
-        q = prices.get(lcsc, {})
-        n = len(des)
-        rows.append(mkrow(val, lcsc, fp, note, n,
-                          q.get("price", 0), q.get("stock", 0), 2))
-        rows[-1]["designators"] = ",".join(des)
-        total += q.get("price", 0) * n; pts += 2 * n
-    return rows, total, pts
-
-
-def build_wifi6(prices):
-    rows, total, pts = [], 0.0, 0
-    for name, lcsc, fp, note, p in WIFI6_PARTS:
-        q = prices.get(lcsc, {})
-        rows.append(mkrow(name, lcsc, fp, note, 1,
-                          q.get("price", 0), q.get("stock", 0), p))
-        total += q.get("price", 0); pts += p
-    # J3
-    name, lcsc, fp, note, p = J3
-    q = prices.get(lcsc, {})
-    rows.append(mkrow(name, lcsc, fp, note, 1,
-                      q.get("price", 0), q.get("stock", 0), p))
-    total += q.get("price", 0); pts += p
-    for val, des, fp, lcsc, note in PASSIVES:
-        q = prices.get(lcsc, {})
-        n = len(des)
-        rows.append(mkrow(val, lcsc, fp, note, n,
-                          q.get("price", 0), q.get("stock", 0), 2))
-        rows[-1]["designators"] = ",".join(des)
-        total += q.get("price", 0) * n; pts += 2 * n
     return rows, total, pts
 
 
@@ -308,7 +290,8 @@ def write_csv(key, rows):
     path = os.path.join(BASE, f"BOM_JLC_{key}.csv")
     with open(path, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
-        w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #", "说明"])
+        w.writerow(["Comment", "Designator", "Footprint",
+                    "LCSC Part #", "说明"])
         for r in rows:
             w.writerow([r["comment"], r["designators"], r["footprint"],
                         r["lcsc"], r["note"]])
@@ -321,17 +304,10 @@ def main():
                 CO2_PARTS, THERMO_PARTS):
         for item in grp:
             codes.add(item[1])          # 第 2 项是 LCSC
-    codes.add(J3[1])
-    for _, _, _, lcsc, _ in PASSIVES:
-        codes.add(lcsc)
-    for _, _, _, lcsc, _ in GAS_PASSIVES:
-        codes.add(lcsc)
-    for _, _, _, lcsc, _ in WATER_PASSIVES:
-        codes.add(lcsc)
-    for _, _, _, lcsc, _ in CO2_PASSIVES:
-        codes.add(lcsc)
-    for _, _, _, lcsc, _ in THERMO_PASSIVES:
-        codes.add(lcsc)
+    for grp in (PASSIVES, GAS_PASSIVES, WATER_PASSIVES,
+                CO2_PASSIVES, THERMO_PASSIVES):
+        for _, _, _, lcsc, _ in grp:
+            codes.add(lcsc)
 
     force = "--refresh" in sys.argv
     prices = load_prices(sorted(codes), force)
@@ -341,60 +317,81 @@ def main():
     if bad:
         print(f"\n[!] 缺货或查不到: {bad}")
         for c in bad:
-            print(f"    {c}  {prices.get(c,{}).get('model','?')}")
+            print(f"    {c}  {prices.get(c, {}).get('model', '?')}")
     else:
         print("\n[OK] 所有编号均有库存")
 
     # 焊点费单价
     SOLDER = 0.01
-    # 基础板 5 片
-    b_rows, b_total, b_pts = build_base(prices)
-    write_csv("base", b_rows)
-    b_pcba = 50.0 + b_pts * 5 * SOLDER + b_total * 5 + 4.0 + 30.0
+    tiers = {}
 
-    # 燃气扩展板 5 片（小板，SMT 工程费照收）
-    g_rows, g_total, g_pts = build_gas(prices)
-    write_csv("gas", g_rows)
-    g_pcba = 50.0 + g_pts * 5 * SOLDER + g_total * 5 + 2.0 + 15.0
+    b_rows, b_total, b_pts = build(BASE_PARTS, PASSIVES, prices)
+    tiers["base"] = (b_rows, b_total, b_pts,
+                     50.0 + b_pts * 5 * SOLDER + b_total * 5 + 4.0 + 30.0,
+                     "必要功能")
+
+    g_rows, g_total, g_pts = build(GAS_PARTS, GAS_PASSIVES, prices)
+    tiers["gas"] = (g_rows, g_total, g_pts,
+                    50.0 + g_pts * 5 * SOLDER + g_total * 5 + 2.0 + 15.0,
+                    "可选扩展：可燃气体")
 
     # 水位：不单独打板。主板已焊 J4 水位座，直接插两根导线就是电极。
-    # 单独打一块 50 元工程费的连接器板毫无意义（单套 11 元 > 导线 3 元）。
-    w_rows, w_total, w_pts = build_water(prices)
-    write_csv("water", w_rows)
-    w_pcba = 0.0
+    w_rows, w_total, w_pts = build(WATER_PARTS, WATER_PASSIVES, prices)
+    tiers["water"] = (w_rows, w_total, w_pts, 0.0,
+                      "不单独打板：主板 J4 插两根导线即可，导线约 ¥3")
 
-    # CO2 扩展板：STCC4，5 片全贴
-    c_rows, c_total, c_pts = build_co2(prices)
-    write_csv("co2", c_rows)
-    c_pcba = 50.0 + c_pts * 5 * SOLDER + c_total * 5 + 2.0 + 15.0
+    c_rows, c_total, c_pts = build(CO2_PARTS, CO2_PASSIVES, prices)
+    tiers["co2"] = (c_rows, c_total, c_pts,
+                    50.0 + c_pts * 5 * SOLDER + c_total * 5 + 2.0 + 15.0,
+                    "可选扩展：真 CO2 ppm（STCC4），米家 019 可显示")
 
-    # WiFi 6 版基础板
-    w6_rows, w6_total, w6_pts = build_wifi6(prices)
-    write_csv("base_wifi6", w6_rows)
-    w6_pcba = 50.0 + w6_pts * 5 * SOLDER + w6_total * 5 + 4.0 + 30.0
+    w6_rows, w6_total, w6_pts = build(WIFI6_PARTS, PASSIVES, prices)
+    tiers["base_wifi6"] = (w6_rows, w6_total, w6_pts,
+                           50.0 + w6_pts * 5 * SOLDER + w6_total * 5
+                           + 4.0 + 30.0,
+                           "WiFi 6 原生（ESP32-C6），WiFi 6/7 路由器免配置")
 
-    # 温湿度计（独立产品）
-    t_rows, t_total, t_pts = build_thermo(prices)
-    write_csv("thermo", t_rows)
-    t_pcba = 50.0 + t_pts * 5 * SOLDER + t_total * 5 + 3.0 + 20.0
+    t_rows, t_total, t_pts = build(THERMO_PARTS, THERMO_PASSIVES, prices)
+    tiers["thermo"] = (t_rows, t_total, t_pts,
+                       50.0 + t_pts * 5 * SOLDER + t_total * 5 + 3.0 + 20.0,
+                       "独立产品：只测温湿度，板框 50x32（带屏）/30x26（无屏）")
+
+    for k in ("base", "gas", "water", "co2", "base_wifi6", "thermo"):
+        write_csv(k, tiers[k][0])
+
+    # ---------------- 位号对账（硬门禁）
+    expect = netlist_refs()
+    ref_ok = True
+    if expect is None:
+        print("\n[跳过] 没有 hardware/out/netlist.json，无法对账位号")
+    else:
+        for k in SAME_PCB:
+            miss, extra = check_refs(tiers[k][0], k, expect)
+            if miss or extra:
+                ref_ok = False
+                print(f"\n[x] {k} 位号与网表不符")
+                if miss:
+                    print(f"    网表有、BOM 漏: {miss}")
+                if extra:
+                    print(f"    BOM 有、板上没有: {extra}")
+            else:
+                print(f"[OK] {k} 位号与网表一致（{len(expect)} 个）")
+        # 空位号是下单致命伤，单独查一遍
+        blank = [r["comment"] for r in tiers["base"][0]
+                 if not r["designators"]]
+        if blank:
+            ref_ok = False
+            print(f"\n[x] base 有空位号的行（嘉立创会匹配失败）: {blank}")
+        else:
+            print("[OK] base 每行都有位号")
 
     print("\n" + "=" * 74)
-    print(f"{'档位':<10}{'元件/板':>10}{'焊点':>7}{'5片PCBA':>12}{'单套':>10}")
+    print(f"{'档位':<12}{'元件/板':>10}{'焊点':>7}{'5片PCBA':>12}{'单套':>10}")
     print("=" * 74)
-    for k, t, p, n in (("base", b_total, b_pts, b_pcba),
-                       ("base_wifi6", w6_total, w6_pts, w6_pcba),
-                       ("gas", g_total, g_pts, g_pcba),
-                       ("co2", c_total, c_pts, c_pcba),
-                       ("thermo", t_total, t_pts, t_pcba),
-                       ("water", w_total, w_pts, w_pcba)):
-        print(f"{k:<10}{t:>10.2f}{p:>7}{n:>12.2f}{n/5:>10.2f}")
+    for k in ("base", "base_wifi6", "gas", "co2", "thermo", "water"):
+        _r, t, p, n, _note = tiers[k]
+        print(f"{k:<12}{t:>10.2f}{p:>7}{n:>12.2f}{n / 5:>10.2f}")
     print("=" * 74)
-    print("base = 必要功能（温湿度+VOC+时钟+米家）")
-    print("base_wifi6 = 同 base，主控换 ESP32-C6（WiFi 6 原生）")
-    print("gas  = 可选（燃气）")
-    print("co2  = 可选（真 CO2 ppm，STCC4 扩展板）")
-    print("thermo= 独立产品（只测温湿度，板更小更便宜）")
-    print("water= 可选（不单独打板，主板 J4 插两根导线即可，¥3）")
 
     outbuy = [
         ("0.96\" SSD1306 OLED（弯针 4P）", 7.0, "带屏版必配"),
@@ -416,36 +413,36 @@ def main():
     rep = {
         "generated": time.strftime("%Y-%m-%d %H:%M:%S"),
         "price_source": "jlcpcb SMT component API (live)",
-        "smt": {"engineering_fee": 50.0, "solder_per_point": SOLDER, "boards": 5},
-        "boards": {
-            "base": {"per_board": round(b_total, 2), "points": b_pts,
-                     "pcba_5": round(b_pcba, 2), "per_unit": round(b_pcba / 5, 2),
-                     "note": "必要功能"},
-            "base_wifi6": {"per_board": round(w6_total, 2),
-                            "points": w6_pts, "pcba_5": round(w6_pcba, 2),
-                            "per_unit": round(w6_pcba / 5, 2),
-                            "note": "WiFi 6 原生（ESP32-C6），WiFi 6/7 路由器免配置"},
-            "gas": {"per_board": round(g_total, 2), "points": g_pts,
-                    "pcba_5": round(g_pcba, 2), "per_unit": round(g_pcba / 5, 2),
-                    "note": "可选扩展"},
-            "co2": {"per_board": round(c_total, 2), "points": c_pts,
-                    "pcba_5": round(c_pcba, 2), "per_unit": round(c_pcba / 5, 2),
-                    "note": "可选扩展：真 CO2 ppm（STCC4），米家 019 可显示"},
-            "thermo": {"per_board": round(t_total, 2), "points": t_pts,
-                       "pcba_5": round(t_pcba, 2),
-                       "per_unit": round(t_pcba / 5, 2),
-                       "note": "独立产品：只测温湿度，板框 50x32（带屏）/30x26（无屏）"},
-            "water": {"per_board": round(w_total, 2), "points": w_pts,
-                      "pcba_5": 0.0, "per_unit": 0.0,
-                      "note": "不单独打板：主板 J4 插两根导线即可，导线约 ¥3"},
-        },
+        "smt": {"engineering_fee": 50.0, "solder_per_point": SOLDER,
+                "boards": 5},
+        "ref_check": ("pass" if ref_ok else "fail") if expect else "skipped",
+        "boards": {},
         "outbuy": [{"item": n, "price": p, "note": d} for n, p, d in outbuy],
         "outbuy_total": round(ob, 2),
     }
-    json.dump(rep, open(os.path.join(BASE, "costs.json"), "w", encoding="utf-8"),
-              ensure_ascii=False, indent=2)
-    print(f"\n成本报告 -> bom/costs.json")
+    for k in ("base", "base_wifi6", "gas", "co2", "thermo", "water"):
+        rows, t, p, n, note = tiers[k]
+        refs = []
+        for r in rows:
+            refs.extend(d for d in r["designators"].split(",") if d)
+        rep["boards"][k] = {
+            "per_board": round(t, 2),
+            "points": p,
+            "pcba_5": round(n, 2),
+            "per_unit": round(n / 5, 2),
+            "parts": len(refs),
+            "refs": refs,
+            "note": note,
+        }
+    json.dump(rep, open(os.path.join(BASE, "costs.json"), "w",
+                        encoding="utf-8"), ensure_ascii=False, indent=2)
+    print("\n成本报告 -> bom/costs.json")
+
+    if not ref_ok:
+        print("\n位号对账失败，BOM 不能用于下单。", file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

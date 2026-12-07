@@ -22,6 +22,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
 os.makedirs(OUT, exist_ok=True)
 
+# 板框尺寸（mm）。唯一来源：图纸标题、netlist.json、验收表都从这里取。
+# 早期版本这里是 61x41，改成 61x55 时漏了改这套文字和 netlist，
+# 结果图上和网表里都留着 41——tools/audit.py 现在会查这一项。
+BOARD_MM = (61.0, 55.0)
+
 # ---------------------------------------------------------------- 元件库
 # (位号, 型号, LCSC, 封装, 符号类型, 引脚列表)
 COMPONENTS = [
@@ -412,7 +417,7 @@ def main():
     svg.text(30, 40, "EnvMon v2 · 原理图", fill=COL["title"], size=26,
              weight="bold")
     svg.text(30, 68, "ESP32-C3-MINI-1-N4 + SHT40 + SGP40 · "
-             "61×41mm 双面板 · 嘉立创免费打板",
+             f"{BOARD_MM[0]:.0f}×{BOARD_MM[1]:.0f}mm 双面板 · 嘉立创免费打板",
              fill=COL["dim"], size=14)
 
     # ---------------- 电源区（左上）
@@ -614,7 +619,7 @@ def main():
     nets = build_netlist()
     netlist = {
         "board": "EnvMon v2 基础板",
-        "size_mm": [61.0, 41.0],
+        "size_mm": list(BOARD_MM),
         "layers": 2,
         "components": [
             {"ref": ref, "model": model, "lcsc": lcsc, "package": pkg,
@@ -633,6 +638,27 @@ def main():
     }
     with open(os.path.join(OUT, "netlist.json"), "w", encoding="utf-8") as f:
         json.dump(netlist, f, ensure_ascii=False, indent=2)
+
+    # ---------------- 网络表（打印用 markdown）
+    # pinmap.md 里那份手写网络表已经删掉，改成指到这里，避免两处不同步。
+    md = ["# 网络表 · EnvMon v2 基础板", "",
+          "> 由 `hardware/make_schematic.py` 自动生成，**勿手改**。",
+          f"> 板框 {BOARD_MM[0]:.0f}×{BOARD_MM[1]:.0f} mm · "
+          f"{len(nets)} 个网络 · {len(COMPONENTS)} 元件 + "
+          f"{len(PASSIVES)} 无源", "",
+          "## 1. 逐网络", "",
+          "| 网络 | 连接的焊盘 |", "|---|---|"]
+    for k in sorted(nets):
+        md.append(f"| `{k}` | {', '.join(sorted(set(nets[k])))} |")
+    md += ["", "## 2. 位号 → 型号 / 值", "",
+           "| 位号 | 型号或值 | LCSC | 封装 / 连接 |", "|---|---|---|---|"]
+    for ref, model, lcsc, pkg, _t, _pins in COMPONENTS:
+        md.append(f"| {ref} | {model} | {lcsc} | {pkg} |")
+    for ref, val, pkg, lcsc, conn in PASSIVES:
+        md.append(f"| {ref} | {val} | {lcsc} | {pkg} · "
+                  f"{' / '.join(conn)} |")
+    with open(os.path.join(OUT, "netlist.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(md) + "\n")
 
     print(f"  schematic.svg + schematic.png  {W}x{H}")
     print(f"  netlist.json   {len(nets)} 个网络")

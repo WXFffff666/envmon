@@ -1,6 +1,6 @@
 # EnvMon v2 · 项目说明
 
-一块 **61×41mm** 的 ESP32-C3 板，用**嘉立创免费打板 + SMT 贴片**做的环境监测器。
+一块 **61×55mm** 的 ESP32-C3 板，用**嘉立创免费打板 + SMT 贴片**做的环境监测器。
 
 **必要功能**：温湿度 + 空气质量 + 时钟 + 米家同步
 **可选功能**：显示屏 / 燃气 / 水位
@@ -22,6 +22,11 @@
 - **原理图**：22 个网络，含"画板必查 5 项"
 - **PCB 布局图**：31 个元件坐标、41 条走线、天线 Keep-Out、OLED 占位
 - **接线图**：J2/J3 引脚顺序、外壳开孔对照、装配顺序
+
+> **要打印就看 `docs/HANDBOOK.pdf`**（19 页 A4，2.4MB）。
+> 图、表、成本数字都由脚本生成，排版和图纸不脱节：
+> 原理图和 PCB 布局各占一张横向 A4，代码块里的中文用雅黑混排。
+> 重新生成：`python docs/make_handbook.py`
 - 配套数据：`netlist.json`（网络表）、`placement.csv`（嘉立创 SMT 坐标格式）
 
 > ⚠️ 板框是 **61×55mm**，不是 61×41。0.96" OLED 模块 27.3mm 加上 U1 16.6mm
@@ -56,7 +61,7 @@
 | 水位/漏水 | 可选 | 电极 + GPIO | +¥3 |
 | 亚克力面板 | 可选 | 立创面板定制 | +¥20 |
 
-**基础板单套 ¥31.22**（5 片 PCBA ¥156.11）
+**基础板单套 ¥31.19**（5 片 PCBA ¥155.96）
 
 ---
 
@@ -120,7 +125,7 @@ esphome run firmware/variants/envmon_display_wifi6.yaml
 | 传感器 | SHT40 | SHT40 + SGP40 |
 | 板框 | 50×32（带屏）/ 30×26（无屏） | 61×55 |
 | 外壳 | 54.7×36.7 / 34.7×30.7 | 65.7×59.7 |
-| **单套 PCBA** | **¥21.13** | ¥31.22 |
+| **单套 PCBA** | **¥21.11** | ¥31.19 |
 | VOC | ❌ | ✅ |
 | 扩展口 | ❌ | ✅ |
 
@@ -139,7 +144,7 @@ esphome run firmware/variants/envmon_display_wifi6.yaml
 | ESP32-C3 | WiFi 4 | WiFi 6/7 | ⚠️ 要改路由器设置 |
 | **ESP32-C6** | **WiFi 6 原生** | WiFi 6/7 | ✅ **免配置** |
 
-**C6 只贵 ¥0.87/套**（¥32.09 vs ¥31.22），PCB 不用改（封装相同）。
+**C6 只贵 ¥0.87/套**（¥32.06 vs ¥31.19），PCB 不用改（封装相同）。
 
 诊断工具：`python tools/wifi_diag.py "SSID" "密码"`
 详见 **[docs/WIFI_COMPAT.md](docs/WIFI_COMPAT.md)**
@@ -223,7 +228,7 @@ iot-env-monitor/
 ├─ hardware/
 │  ├─ pinmap.md              ★ 引脚表 + 网络表 + J3 扩展口
 │  ├─ EXPANSION.md           燃气/水位扩展板电路
-│  ├─ board_outline.dxf      主板框 61×41
+│  ├─ board_outline.dxf      主板框 61×55
 │  ├─ exp_gas.dxf            燃气扩展板框 30×25
 │  ├─ exp_co2.dxf            ★ CO2 扩展板框 20×16
 │  ├─ thermo_display_outline.dxf   温湿度计带屏板框 50×32
@@ -264,9 +269,12 @@ iot-env-monitor/
 │  ├─ verify_payload.py      米家报文验证
 │  └─ push_via_api.py        校园网走 API 推送
 ├─ docs/
+│  ├─ HANDBOOK.pdf           ★ 硬件手册（19 页 A4，直接打印）
+│  ├─ make_handbook.py       ★ 手册排版引擎（Pillow 出多页 PDF）
+│  ├─ handbook_chapters.py   手册正文：每章讲什么
 │  ├─ COMPETITOR.md          ★ 大金 BRY88AB151K 对比（按 ¥80 重算）
 │  ├─ WIFI_COMPAT.md         ★ WiFi 6/7 兼容诊断与解决
-│  ├─ HARDWARE_MANUAL.md     ★ 9 章硬件手册（可打印 PDF）
+│  ├─ HARDWARE_MANUAL.md     ★ 9 章硬件手册（Markdown 源）
 │  ├─ ORDER_SOP.md           ★ 一键下单流程
 │  ├─ COST.md                ★ 成本核验 + 被否决方案
 │  ├─ PRINTING.md            3D 打印说明

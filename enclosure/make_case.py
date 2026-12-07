@@ -47,7 +47,7 @@ PILOT_R = 0.85       # Ø1.7 M2 自攻底孔
 PILOT_DEPTH = 4.0
 
 IW = PCB_W + 2 * FIT          # 61.70
-ID = PCB_H + 2 * FIT          # 41.70
+ID = PCB_H + 2 * FIT          # 55.70
 OW = IW + 2 * WALL            # 65.70
 OD = ID + 2 * WALL            # 45.70
 

@@ -79,7 +79,7 @@
 <line x1="0" y1="1120" x2="1900" y2="1120" stroke="#1e222b" stroke-width="0.5"/>
 <line x1="0" y1="1160" x2="1900" y2="1160" stroke="#1e222b" stroke-width="0.5"/>
 <text x="30" y="40" fill="#6ccfff" font-size="26" text-anchor="start" font-weight="bold">EnvMon v2 · 原理图</text>
-<text x="30" y="68" fill="#8b9bb4" font-size="14" text-anchor="start" font-weight="normal">ESP32-C3-MINI-1-N4 + SHT40 + SGP40 · 61×41mm 双面板 · 嘉立创免费打板</text>
+<text x="30" y="68" fill="#8b9bb4" font-size="14" text-anchor="start" font-weight="normal">ESP32-C3-MINI-1-N4 + SHT40 + SGP40 · 61×55mm 双面板 · 嘉立创免费打板</text>
 <text x="30" y="110" fill="#ffd166" font-size="16" text-anchor="start" font-weight="bold">① 电源：USB-C 5V → ESD → LDO → 3V3</text>
 <rect x="70" y="150" width="150" height="150" fill="#2a2f3a" stroke="#5a6272" stroke-width="1.5" rx="4"/>
 <text x="145.0" y="142" fill="#6ccfff" font-size="13" text-anchor="middle" font-weight="bold">J1  USB-C 16P</text>

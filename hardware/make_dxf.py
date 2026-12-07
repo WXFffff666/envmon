@@ -3,7 +3,7 @@
 生成板框 DXF（R2000，mm 单位）。用 ezdxf 生成，避免手写 DXF 的子类标记缺失。
 
 输出：
-  board_outline.dxf     板框 61x41 R2 + 4 个 Ø3.2 安装孔 + 天线 Keep-Out
+  board_outline.dxf     板框 61x55 R2 + 4 个 Ø3.2 安装孔 + 天线 Keep-Out
   board_panel.dxf       2x2 拼板（仅作可视化参考，下单用免费的 5 片单片出货，不要用这个）
 """
 import os

@@ -398,6 +398,139 @@ def audit_counts():
        f"零件图 {n_parts} / 版本图 {n_var}）")
 
 
+# ============================================================ I. 制造数据对账
+BOARD_MM = (61.0, 55.0)
+
+
+def audit_fab():
+    """板框尺寸单一真相 + BOM 位号对账。
+
+    这两类错误的特点是**不报错、只安静地错**，一路错到付款：
+      · 板框从 61x41 改成 61x55 后，图上的标注文字和 netlist.json 里
+        还留着 41 —— 拿去做板就是错的尺寸。
+      · BOM 里 IC/接插件行的 Designator 是空的，还多出 R10/R11/R12
+        三个板上根本没有的位号 —— 嘉立创 SMT 匹配失败，订单卡住。
+    """
+    # ---------- 1. 六个地方的板框尺寸必须一致
+    src = {
+        "make_pcb.py": (os.path.join(ROOT, "hardware", "make_pcb.py"),
+                        r"PCB_W,\s*PCB_H\s*=\s*([\d.]+),\s*([\d.]+)"),
+        "make_case.py": (os.path.join(ROOT, "enclosure", "make_case.py"),
+                         r'"envmon":\s*\{"pcb":\s*\(([\d.]+),\s*([\d.]+)\)'),
+        "check_fit.py": (os.path.join(ROOT, "enclosure", "check_fit.py"),
+                         r"PCB_W,\s*PCB_H,\s*PCB_T\s*=\s*"
+                         r"([\d.]+),\s*([\d.]+),"),
+        "make_schematic.py": (os.path.join(ROOT, "hardware",
+                                           "make_schematic.py"),
+                              r"BOARD_MM\s*=\s*\(([\d.]+),\s*([\d.]+)\)"),
+        "make_dxf.py": (os.path.join(ROOT, "hardware", "make_dxf.py"),
+                        r'"w":\s*([\d.]+),\s*"h":\s*([\d.]+),\s*"r":\s*2\.0,'
+                        r'\s*"holes":\s*\[\(2\.5, 2\.5\), \(58\.5'),
+    }
+    sizes = {}
+    for name, (path, pat) in src.items():
+        if not os.path.exists(path):
+            bad(f"audit_fab: 缺少 {name}")
+            continue
+        m = re.search(pat, read(path))
+        if not m:
+            bad(f"audit_fab: 在 {name} 里找不到板框尺寸定义")
+            continue
+        sizes[name] = (float(m.group(1)), float(m.group(2)))
+
+    for js in (("hardware", "out", "netlist.json"),
+               ("hardware", "out", "placement.json")):
+        p = os.path.join(ROOT, *js)
+        if not os.path.exists(p):
+            warn(f"audit_fab: {js[-1]} 不存在，跳过")
+            continue
+        with open(p, encoding="utf-8") as f:
+            d = json.load(f)
+        if "size_mm" in d:
+            sizes[js[-1]] = tuple(float(v) for v in d["size_mm"])
+
+    wrong = {k: v for k, v in sizes.items() if v != BOARD_MM}
+    if wrong:
+        for k, v in wrong.items():
+            bad(f"audit_fab: {k} 板框写 {v[0]}×{v[1]}，应为 "
+                f"{BOARD_MM[0]}×{BOARD_MM[1]}")
+    elif sizes:
+        ok(f"板框 {BOARD_MM[0]:.0f}×{BOARD_MM[1]:.0f} 在 {len(sizes)} 处一致"
+           f"（{'/'.join(sorted(sizes))}）")
+
+    # ---------- 2. 活文档里不能残留旧尺寸
+    # plan/ 和 research/ 是历史记录，允许保留当时的数据。
+    allowed_ctx = ("而不是", "不是 61", "没算", "曾经", "早期", "误判",
+                   "已改成", "改成 61")
+    stale_pat = re.compile(r"61\s*[×xX]\s*41|61\.0\s*×\s*41\.0")
+    hit = 0
+    for md in glob.glob(os.path.join(ROOT, "**", "*.md"), recursive=True):
+        rel = os.path.relpath(md, ROOT).replace("\\", "/")
+        if rel.startswith(("plan/", "research/")):
+            continue
+        for line in read(md).splitlines():
+            if stale_pat.search(line) and not any(a in line for a in
+                                                  allowed_ctx):
+                bad(f"{rel} 残留旧板框 61×41：{line.strip()[:70]}")
+                hit += 1
+    if not hit:
+        ok("活文档里没有残留旧板框 61×41")
+
+    # ---------- 3. BOM 位号必须对得上网表
+    nl_path = os.path.join(ROOT, "hardware", "out", "netlist.json")
+    if not os.path.exists(nl_path):
+        warn("audit_fab: 没有 netlist.json，跳过 BOM 位号对账")
+        return
+    with open(nl_path, encoding="utf-8") as f:
+        nl = json.load(f)
+    expect = {c["ref"] for c in nl["components"]}
+    expect |= {p["ref"] for p in nl["passives"]}
+
+    import csv as _csv
+    for tier in ("base", "base_wifi6"):
+        cp = os.path.join(ROOT, "bom", f"BOM_JLC_{tier}.csv")
+        if not os.path.exists(cp):
+            bad(f"audit_fab: 缺少 {tier} 的 BOM")
+            continue
+        rows = list(_csv.DictReader(open(cp, encoding="utf-8-sig")))
+        blank = [r["Comment"] for r in rows if not (r["Designator"] or "").strip()]
+        if blank:
+            bad(f"BOM_{tier} 有 {len(blank)} 行位号为空"
+                f"（嘉立创会匹配失败）: {blank[:4]}")
+        got = set()
+        for r in rows:
+            for d in re.split(r"[,\s]+", (r["Designator"] or "").strip()):
+                if d:
+                    got.add(d)
+        miss, extra = sorted(expect - got), sorted(got - expect)
+        if miss:
+            bad(f"BOM_{tier} 漏位号（网表有、BOM 没有）: {miss}")
+        if extra:
+            bad(f"BOM_{tier} 多位号（BOM 有、板上没有）: {extra}")
+        if not (miss or extra or blank):
+            ok(f"BOM_{tier} 位号与网表一致（{len(got)} 个，无空行）")
+
+    # ---------- 4. 手册 PDF 不能比它的数据源旧
+    # 改了图或 BOM 却忘了重排手册，是很自然会发生的事，
+    # 而错了完全没提示——读书的人只会看到过期的数字。
+    pdf = os.path.join(ROOT, "docs", "HANDBOOK.pdf")
+    if not os.path.exists(pdf):
+        warn("docs/HANDBOOK.pdf 不存在（跑 python docs/make_handbook.py）")
+    else:
+        t_pdf = os.path.getmtime(pdf)
+        srcs = [os.path.join(ROOT, "hardware", "out", "schematic.png"),
+                os.path.join(ROOT, "hardware", "out", "pcb_layout.png"),
+                os.path.join(ROOT, "hardware", "out", "wiring.png"),
+                os.path.join(ROOT, "bom", "BOM_JLC_base.csv"),
+                os.path.join(ROOT, "bom", "costs.json")]
+        older = [os.path.basename(s) for s in srcs
+                 if os.path.exists(s) and os.path.getmtime(s) > t_pdf]
+        if older:
+            warn(f"HANDBOOK.pdf 比这些源文件旧，需要重排: {older}")
+        else:
+            ok(f"HANDBOOK.pdf 比全部 {len(srcs)} 个数据源新")
+
+
 # ============================================================ main
 def main():
     print("=" * 78)
@@ -412,6 +545,7 @@ def main():
     audit_hygiene()
     audit_repro()
     audit_counts()
+    audit_fab()
 
     print(f"\n[通过 {len(oks)} 项]")
     for m in oks:
