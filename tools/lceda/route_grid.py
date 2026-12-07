@@ -47,7 +47,17 @@ MM = 39.3701
 # 0.25mm：USB-C 排针是 0.5mm 间距，用 0.5mm 栅格时相邻焊盘的间距缓冲区会互相盖住对方中心，
 # 焊盘变成孤岛（实测就是这样，CC1/CC2 直接「起点被封」）。
 CELL = 0.25 * MM             # 9.8425 mil
-CLEAR = 6.0                  # 间距规则 0.152mm ≈ 6 mil
+# 间距用 DRC 的真实要求，不是设计文档里写的 6mil。
+# 实测（drc_last.json 里 Safe Spacing 的 clearance 字段）要求 0.5984mm = 23.56mil；
+# 按 6mil 布出来的板子会报 85 条间距违规，白布一遍。
+# 间距以 DRC **实际报出来的 need 值**为准，不是规则表里那个数、也不是设计文档。
+# 实测（drc_last.json 的 Safe Spacing）：Track↔SMD Pad 要求 0.7874mm = 31mil。
+# 按 0.2mm 布会报 84 条违规，按 31mil 布才对得上。
+CLEAR = 31.0                 # mil，= 0.7874mm
+# 余量：除了"严格大于"，还要吃掉**栅格量化误差** ——
+# 封的是"格中心落入禁区"，而线段走格中心之间，边缘还能再靠近约半格 + 线半宽。
+# 只留 2mil 时实测仍报 30 条 Track↔SMD Pad 违规。这里按一格(9.84)再加 2 留。
+EPS = 12.0
 VIA_COST = 18                # 换层代价（格）
 VIA_HOLE, VIA_DIA = 12.0, 24.0
 
@@ -114,6 +124,24 @@ class Grid:
                 for i in range(i0, i1 + 1):
                     row[i] = False
 
+    def block_via(self, net, x, y, layers=(1, 2)):
+        """过孔占位：过孔外径 + 间距，两层都要封。
+
+        不单独封过孔是实测踩到的：29 条 Track↔Via + 6 条 Via↔Via 违规，
+        因为 block_own 只按走线宽度封格，没算过孔的 24mil 外径。
+        """
+        r_mil = VIA_DIA / 2 + CLEAR + EPS
+        i0, j0 = self.cell_of(x - r_mil, y - r_mil)
+        i1, j1 = self.cell_of(x + r_mil, y + r_mil)
+        for L in layers:
+            for j in range(j0, j1 + 1):
+                for i in range(i0, i1 + 1):
+                    if 0 <= i < self.nx and 0 <= j < self.ny:
+                        key = (L, i, j)
+                        if key not in self.owner:
+                            self.owner[key] = net
+                            self.free[L][j][i] = False
+
     def block_own(self, net, path, ring=1):
         """布线占位：沿该网络走过的格子（含 ring 格外扩）在对应层上封住。
 
@@ -157,16 +185,16 @@ def build_grid(pads, board):
         layers = pad_layers(p)
         net = (p.get("net") or "").strip()
         # 1) 记录"本网络从自己的焊盘往外走"的可走区域。
-        #    这里把焊盘按 CLEAR 外扩后再记：间距规则约束的是**不同网络**之间，
-        #    自己焊盘周围那圈本来就是自己的"出脚通道"。若不这么做，焊盘会被自己的
-        #    间距缓冲区整圈封死，A* 从焊盘出发第一步就没路（实测就是"起点终点都空但搜不到通路"）。
+        #    外扩量必须和下面 block_rect 的**完全一致**：两者不同会在焊盘外围留一圈
+        #    「对谁都不可走」的死带（差 4mil 就够让 0603 的焊盘彻底出不来）。
+        #    间距规则约束的是不同网络之间，自己焊盘周围这圈本来就是自己的出脚通道。
+        _pad = DEFAULT_WIDTH / 2 + CLEAR + EPS
         if net:
-            g.mark_pad(float(p["x"]), float(p["y"]), hw + CLEAR, hh + CLEAR, layers, net)
+            g.mark_pad(float(p["x"]), float(p["y"]), hw + _pad, hh + _pad, layers, net)
         # 2) 再把"焊盘 + 间距"的范围标成障碍。
         #    别再额外加半格：多算半格实测会把相邻焊盘的缓冲区连成整片墙，
         #    连 0.5mm 间距的 USB-C 排针都出不来（CC2/USB_DP_C 报"起点被封"）。
-        g.block_rect(float(p["x"]), float(p["y"]), hw, hh, layers,
-                     pad=DEFAULT_WIDTH / 2 + CLEAR)
+        g.block_rect(float(p["x"]), float(p["y"]), hw, hh, layers, pad=_pad)
     # 板边内缩
     edge = 20.0
     for L in (1, 2):
@@ -182,14 +210,20 @@ def build_grid(pads, board):
 def free_for(g, L, i, j, net):
     """该格对本网络是否可走。
 
-    可走 = 未被布线占用（或占用者就是自己）
-          且（原始可走 或 该格属于本网络的焊盘）
+    可走 = 本网络自己已占的格（走线/占位）→ 可走（同网络可以贴着自己走）
+          其它网络占的格          → 不可走
+          未被占用且原始可走      → 可走
+          被焊盘缓冲区挡住但属于本网焊盘（含间距区）→ 可走
+
+    ⚠️ 「本网络自己占的格也可走」这条是必须的：block_own 会把走过的格子标成障碍，
+    如果 free_for 不认自己网络的占用，同一网络的第二段就会撞上第一段留下的封条，
+    表现为"起点终点都空但搜不到通路"（J3 两个 GND 脚就是这么失败的）。
     """
     if not (0 <= i < g.nx and 0 <= j < g.ny):
         return False
     own = g.owner.get((L, i, j))
-    if own is not None and own != net:
-        return False
+    if own is not None:
+        return own == net
     if g.free[L][j][i]:
         return True
     return net in g.pad_net.get((L, i, j), ())
@@ -367,35 +401,43 @@ def main() -> int:
             pts = [(c[0][0], c[0][1]) for c in cells]
             order = mst_order(pts) if len(pts) > 1 else []
             ok_all, net_segs, net_vias = True, [], []
+            bad_legs = 0
             for (ai, bi) in order:
                 s_i, s_j = cells[ai][0]
                 e_i, e_j = cells[bi][0]
                 sl, el = cells[ai][1], cells[bi][1]
                 path = astar(g, (s_i, s_j, sl), (e_i, e_j, el), net)
                 if not path:
+                    # 一条腿失败不再丢弃整个网络：其余腿照样布，部分连通也是连。
+                    # 64 个焊盘的 GND 能过 59/63 条腿，abort 掉就一条都不剩。
                     ok_all = False
-                    why = []
-                    if not free_for(g, sl, s_i, s_j, net):
-                        why.append("起点被封")
-                    if not free_for(g, el, e_i, e_j, net):
-                        why.append("终点被封")
-                    if not why:
-                        why.append("起点终点都空但搜不到通路")
-                    dbg.append("    ↳ {} 段 {}→{} 失败：{}".format(
-                        net, (s_i, s_j, sl), (e_i, e_j, el), "；".join(why)))
-                    break
+                    bad_legs += 1
+                    if verbose:
+                        why = []
+                        if not free_for(g, sl, s_i, s_j, net):
+                            why.append("起点被封")
+                        if not free_for(g, el, e_i, e_j, net):
+                            why.append("终点被封")
+                        if not why:
+                            why.append("起点终点都空但搜不到通路")
+                        dbg.append("    ↳ {} 段 {}→{} 失败：{}".format(
+                            net, (s_i, s_j, sl), (e_i, e_j, el), "；".join(why)))
+                    continue
                 sg, vi = path_to_segments(g, path, net, width)
                 net_segs.extend(sg)
                 net_vias.extend(vi)
                 # 占位格数按线宽算：相邻走线中心距必须 ≥ 线宽 + 间距。
                 # 只用 1 格（9.84mil）时，8mil 线 + 6mil 间距需要 10mil，刚好不够，
                 # 实测 DRC 报了 58 条 Safe Spacing —— 所以这里向上取整并按线宽放大。
-                ring = max(1, int(math.ceil((width / 2 + CLEAR) / CELL)))
+                ring = max(1, int(math.ceil((width / 2 + CLEAR + EPS) / CELL)))
                 g.block_own(net, path, ring=ring)
-            if ok_all:
+                for v in vi:
+                    g.block_via(net, v["x"], v["y"])
+            # 部分布通也要保留：连上的那些腿就是实打实的连通性
+            if net_segs:
                 segs_all.extend(simplify(net_segs))
                 vias_all.extend(net_vias)
-            else:
+            if not ok_all:
                 fail.append(net)
         if verbose:
             for line in dbg[:24]:

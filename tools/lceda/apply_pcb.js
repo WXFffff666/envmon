@@ -144,6 +144,58 @@ for (let i = 0; i < ops.length; i++) {
       }
       out = res;
 
+    } else if (o.op === 'overwriteRules') {
+      // 覆写当前规则配置。传的必须是 config 的**内容**，不是 {config,name} 外壳
+      // （传外壳会返回 false，看着像"系统配置不许改"，其实是参数形态不对）。
+      const cfg = (o.config && o.config.config) ? o.config.config : o.config;
+      out = await eda.pcb_Drc.overwriteCurrentRuleConfiguration(cfg);
+
+    } else if (o.op === 'getRules') {
+      out = await eda.pcb_Drc.getCurrentRuleConfiguration();
+
+    } else if (o.op === 'setRules') {
+      // 系统预置配置（JLCPCB Capability）不允许覆写，只能另存为自定义配置。
+      // 所以要传 config 的**内容**（不是 {config, name} 外壳）+ 新名字。
+      const cfg = (o.config && o.config.config) ? o.config.config : o.config;
+      out = await eda.pcb_Drc.saveRuleConfiguration(cfg, o.name || 'EnvMon 8mil', true);
+
+    } else if (o.op === 'cleanAllTraces') {
+      // 彻底清：删掉铜层(1/2)上的**所有**线 + 所有过孔。
+      // 之前只删"有网络名"的线，前几轮若留下了 net 为空的线，就会一直累积，
+      // 表现为 DRC 里一堆 Track↔Pad 违规怎么也降不下去。
+      // 板框在 BOARD_OUTLINE(11) 层、是 POLY 不是 LINE，不受影响。
+      const lineIds = await eda.pcb_PrimitiveLine.getAllPrimitiveId();
+      const lines = await eda.pcb_PrimitiveLine.getAll();
+      const byId = {};
+      for (const p of lines || []) byId[val(p, 'getState_PrimitiveId')] = p;
+      const victims = (lineIds || []).filter(id => {
+        const L = val(byId[id], 'getState_Layer');
+        return L === 1 || L === 2;
+      });
+      const viaIds = await eda.pcb_PrimitiveVia.getAllPrimitiveId();
+      out = {
+        linesFound: (lineIds || []).length,
+        linesVictim: victims.length,
+        linesDeleted: victims.length ? await eda.pcb_PrimitiveLine.delete(victims) : true,
+        viasFound: (viaIds || []).length,
+        viasDeleted: (viaIds || []).length ? await eda.pcb_PrimitiveVia.delete(viaIds) : true,
+      };
+
+    } else if (o.op === 'countTraces') {
+      const lineIds = await eda.pcb_PrimitiveLine.getAllPrimitiveId();
+      const lines = await eda.pcb_PrimitiveLine.getAll();
+      const byId = {};
+      for (const p of lines || []) byId[val(p, 'getState_PrimitiveId')] = p;
+      let withNet = 0, noNet = 0;
+      for (const id of lineIds || []) {
+        const L = val(byId[id], 'getState_Layer');
+        if (L !== 1 && L !== 2) continue;
+        const n = val(byId[id], 'getState_Net');
+        if (n && String(n).length) withNet += 1; else noNet += 1;
+      }
+      out = { total: (lineIds || []).length, withNet, noNet,
+              vias: (await eda.pcb_PrimitiveVia.getAllPrimitiveId() || []).length };
+
     } else if (o.op === 'setPadWelding') {
       // 同网络焊盘与覆铜的连接方式。默认不是直连，导致覆铜把铜皮判成"连不到焊盘"的孤岛。
       const ids = await eda.pcb_PrimitivePad.getAllPrimitiveId();
