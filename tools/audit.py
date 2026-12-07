@@ -216,13 +216,14 @@ def audit_cross(base_unit, gas_unit, co2_unit, outer):
     exp = read(os.path.join(ROOT, "hardware", "EXPANSION.md"))
     pin = read(os.path.join(ROOT, "hardware", "pinmap.md"))
 
-    # 固件数量
-    n_fw = len(glob.glob(os.path.join(ROOT, "firmware", "*.yaml")))
-    n_fw -= 1  # secrets.yaml.example 不算（是 .example）
-    real_fw = [f for f in os.listdir(os.path.join(ROOT, "firmware"))
-               if f.endswith(".yaml") and not f.endswith(".example")]
+    # 固件数量：排除 secrets.ci.yaml（CI 模板）和 secrets.yaml.example
+    # 之前这里逻辑混乱（先 glob 再减 1 再重算），导致把 secrets.ci.yaml 算进去
+    real_fw = sorted(f for f in os.listdir(os.path.join(ROOT, "firmware"))
+                     if f.endswith(".yaml")
+                     and not f.endswith(".example")
+                     and not f.startswith("secrets"))
     n = len(real_fw)
-    cn = {5: "五"}.get(n, str(n))
+    cn = {5: "五", 6: "六", 7: "七", 8: "八", 9: "九"}.get(n, str(n))
     for name, doc in (("README", rd), ("COST", cost)):
         if (re.search(rf"{n}\s*[份个]固件", doc)
                 or re.search(rf"{cn}[份个]固件", doc)
@@ -332,8 +333,11 @@ def audit_counts():
     这一类错误最容易漏：preflight 查产物、review 查需求，
     都不管文档里写的数字准不准。上次 4 处矛盾就是靠人工才发现的。
     """
+    # secrets.ci.yaml 是 CI 用的模板，不是固件，必须排除
     fw = [f for f in os.listdir(os.path.join(ROOT, "firmware"))
-          if f.endswith(".yaml") and not f.endswith(".example")]
+          if f.endswith(".yaml")
+          and not f.endswith(".example")
+          and not f.startswith("secrets")]
     n_fw = len(fw)
 
     costs = json.loads(read(os.path.join(ROOT, "bom", "costs.json")))
