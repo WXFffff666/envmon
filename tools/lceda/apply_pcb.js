@@ -109,8 +109,14 @@ for (let i = 0; i < ops.length; i++) {
       const poly = eda.pcb_MathPolygon.createPolygon(
         ['R', o.x || 0, o.y || 0, o.w, o.h, 0, o.r || 0]);
       if (!poly) throw new Error('createPolygon 返回 undefined');
+      // preserveSilos（保留孤岛）默认给 true：
+      // 传 false 时，填充引擎会把"没连到本网络焊盘"的铜当孤岛删掉；
+      // 一旦它判定铜皮没连上 GND 焊盘，整片铜就全被删 → pourFill 变成空数组，
+      // 表现就是"覆铜建得出来但一点铜都没有"（实测三种填充方式都是空）。
       const p = await eda.pcb_PrimitivePour.create(
-        o.net, o.layer, poly, 'solid', false, o.name || 'GND_Plane',
+        o.net, o.layer, poly, o.fillMethod || 'solid',
+        o.preserveSilos === false ? false : true,
+        o.name || 'GND_Plane',
         o.priority != null ? o.priority : 0, o.lineWidth || 8, false);
       out = { primitiveId: val(p, 'getState_PrimitiveId'), layer: val(p, 'getState_Layer') };
 
@@ -137,6 +143,34 @@ for (let i = 0; i < ops.length; i++) {
         }
       }
       out = res;
+
+    } else if (o.op === 'setPadWelding') {
+      // 同网络焊盘与覆铜的连接方式。默认不是直连，导致覆铜把铜皮判成"连不到焊盘"的孤岛。
+      const ids = await eda.pcb_PrimitivePad.getAllPrimitiveId();
+      const all = await eda.pcb_PrimitivePad.getAll();
+      const byId = {};
+      for (const p of all || []) byId[val(p, 'getState_PrimitiveId')] = p;
+      const target = [];
+      for (const id of ids || []) {
+        const p = byId[id];
+        if (!p) continue;
+        const net = val(p, 'getState_Net');
+        if (o.net && String(net) !== o.net) continue;
+        target.push(id);
+      }
+      let done = 0;
+      const errs = [];
+      for (const id of target) {
+        try {
+          await eda.pcb_PrimitivePad.modify(id, {
+            heatWelding: { connectionMethod: o.method || 'Direct-connected' },
+          });
+          done += 1;
+        } catch (e) {
+          errs.push(String(e.message || e).slice(0, 120));
+        }
+      }
+      out = { matched: target.length, done, errors: errs.slice(0, 5) };
 
     } else if (o.op === 'pouredCount') {
       out = (await eda.pcb_PrimitivePoured.getAllPrimitiveId() || []).length;
@@ -205,6 +239,9 @@ for (let i = 0; i < ops.length; i++) {
         linesDeleted: badLines.length ? await eda.pcb_PrimitiveLine.delete(badLines) : true,
         viasDeleted: (viaIds || []).length ? await eda.pcb_PrimitiveVia.delete(viaIds) : true,
       };
+
+    } else if (o.op === 'closeDoc') {
+      out = await eda.dmt_EditorControl.closeDocument(o.docUuid);
 
     } else if (o.op === 'activateDoc') {
       // ⚠️ 参数是 **tabId**（openDocument 的返回值），不是文档 UUID。
