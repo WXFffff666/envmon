@@ -47,3 +47,5 @@ tools/lceda/route_job.json
 
 __pycache__/
 *.pyc
+.mintest.json
+*.tmp
