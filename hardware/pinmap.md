@@ -181,7 +181,7 @@ Comment,Designator,Footprint,LCSC Part #
 | GPIO4 | I2C SDA | 同 | 同 | **→ STCC4 SDA** |
 | GPIO5 | I2C SCL | 同 | 同 | **→ STCC4 SCL** |
 
-> ⚠️ **四个固件不能混刷**。GPIO0/1 在三个版本里用途不同：
+> ⚠️ **五个固件不能混刷**。GPIO0/1 在其中三个版本里用途不同：
 > 混刷会导致按键失效、燃气不加热、或水位误报。
 
 ### J3 引脚定义（燃气板 / CO₂ 板共用）

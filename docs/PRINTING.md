@@ -10,7 +10,7 @@
 | 目录 | 内容 | 数量 |
 |---|---|---|
 | `enclosure/out/parts_preview/` | **零件样板图**：每个 STL 一张，带尺寸/体积/估重/摆放/支撑 | 8 张 |
-| `enclosure/out/variant_preview/` | **版本样板图**：四个固件版本的成品图 | 4 张 |
+| `enclosure/out/variant_preview/` | **版本样板图**：五个固件版本的成品图 | 5 张 |
 
 这些图也都打包进了 zip 的 `preview/` 目录：
 

@@ -34,3 +34,5 @@ enclosure/out/*.3mf
 enclosure/out/parts/
 # 检查脚本的中间报告可以提交（便于审阅），但 last_check 是运行产物
 docs/last_check.json
+# 审核脚本的运行产物
+audit_report.json

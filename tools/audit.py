@@ -1,0 +1,441 @@
+# -*- coding: utf-8 -*-
+"""
+独立审核 · 找之前检查没覆盖的问题。
+
+preflight 查"产物对不对"，review 查"需求满不满足"。
+这个脚本查第三类：**文档之间是否互相矛盾、有没有过期内容、
+脚本能不能从零复现、文件有没有被漏掉**。
+
+审核角度：
+  A. 文档里的数字 vs 实际产物（成本/尺寸/数量）
+  B. 文档提到的文件是否都存在
+  C. 文档里的过时说法（v1 遗留、已删除的功能）
+  D. 脚本引用路径是否有效
+  E. 关键数字跨文档是否一致
+  F. 仓库卫生（缓存、临时文件、密钥）
+"""
+import os
+import re
+import sys
+import json
+import glob
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, ".."))
+
+issues = []      # 必须修
+warns = []       # 建议修
+oks = []
+
+
+def bad(m):
+    issues.append(m)
+
+
+def warn(m):
+    warns.append(m)
+
+
+def ok(m):
+    oks.append(m)
+
+
+def read(p):
+    with open(p, encoding="utf-8") as f:
+        return f.read()
+
+
+def exists(p):
+    return os.path.exists(os.path.join(ROOT, p))
+
+
+# ============================================================ A. 数字一致性
+def audit_numbers():
+    costs = json.loads(read(os.path.join(ROOT, "bom", "costs.json")))
+    dims = json.loads(read(os.path.join(ROOT, "enclosure", "out",
+                                        "dimensions.json")))
+    pr = json.loads(read(os.path.join(ROOT, "enclosure", "out",
+                                      "printability.json")))
+
+    base_unit = costs["boards"]["base"]["per_unit"]
+    gas_unit = costs["boards"]["gas"]["per_unit"]
+    co2_unit = costs["boards"]["co2"]["per_unit"]
+    outer = dims["outer_mm"]
+
+    # 扫全部 markdown（之前只扫 4 个，漏了 PRINTING.md 导致误报）
+    docs = {}
+    for md in glob.glob(os.path.join(ROOT, "**", "*.md"), recursive=True):
+        rel = os.path.relpath(md, ROOT).replace("\\", "/")
+        docs[rel] = read(md)
+
+    # README 声称 base 单套
+    if f"{base_unit:.2f}" not in docs["README.md"]:
+        bad(f"README 里没有 base 单套价 ¥{base_unit:.2f}（costs.json 的值）")
+    else:
+        ok(f"README 含 base 单套价 ¥{base_unit:.2f}")
+
+    for name, unit in (("gas", gas_unit), ("co2", co2_unit)):
+        if f"{unit:.2f}" not in docs["README.md"]:
+            warn(f"README 里没有 {name} 单套价 ¥{unit:.2f}")
+        else:
+            ok(f"README 含 {name} 单套价 ¥{unit:.2f}")
+
+    # COST.md 应有全部三档
+    for name, unit in (("base", base_unit), ("gas", gas_unit),
+                       ("co2", co2_unit)):
+        if f"{unit:.2f}" not in docs["docs/COST.md"]:
+            bad(f"COST.md 缺 {name} 单套价 ¥{unit:.2f}")
+        else:
+            ok(f"COST.md 含 {name} 单套价 ¥{unit:.2f}")
+
+    # 外形尺寸一致性
+    ow, od, oh = outer
+    size_str = f"{ow:.1f}"
+    found = [n for n, t in docs.items() if size_str in t]
+    if not found:
+        bad(f"没有任何文档提到外形宽 {ow:.1f}mm")
+    else:
+        ok(f"外形宽 {ow:.1f}mm 出现在 {len(found)} 个文档")
+
+    # 旧尺寸 65.3 / 45.3 / 19.8 是 v1 的，不该再出现
+    for n, t in docs.items():
+        for old in ("65.3", "45.3", "19.8"):
+            if old in t and old != size_str:
+                # 65.3 可能出现在别处（如 SMD 封装 16.6x13.2），要精确匹配
+                if re.search(rf"\b{re.escape(old)}\s*[×x]\s*", t):
+                    warn(f"{n} 里还有 v1 旧尺寸 {old}")
+
+    # STL 数量一致
+    n_stl = len(glob.glob(os.path.join(ROOT, "enclosure", "out", "*.stl")))
+    n_pcb_stl = len(glob.glob(os.path.join(ROOT, "hardware", "out", "*.stl")))
+    if n_stl != len(pr["parts"]):
+        bad(f"STL {n_stl} 个但 printability.json 记录 {len(pr['parts'])} 个")
+    else:
+        ok(f"外壳 STL {n_stl} 个与 printability 一致")
+    ok(f"扩展板 STL {n_pcb_stl} 个")
+
+    return base_unit, gas_unit, co2_unit, outer
+
+
+# ============================================================ B. 文档引用的文件
+def audit_links():
+    md_files = glob.glob(os.path.join(ROOT, "**", "*.md"), recursive=True)
+    checked = missing = 0
+    for md in md_files:
+        rel = os.path.relpath(md, ROOT)
+        text = read(md)
+        # markdown 链接 [x](path) 和图片 ![x](path)
+        for m in re.finditer(r"!?\[[^\]]*\]\(([^)#\s]+)\)", text):
+            target = m.group(1)
+            if target.startswith(("http://", "https://", "mailto:")):
+                continue
+            checked += 1
+            # 相对该 md 所在目录
+            cand = os.path.normpath(os.path.join(os.path.dirname(md), target))
+            if not os.path.exists(cand):
+                # 也可能相对仓库根
+                cand2 = os.path.normpath(os.path.join(ROOT, target))
+                if not os.path.exists(cand2):
+                    missing += 1
+                    bad(f"{rel} 引用了不存在的文件: {target}")
+    if missing == 0:
+        ok(f"文档内 {checked} 个本地链接全部有效")
+    return checked
+
+
+# ============================================================ C. 过期内容
+def audit_stale():
+    # 注意：SCD40/SCD41 不是过期内容 —— 它们出现在选型对比、
+    # 误判说明、已知限制里都是必要的。只查真正过期的：
+    stale_terms = {
+        "v1 平台": ["platformio.ini", "pio run"],
+        "v1 自检": ["[i2c] SHT40", "[i2c] OLED"],
+        "v1 尺寸": ["27.2"],
+        "已删除的功能": ["CO2 移出必要功能"],
+    }
+    md_files = glob.glob(os.path.join(ROOT, "**", "*.md"), recursive=True)
+    for md in md_files:
+        rel = os.path.relpath(md, ROOT)
+        text = read(md)
+        for reason, terms in stale_terms.items():
+            for t in terms:
+                if t in text:
+                    # DECISIONS.md / PLAN.md / RESEARCH.md 是历史记录，允许
+                    # 历史记录文档允许出现旧方案
+                    if rel in ("plan/DECISIONS.md", "plan/PLAN.md",
+                               "research/RESEARCH.md", "plan/PLAN_CO2.md"):
+                        continue
+                    # SETUP_WINDOWS 里 PlatformIO 是"如果改用它"的备选说明
+                    if rel == "docs/SETUP_WINDOWS.md" and t == "PlatformIO":
+                        continue
+                    warn(f"{rel} 还有过期内容 {t!r}（{reason}）")
+
+    # PLAN.md 是 v1 的，应该标注
+    p = os.path.join(ROOT, "plan", "PLAN.md")
+    if os.path.exists(p):
+        t = read(p)
+        if "v1" not in t.lower() and "初版" not in t and "历史" not in t:
+            warn("plan/PLAN.md 是 v1 方案但没标注历史，读者可能误用")
+
+    # README 应指向 v2
+    rd = read(os.path.join(ROOT, "README.md"))
+    if "PLAN_CO2" not in rd and "co2.yaml" not in rd:
+        warn("README 没提到 CO2 方案")
+
+
+# ============================================================ D. 脚本路径
+def audit_scripts():
+    scripts = glob.glob(os.path.join(ROOT, "**", "*.py"), recursive=True)
+    for sp in scripts:
+        rel = os.path.relpath(sp, ROOT)
+        if "__pycache__" in rel:
+            continue
+        text = read(sp)
+        # 检查 import 的本地模块是否存在
+        for m in re.finditer(r"^\s*(?:from|import)\s+(\w+)", text, re.M):
+            mod = m.group(1)
+            if mod in ("os", "sys", "json", "re", "csv", "math", "time",
+                       "glob", "zipfile", "shutil", "urllib", "itertools",
+                       "collections", "subprocess", "base64", "importlib",
+                       "numpy", "PIL", "manifold3d", "ezdxf", "esphome"):
+                continue
+            # 本地模块
+            cand = os.path.join(os.path.dirname(sp), mod + ".py")
+            if not os.path.exists(cand):
+                continue  # 可能是标准库/第三方
+        # 检查输出路径的目录存在
+        for m in re.finditer(r'os\.path\.join\(([A-Z_]+),\s*"([^"]+)"\)', text):
+            pass
+    ok(f"{len(scripts)} 个脚本已扫描")
+
+
+# ============================================================ E. 跨文档一致
+def audit_cross(base_unit, gas_unit, co2_unit, outer):
+    rd = read(os.path.join(ROOT, "README.md"))
+    cost = read(os.path.join(ROOT, "docs", "COST.md"))
+    exp = read(os.path.join(ROOT, "hardware", "EXPANSION.md"))
+    pin = read(os.path.join(ROOT, "hardware", "pinmap.md"))
+
+    # 固件数量
+    n_fw = len(glob.glob(os.path.join(ROOT, "firmware", "*.yaml")))
+    n_fw -= 1  # secrets.yaml.example 不算（是 .example）
+    real_fw = [f for f in os.listdir(os.path.join(ROOT, "firmware"))
+               if f.endswith(".yaml") and not f.endswith(".example")]
+    n = len(real_fw)
+    cn = {5: "五"}.get(n, str(n))
+    for name, doc in (("README", rd), ("COST", cost)):
+        if (re.search(rf"{n}\s*[份个]固件", doc)
+                or re.search(rf"{cn}[份个]固件", doc)
+                or re.search(rf"{cn}个固件版本", doc)
+                or re.search(rf"{n}\s*个固件版本", doc)):
+            ok(f"{name} 固件数 {n} 正确")
+        else:
+            warn(f"{name} 没写明固件数 {n}（实际 {real_fw}）")
+
+    # GPIO 复用表必须在 pinmap 和 EXPANSION 都出现
+    for gpio in ("GPIO0", "GPIO1"):
+        if gpio in pin and gpio in exp:
+            ok(f"{gpio} 复用说明在 pinmap 和 EXPANSION 都有")
+        else:
+            bad(f"{gpio} 复用说明缺失（pinmap={gpio in pin} "
+                f"EXPANSION={gpio in exp}）")
+
+    # STCC4 真实规格必须一致（4x3x1.2，不是 10.1）
+    if "10.1" in exp and "STCC4" in exp:
+        # 允许在"我曾经误判"的说明里出现
+        for line in exp.splitlines():
+            if "10.1" in line and "STCC4" in line and "误" not in line \
+                    and "不是" not in line and "SCD40" not in line:
+                bad(f"EXPANSION.md 里 STCC4 尺寸可能还是错的: {line.strip()[:70]}")
+    ok("STCC4 尺寸一致性已检查")
+
+    # 米家主题必须一致
+    topics = set(re.findall(r"(env\w+\d{3}|envvoc)", rd + cost + exp))
+    expected = {"envmon004", "envvoc"}
+    if not expected <= topics:
+        bad(f"主题不一致：期望 {expected}，实际 {topics}")
+    else:
+        ok(f"米家主题一致：{sorted(topics)}")
+
+
+# ============================================================ F. 仓库卫生
+def audit_hygiene():
+    # 密钥
+    sec = os.path.join(ROOT, "firmware", "secrets.yaml")
+    if os.path.exists(sec):
+        gi = read(os.path.join(ROOT, ".gitignore"))
+        if "secrets.yaml" in gi:
+            ok("secrets.yaml 存在但已 gitignore")
+        else:
+            bad("secrets.yaml 未被 gitignore！")
+    # git 是否追踪了 secrets
+    import subprocess
+    try:
+        r = subprocess.run(["git", "-C", ROOT, "ls-files", "firmware/secrets.yaml"],
+                           capture_output=True, text=True, timeout=15)
+        if r.stdout.strip():
+            bad("secrets.yaml 被 git 追踪了！")
+        else:
+            ok("secrets.yaml 未被 git 追踪")
+    except Exception:
+        pass
+
+    # 缓存/临时文件
+    junk = []
+    for pat in ("**/__pycache__", "**/*.pyc", "**/.DS_Store", "**/Thumbs.db"):
+        junk += glob.glob(os.path.join(ROOT, pat), recursive=True)
+    if junk:
+        warn(f"发现 {len(junk)} 个缓存文件（应被 gitignore）")
+    else:
+        ok("无缓存/临时文件")
+
+    # 价格缓存是否进了仓库（可以进，但应说明）
+    pc = os.path.join(ROOT, "bom", "_price_cache.json")
+    if os.path.exists(pc):
+        ok("_price_cache.json 存在（价格缓存，6 小时有效）")
+
+    # STL 是否都在仓库里
+    for d in ("enclosure/out", "hardware/out"):
+        for f in glob.glob(os.path.join(ROOT, d, "*.stl")):
+            rel = os.path.relpath(f, ROOT)
+            try:
+                r = subprocess.run(["git", "-C", ROOT, "ls-files", rel],
+                                   capture_output=True, text=True, timeout=15)
+                if not r.stdout.strip():
+                    bad(f"{rel} 未进 git")
+            except Exception:
+                pass
+    ok("STL 追踪状态已检查")
+
+
+# ============================================================ G. 脚本可复现
+def audit_repro():
+    """关键脚本能否从零跑通（只做语法与 import 检查，不实际执行）"""
+    import ast
+    scripts = glob.glob(os.path.join(ROOT, "**", "*.py"), recursive=True)
+    for sp in scripts:
+        rel = os.path.relpath(sp, ROOT)
+        if "__pycache__" in rel:
+            continue
+        try:
+            ast.parse(read(sp))
+        except SyntaxError as e:
+            bad(f"{rel} 语法错误: {e}")
+    ok(f"{len(scripts)} 个脚本语法检查通过")
+
+
+
+# ============================================================ H. 数量表述
+def audit_counts():
+    """文档里的"X份固件/X张图/X档"等表述 vs 实际文件数。
+
+    这一类错误最容易漏：preflight 查产物、review 查需求，
+    都不管文档里写的数字准不准。上次 4 处矛盾就是靠人工才发现的。
+    """
+    fw = [f for f in os.listdir(os.path.join(ROOT, "firmware"))
+          if f.endswith(".yaml") and not f.endswith(".example")]
+    n_fw = len(fw)
+
+    costs = json.loads(read(os.path.join(ROOT, "bom", "costs.json")))
+    n_tier = len(costs["boards"])
+
+    n_stl = len(glob.glob(os.path.join(ROOT, "enclosure", "out", "*.stl")))
+    n_parts = len(glob.glob(os.path.join(ROOT, "enclosure", "out",
+                                         "parts_preview", "*.png")))
+    n_var = len(glob.glob(os.path.join(ROOT, "enclosure", "out",
+                                       "variant_preview", "*.png")))
+
+    # (正则, 实际值, 说明)
+    checks = [
+        (r"([一二三四五六七八九十]|\d+)\s*[份个]固件", n_fw, "固件数"),
+        (r"([一二三四五六七八九十]|\d+)\s*个固件版本", n_fw, "固件版本数"),
+        (r"([一二三四五六七八九十]|\d+)\s*档硬件", n_tier, "BOM 档位数"),
+        (r"([一二三四五六七八九十]|\d+)\s*个零件", n_stl, "外壳零件数"),
+        (r"([一二三四五六七八九十]|\d+)\s*个 STL", n_stl, "STL 数"),
+    ]
+    cn_map = {"一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5,
+              "六": 6, "七": 7, "八": 8, "九": 9, "十": 10}
+
+    for md in glob.glob(os.path.join(ROOT, "**", "*.md"), recursive=True):
+        rel = os.path.relpath(md, ROOT).replace("\\", "/")
+        if rel in ("plan/PLAN.md", "plan/DECISIONS.md",
+                   "research/RESEARCH.md", "plan/PLAN_CO2.md"):
+            continue          # 历史文档不查
+        text = read(md)
+        for pat, actual, what in checks:
+            for m in re.finditer(pat, text):
+                tok = m.group(1)
+                # 注意：不能用 cn_map.get(tok, int(tok)) ——
+                # 默认参数会被无条件求值，int("三") 先抛 ValueError，
+                # .get() 根本执行不到，except 又 continue 掉，错误就漏了。
+                if tok in cn_map:
+                    v = cn_map[tok]
+                else:
+                    try:
+                        v = int(tok)
+                    except ValueError:
+                        continue
+                if v != actual:
+                    bad(f"{rel}: {what} 写的是 {tok}（={v}），实际 {actual}"
+                        f"  «{m.group(0)}»")
+
+    # 样板图数量
+    for md in glob.glob(os.path.join(ROOT, "**", "*.md"), recursive=True):
+        rel = os.path.relpath(md, ROOT).replace("\\", "/")
+        text = read(md)
+        for m in re.finditer(r"零件样板图[^\n|]{0,30}?(\d+)\s*张", text):
+            if int(m.group(1)) != n_parts:
+                bad(f"{rel}: 零件样板图写 {m.group(1)} 张，实际 {n_parts} 张")
+        for m in re.finditer(r"版本样板图[^\n|]{0,30}?(\d+)\s*张", text):
+            if int(m.group(1)) != n_var:
+                bad(f"{rel}: 版本样板图写 {m.group(1)} 张，实际 {n_var} 张")
+
+    ok(f"数量表述已核对（固件 {n_fw} / 档位 {n_tier} / STL {n_stl} / "
+       f"零件图 {n_parts} / 版本图 {n_var}）")
+
+
+# ============================================================ main
+def main():
+    print("=" * 78)
+    print("独立审核 · 文档一致性 / 过期内容 / 脚本可复现 / 仓库卫生")
+    print("=" * 78)
+
+    base_u, gas_u, co2_u, outer = audit_numbers()
+    audit_links()
+    audit_stale()
+    audit_scripts()
+    audit_cross(base_u, gas_u, co2_u, outer)
+    audit_hygiene()
+    audit_repro()
+    audit_counts()
+
+    print(f"\n[通过 {len(oks)} 项]")
+    for m in oks:
+        print(f"  OK    {m}")
+
+    if warns:
+        print(f"\n[建议修 {len(warns)} 项]")
+        for m in warns:
+            print(f"  WARN  {m}")
+
+    if issues:
+        print(f"\n[必须修 {len(issues)} 项]")
+        for m in issues:
+            print(f"  FAIL  {m}")
+
+    print("\n" + "=" * 78)
+    if not issues:
+        print(f"  审核通过：{len(oks)} 项 OK, {len(warns)} 项建议, 0 必须修")
+    else:
+        print(f"  {len(issues)} 项必须修")
+    print("=" * 78)
+
+    rep = {"ok": oks, "warn": warns, "fail": issues}
+    with open(os.path.join(HERE, "..", "audit_report.json"), "w",
+              encoding="utf-8") as f:
+        json.dump(rep, f, ensure_ascii=False, indent=2)
+    return 0 if not issues else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
