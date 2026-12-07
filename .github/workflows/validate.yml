@@ -14,7 +14,13 @@ jobs:
       fail-fast: false
       matrix:
         config: [display.yaml, headless.yaml, gas.yaml, water.yaml, co2.yaml,
-                 thermo_display.yaml, thermo_headless.yaml]
+                 thermo_display.yaml, thermo_headless.yaml,
+                 variants/envmon_display.yaml, variants/envmon_headless.yaml,
+                 variants/envmon_display_wifi6.yaml,
+                 variants/envmon_headless_wifi6.yaml,
+                 variants/envmon_gas.yaml, variants/envmon_water.yaml,
+                 variants/envmon_co2.yaml, variants/thermo_display.yaml,
+                 variants/thermo_headless.yaml]
 
     steps:
       - uses: actions/checkout@v4
@@ -35,14 +41,19 @@ jobs:
 
       - name: Generate secrets for CI
         # CI 只校验配置结构，不连真设备，所以用占位值
+        # ESPHome 的 !secret 从 package 所在目录向上找，
+        # 所以 packages/ 和 variants/ 也要各放一份
         run: |
           cd firmware
-          cat > secrets.yaml <<'EOF'
+          for d in . packages variants; do
+            mkdir -p "$d"
+            cat > "$d/secrets.yaml" <<'EOF'
           wifi_ssid: "ci-placeholder-ssid"
           wifi_password: "ci-placeholder-pass"
           api_key: "Y2ktcGxhY2Vob2xkZXIta2V5LTMyLWJ5dGVzLTAwMDA="
           bemfa_uid: "ci-placeholder-bemfa-uid-0000000000"
           EOF
+          done
 
       - name: Validate ${{ matrix.config }}
         env:
@@ -60,7 +71,9 @@ jobs:
       matrix:
         # 编四个有代表性的：display（带屏）、water（水位）、co2（STCC4）、
         # thermo_display（温湿度计带屏）
-        config: [display.yaml, water.yaml, co2.yaml, thermo_display.yaml]
+        config: [display.yaml, water.yaml, co2.yaml, thermo_display.yaml,
+                 variants/envmon_display_wifi6.yaml,
+                 variants/thermo_display.yaml]
 
     steps:
       - uses: actions/checkout@v4
