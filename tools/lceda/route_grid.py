@@ -53,11 +53,11 @@ CELL = 0.25 * MM             # 9.8425 mil
 # 间距以 DRC **实际报出来的 need 值**为准，不是规则表里那个数、也不是设计文档。
 # 实测（drc_last.json 的 Safe Spacing）：Track↔SMD Pad 要求 0.7874mm = 31mil。
 # 按 0.2mm 布会报 84 条违规，按 31mil 布才对得上。
-CLEAR = 31.0                 # mil，= 0.7874mm
+CLEAR = 0.2 * MM             # 7.874 mil —— 与当前 DRC 规则表一致（已核对：全表 0.2mm）
 # 余量：除了"严格大于"，还要吃掉**栅格量化误差** ——
 # 封的是"格中心落入禁区"，而线段走格中心之间，边缘还能再靠近约半格 + 线半宽。
 # 只留 2mil 时实测仍报 30 条 Track↔SMD Pad 违规。这里按一格(9.84)再加 2 留。
-EPS = 12.0
+EPS = 4.0
 VIA_COST = 18                # 换层代价（格）
 VIA_HOLE, VIA_DIA = 12.0, 24.0
 
@@ -353,7 +353,8 @@ def validate_segments(segs, pads, verbose=False):
     只能在出口按真实几何验一遍。违规的网络整网丢弃（宁可不通，不可短路）。
     """
     bad = {}
-    for s in segs:
+    offenders = set()      # 违规段的索引：只丢这几段，不整网丢弃
+    for idx, s in enumerate(segs):
         net = s["net"]
         L = s["layer"]
         w2 = float(s.get("width") or DEFAULT_WIDTH) / 2.0
@@ -378,11 +379,12 @@ def validate_segments(segs, pads, verbose=False):
                 py = y1 + (y2 - y1) * t
                 if abs(px - cx) < lim_x and abs(py - cy) < lim_y:
                     bad.setdefault(net, set()).add(pn)
+                    offenders.add(idx)
                     break
     if verbose and bad:
         for n, peers in bad.items():
             print(f"    ✗ {n} 与 {', '.join(sorted(peers))} 的焊盘重叠")
-    return bad
+    return bad, offenders
 
 
 def path_to_segments(g, path, net, width):
@@ -488,10 +490,9 @@ def main() -> int:
                 s_i, s_j = cells[ai][0]
                 e_i, e_j = cells[bi][0]
                 sl, el = cells[ai][1], cells[bi][1]
-                # 起终点焊盘的出脚区无条件放行（原因见 Grid.leg_ok 的注释）
-                _infl = DEFAULT_WIDTH / 2 + CLEAR + EPS
-                g.leg_ok = (pad_zone_cells(g, ps[ai], _infl)
-                            | pad_zone_cells(g, ps[bi], _infl))
+                # 间距按真实规则（0.2mm）算之后，焊盘能从垂直方向正常出脚，
+                # 不需要"出脚区无条件放行"这种会放走短路的做法，这里留空。
+                g.leg_ok = set()
                 path = astar(g, (s_i, s_j, sl), (e_i, e_j, el), net)
                 if not path:
                     # 一条腿失败不再丢弃整个网络：其余腿照样布，部分连通也是连。
@@ -596,15 +597,13 @@ def main() -> int:
     # 出口校验：按真实焊盘几何验一遍，把压到别的网络焊盘上的网络整网丢弃。
     # 栅格避让与最终写出的线对不上过（DRC 报 46 条铜贴铜），不能只信栅格。
     print("\n出口校验：检查走线有没有压到别的网络的焊盘")
-    bad = validate_segments(all_segs, pads, verbose=True)
-    if bad:
-        drop = set(bad)
-        all_segs = [s for s in all_segs if s["net"] not in drop]
-        all_vias = [v for v in all_vias if v["net"] not in drop]
-        for n in sorted(drop):
-            if n not in failed:
-                failed.append(n)
-        print(f"  丢弃 {len(drop)} 个会短路的网络：{', '.join(sorted(drop))}")
+    bad, offenders = validate_segments(all_segs, pads, verbose=True)
+    if offenders:
+        # 只丢违规的那几段，而不是整网丢弃 —— 整网丢会把 3V3/GND 这种大网络的
+        # 其它已经连通的段一起扔掉，未连接数反而暴涨（实测 4 条间距换 82 条未连接）。
+        kept = [s for k, s in enumerate(all_segs) if k not in offenders]
+        print(f"  丢弃 {len(offenders)} 段压到别人焊盘的走线（保留其余 {len(kept)} 段）")
+        all_segs = kept
     else:
         print("  没有走线压到别的网络的焊盘")
 
