@@ -157,6 +157,12 @@ def main():
             z.writestr("README.txt", "\n".join(readme))
             for f in plan["files"]:
                 z.write(os.path.join(OUT, f), f)
+            # 附上成品效果图，方便对照
+            for mk in ("mockup_front.png", "mockup_panel.png",
+                       "mockup_wall.png", "mockup_compare.png"):
+                mp = os.path.join(OUT, mk)
+                if os.path.exists(mp):
+                    z.write(mp, "preview/" + mk)
         size_kb = os.path.getsize(zpath) / 1024
         print(f"  {os.path.basename(zpath):28s} {size_kb:7.0f} KB  ({len(plan['files'])} 件)")
         made.append({"file": os.path.basename(zpath), "plan": key,

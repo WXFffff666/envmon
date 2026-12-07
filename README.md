@@ -11,6 +11,18 @@
 
 ---
 
+## 成品效果
+
+| 带屏版 | 上墙效果 |
+|---|---|
+| ![带屏版](enclosure/out/mockup_front.png) | ![上墙](enclosure/out/mockup_wall.png) |
+
+![版本对比与空气状态](enclosure/out/mockup_compare.png)
+
+屏幕内容按 `firmware/display.yaml` 的真实布局绘制：顶栏时间+日期、大字温度、湿度进度条、VOC 分级（GOOD/POOR/BAD 颜色会变）。
+
+---
+
 ## 功能矩阵
 
 | 功能 | 必要性 | 实现 | 成本 |
@@ -112,12 +124,14 @@ iot-env-monitor/
 │  ├─ make_case.py           ★ 参数化建模（manifold3d）
 │  ├─ check_print.py         可打印性检查
 │  ├─ check_fit.py           机电配合检查（15 项）
-│  ├─ pack_stl.py            打包成可下单 zip
+│  ├─ pack_stl.py            打包成可下单 zip（含效果图）
+│  ├─ make_mockup.py         ★ 成品效果图生成
 │  └─ out/
 │     ├─ bundles/*.zip       ★ 4 个打包，含打印说明
 │     ├─ MANIFEST.json       每件用途/尺寸/摆放
 │     ├─ fits.json           配合检查结果
-│     └─ printability.json   可打印性结果
+│     ├─ printability.json   可打印性结果
+│     └─ mockup_*.png        ★ 成品效果图（屏幕点亮）
 ├─ tools/
 │  ├─ preflight.py           ★ 交付前 26 项总检查
 │  ├─ review.py              ★ 需求逐条对照（15 条）
