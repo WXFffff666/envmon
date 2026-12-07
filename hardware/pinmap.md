@@ -168,23 +168,23 @@ Comment,Designator,Footprint,LCSC Part #
 
 | 座 | 位号 | 规格 | 用途 |
 |---|---|---|---|
-| J3 | 2×4P 2.54 | C2977588 | 燃气扩展板 |
+| J3 | 2×4P 2.54 | C2977588 | 燃气 / CO₂ 扩展板 |
 | J4 | 2P 2.54 | C492401 | 水位电极（两根导线） |
 
 ### 引脚复用表
 
-| GPIO | display/headless | gas | water |
-|---|---|---|---|
-| GPIO0 | KEY_PAGE 按键 | **ADC ← MiCS AO** | **水位检测输入** |
-| GPIO1 | KEY_WIFI 按键 | **MOS 栅极** | 空闲 |
-| GPIO3 | 备用 | **配网按键** | **配网按键** |
-| GPIO4 | I2C SDA | 同 | 同 |
-| GPIO5 | I2C SCL | 同 | 同 |
+| GPIO | display/headless | gas | water | **co2** |
+|---|---|---|---|---|
+| GPIO0 | KEY_PAGE 按键 | **ADC ← MiCS AO** | **水位检测输入** | 按键 |
+| GPIO1 | KEY_WIFI 按键 | **MOS 栅极** | 空闲 | 按键 |
+| GPIO3 | 备用 | **配网按键** | **配网按键** | 备用 |
+| GPIO4 | I2C SDA | 同 | 同 | **→ STCC4 SDA** |
+| GPIO5 | I2C SCL | 同 | 同 | **→ STCC4 SCL** |
 
 > ⚠️ **四个固件不能混刷**。GPIO0/1 在三个版本里用途不同：
 > 混刷会导致按键失效、燃气不加热、或水位误报。
 
-### J3 引脚定义（燃气板用）
+### J3 引脚定义（燃气板 / CO₂ 板共用）
 
 ```
      ┌───────────────────────┐

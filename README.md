@@ -33,7 +33,8 @@
 | 时钟 | **必要** | SNTP 网络对时 | 基础板 |
 | 米家同步 | **必要** | 巴法云 MQTT → 米家/小爱 | 基础板 |
 | 显示屏 | 可选 | 0.96" OLED | +¥7 |
-| 燃气（CO/H₂） | 可选 | MiCS-5524 扩展板 | +¥20/套 |
+| 燃气（CO/H₂） | 可选 | MiCS-5524 扩展板 | +¥20.42/套 |
+| **真 CO₂ (ppm)** | 可选 | **STCC4 扩展板** | **+¥25.21/套** |
 | 水位/漏水 | 可选 | 电极 + GPIO | +¥3 |
 | 亚克力面板 | 可选 | 立创面板定制 | +¥20 |
 
@@ -41,7 +42,7 @@
 
 ---
 
-## 四个固件版本
+## 五个固件版本
 
 | 文件 | 传感器 | 显示 | GPIO0/1 用途 |
 |---|---|---|---|
@@ -49,6 +50,7 @@
 | `headless.yaml` | SHT40 + SGP40 | ❌ | 按键 |
 | `gas.yaml` | + MiCS-5524 | ❌ | **ADC / MOS** |
 | `water.yaml` | + 水位电极 | ❌ | **水位输入** |
+| **`co2.yaml`** | **+ STCC4** | ❌ | 按键（同基础版） |
 
 > ⚠️ **GPIO0/GPIO1 在三个版本里用途不同，固件不能混刷。**
 > 混刷会导致按键失效或燃气/水位不工作。
@@ -77,6 +79,7 @@ python -m esphome run display.yaml     # 带屏
 python -m esphome run headless.yaml    # 无屏
 python -m esphome run gas.yaml         # 燃气
 python -m esphome run water.yaml       # 水位
+python -m esphome run co2.yaml         # 真 CO2
 ```
 
 详见 [docs/SETUP_WINDOWS.md](docs/SETUP_WINDOWS.md)。
@@ -107,10 +110,12 @@ iot-env-monitor/
 │  ├─ headless.yaml          无屏版
 │  ├─ gas.yaml               燃气版
 │  ├─ water.yaml             水位版
+│  ├─ co2.yaml               ★ 真 CO2 版
 │  └─ secrets.yaml.example
 ├─ bom/
 │  ├─ BOM_JLC_base.csv       ★ 基础板，直接上传嘉立创
 │  ├─ BOM_JLC_gas.csv        燃气扩展板
+│  ├─ BOM_JLC_co2.csv        ★ CO2 扩展板（STCC4）
 │  ├─ BOM_JLC_water.csv      水位（参考，不打板）
 │  ├─ costs.json             实时成本数据
 │  └─ make_bom.py            ★ BOM 生成 + 价格核验
@@ -118,20 +123,27 @@ iot-env-monitor/
 │  ├─ pinmap.md              ★ 引脚表 + 网络表 + J3 扩展口
 │  ├─ EXPANSION.md           燃气/水位扩展板电路
 │  ├─ board_outline.dxf      主板框 61×41
-│  ├─ exp_gas.dxf            燃气扩展板框
-│  └─ make_dxf.py / make_expansion_dxf.py
+│  ├─ exp_gas.dxf            燃气扩展板框 30×25
+│  ├─ exp_co2.dxf            ★ CO2 扩展板框 20×16
+│  ├─ out/exp_gas.stl        燃气板 3D 模型
+│  ├─ out/exp_co2.stl        ★ CO2 板 3D 模型
+│  ├─ make_dxf.py / make_expansion_dxf.py
+│  └─ make_expansion_stl.py  ★ 扩展板 3D 建模
 ├─ enclosure/
 │  ├─ make_case.py           ★ 参数化建模（manifold3d）
 │  ├─ check_print.py         可打印性检查
 │  ├─ check_fit.py           机电配合检查（15 项）
 │  ├─ pack_stl.py            打包成可下单 zip（含效果图）
 │  ├─ make_mockup.py         ★ 成品效果图生成
+│  ├─ make_samples.py        ★ 样板图生成（零件+版本）
 │  └─ out/
 │     ├─ bundles/*.zip       ★ 4 个打包，含打印说明
 │     ├─ MANIFEST.json       每件用途/尺寸/摆放
 │     ├─ fits.json           配合检查结果
 │     ├─ printability.json   可打印性结果
-│     └─ mockup_*.png        ★ 成品效果图（屏幕点亮）
+│     ├─ mockup_*.png        ★ 成品效果图（屏幕点亮）
+│     ├─ parts_preview/      ★ 零件样板图 ×8
+│     └─ variant_preview/    ★ 版本样板图 ×4
 ├─ tools/
 │  ├─ preflight.py           ★ 交付前 26 项总检查
 │  ├─ review.py              ★ 需求逐条对照（15 条）
@@ -243,7 +255,8 @@ ESP32 --MQTT--> bemfa.com:9501 --同步--> 米家「我的 → 其他平台设�
 | 可打印性 | ✅ 6 个零件全部水密，0 开放边 0 非流形边 |
 | BOM 在线核价 | ✅ 25 个 LCSC 编号全部有库存 |
 | 交付前总检查 | ✅ 26 项全过，0 警告 |
-| **需求评审** | ✅ **15 条需求全部满足** |
+| **需求评审** | ✅ **17 条需求全部满足** |
+| 样板图 | ✅ 零件 8 张 + 版本 4 张，已进 zip |
 | CI | ✅ 6 个 job 全过 |
 
 ---
@@ -256,5 +269,6 @@ ESP32 --MQTT--> bemfa.com:9501 --同步--> 米家「我的 → 其他平台设�
 | headless | 33.4% | 58.4% | 1110 KB |
 | gas | 34.1% | 59.4% | — |
 | water | — | — | 已生成 |
+| **co2** | — | — | **已生成** |
 
 工具链落在 `D:\esphome`（3,028 MB），**C 盘 0 字节**。

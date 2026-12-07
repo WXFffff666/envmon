@@ -20,6 +20,16 @@ if os.path.isdir(DEPS) and DEPS not in sys.path:
 import ezdxf
 
 BOARDS = {
+    "exp_co2.dxf": {
+        # STCC4 真实规格 4x3x1.2mm（嘉立创 attributes 核实），
+        # 比 SCD40 的 10.1x10.1 小得多，所以板框缩到 20x16
+        "w": 20.0, "h": 16.0, "r": 2.0,
+        "holes": [(2.0, 2.0), (18.0, 2.0)],
+        "hole_r": 1.3,
+        "label": "EXP-CO2 20x16 STCC4 3V3",
+        "header": "2x4P 2.54 (J1)",
+        "header_at": (5.0, 2.5),
+    },
     "exp_gas.dxf": {
         "w": 30.0, "h": 25.0, "r": 2.0,
         "holes": [(2.5, 2.5), (27.5, 2.5)],

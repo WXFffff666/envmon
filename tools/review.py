@@ -51,6 +51,10 @@ REQUIREMENTS = [
      "不能有自写驱动代码"),
     ("R15", "仔细前后审核",
      "preflight + check_fit + check_print 必须全部通过"),
+    ("R16", "真 CO2 方案",
+     "必须有 co2.yaml + STCC4 BOM + CO2 扩展板 DXF/STL + 成本数据"),
+    ("R17", "样板图单独打出来",
+     "必须有零件样板图 >= 8 张 + 版本样板图 >= 4 张，且进 zip"),
 ]
 
 results = []
@@ -152,6 +156,33 @@ def main():
     self_written = re.search(r"Wire\.begin|digitalRead\(|Wire\.requestFrom", "".join(fw.values()))
     record("R14", not self_written,
            f"无自写I2C驱动代码={not self_written}")
+
+    # R16 真 CO2
+    co2_yaml = os.path.exists(os.path.join(FW, "co2.yaml"))
+    co2_bom = "STCC4" in read(os.path.join(BOM, "BOM_JLC_co2.csv")) \
+        if os.path.exists(os.path.join(BOM, "BOM_JLC_co2.csv")) else False
+    co2_dxf = os.path.exists(os.path.join(ROOT, "hardware", "exp_co2.dxf"))
+    co2_stl = os.path.exists(os.path.join(ROOT, "hardware", "out", "exp_co2.stl"))
+    co2_cost = costs["boards"].get("co2", {}).get("per_unit", 0) > 0
+    record("R16", all([co2_yaml, co2_bom, co2_dxf, co2_stl, co2_cost]),
+           f"co2.yaml={co2_yaml} BOM含STCC4={co2_bom} DXF={co2_dxf} "
+           f"STL={co2_stl} 成本={co2_cost}")
+
+    # R17 样板图
+    pp = os.path.join(OUT, "parts_preview")
+    vp = os.path.join(OUT, "variant_preview")
+    n_parts = len(glob.glob(os.path.join(pp, "*.png"))) if os.path.isdir(pp) else 0
+    n_var = len(glob.glob(os.path.join(vp, "*.png"))) if os.path.isdir(vp) else 0
+    in_zip = False
+    zpath = os.path.join(OUT, "bundles", "envmon_A_display.zip")
+    if os.path.exists(zpath):
+        import zipfile as _zf
+        with _zf.ZipFile(zpath) as z:
+            names = z.namelist()
+            in_zip = any("preview/parts/" in n for n in names) and \
+                     any("preview/variants/" in n for n in names)
+    record("R17", n_parts >= 8 and n_var >= 4 and in_zip,
+           f"零件样板图={n_parts} 版本样板图={n_var} 已进zip={in_zip}")
 
     # R15 审核
     fits = json.load(open(os.path.join(OUT, "fits.json"), encoding="utf-8"))

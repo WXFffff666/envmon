@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-07 12:28:30",
+  "generated": "2026-12-07 14:12:04",
   "price_source": "jlcpcb SMT component API (live)",
   "smt": {
     "engineering_fee": 50.0,
@@ -20,6 +20,13 @@
       "pcba_5": 102.1,
       "per_unit": 20.42,
       "note": "可选扩展"
+    },
+    "co2": {
+      "per_board": 11.45,
+      "points": 36,
+      "pcba_5": 126.05,
+      "per_unit": 25.21,
+      "note": "可选扩展：真 CO2 ppm（STCC4），米家 019 可显示"
     },
     "water": {
       "per_board": 0.03,

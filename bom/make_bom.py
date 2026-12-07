@@ -67,6 +67,24 @@ GAS_PASSIVES = [
     ("10uF", ["C2"],       "C0603", "C19702", "加热冲击储能"),
 ]
 
+# ---------------- CO2 扩展板（真 CO2 ppm）
+# STCC4 vs SCD40/SCD41（2026-12-07 实时核价）：
+#   STCC4-D-R3  ¥11.33  库存 2555  SMD（4 pin 够用）  ← 选它
+#   SCD40-D-R1  ¥15.68  库存  759  SMD
+#   SCD40-D-R2  ¥15.92  库存 2169  LGA-20（难焊）
+#   SCD41-D-R2  ¥19.46  库存  259  LGA-20
+# STCC4 便宜 28-42%，库存最多，且只需 4 pin。
+CO2_PARTS = [
+    ("STCC4-D-R3", "C49191471", "SMD", "真 CO2 光声式（内置 SHT4x）", 20),
+    ("2.54-2*4", "C2977588", "HDR-TH_2x4P-P2.54", "J1 插主板 J3（堵Pin1/5/6防呆）", 8),
+]
+
+CO2_PASSIVES = [
+    ("4.7k",  ["R1", "R2"], "R0603", "C23162", "I2C 上拉（板载一组即可）"),
+    ("100nF", ["C1"],       "C0603", "C14663", "电源去耦"),
+    ("1uF",   ["C2"],       "C0603", "C15849", "储能"),
+]
+
 # ---------------- 水位扩展（板都不需要，只卖线）
 WATER_PARTS = [
     ("PZ254V-11-02P", "C492401", "HDR-TH_2P-P2.54",
@@ -191,6 +209,23 @@ def build_water(prices):
     return rows, total, pts
 
 
+def build_co2(prices):
+    rows, total, pts = [], 0.0, 0
+    for name, lcsc, fp, note, p in CO2_PARTS:
+        q = prices.get(lcsc, {})
+        rows.append(mkrow(name, lcsc, fp, note, 1,
+                          q.get("price", 0), q.get("stock", 0), p))
+        total += q.get("price", 0); pts += p
+    for val, des, fp, lcsc, note in CO2_PASSIVES:
+        q = prices.get(lcsc, {})
+        n = len(des)
+        rows.append(mkrow(val, lcsc, fp, note, n,
+                          q.get("price", 0), q.get("stock", 0), 2))
+        rows[-1]["designators"] = ",".join(des)
+        total += q.get("price", 0) * n; pts += 2 * n
+    return rows, total, pts
+
+
 def write_csv(key, rows):
     path = os.path.join(BASE, f"BOM_JLC_{key}.csv")
     with open(path, "w", newline="", encoding="utf-8-sig") as f:
@@ -204,7 +239,7 @@ def write_csv(key, rows):
 
 def main():
     codes = set()
-    for grp in (BASE_PARTS, GAS_PARTS, WATER_PARTS):
+    for grp in (BASE_PARTS, GAS_PARTS, WATER_PARTS, CO2_PARTS):
         for item in grp:
             codes.add(item[1])          # 第 2 项是 LCSC
     codes.add(J3[1])
@@ -213,6 +248,8 @@ def main():
     for _, _, _, lcsc, _ in GAS_PASSIVES:
         codes.add(lcsc)
     for _, _, _, lcsc, _ in WATER_PASSIVES:
+        codes.add(lcsc)
+    for _, _, _, lcsc, _ in CO2_PASSIVES:
         codes.add(lcsc)
 
     force = "--refresh" in sys.argv
@@ -245,16 +282,23 @@ def main():
     write_csv("water", w_rows)
     w_pcba = 0.0
 
+    # CO2 扩展板：STCC4，5 片全贴
+    c_rows, c_total, c_pts = build_co2(prices)
+    write_csv("co2", c_rows)
+    c_pcba = 50.0 + c_pts * 5 * SOLDER + c_total * 5 + 2.0 + 15.0
+
     print("\n" + "=" * 74)
     print(f"{'档位':<10}{'元件/板':>10}{'焊点':>7}{'5片PCBA':>12}{'单套':>10}")
     print("=" * 74)
     for k, t, p, n in (("base", b_total, b_pts, b_pcba),
                        ("gas", g_total, g_pts, g_pcba),
+                       ("co2", c_total, c_pts, c_pcba),
                        ("water", w_total, w_pts, w_pcba)):
         print(f"{k:<10}{t:>10.2f}{p:>7}{n:>12.2f}{n/5:>10.2f}")
     print("=" * 74)
     print("base = 必要功能（温湿度+VOC+时钟+米家）")
     print("gas  = 可选（燃气）")
+    print("co2  = 可选（真 CO2 ppm，STCC4 扩展板）")
     print("water= 可选（不单独打板，主板 J4 插两根导线即可，¥3）")
 
     outbuy = [
@@ -285,6 +329,9 @@ def main():
             "gas": {"per_board": round(g_total, 2), "points": g_pts,
                     "pcba_5": round(g_pcba, 2), "per_unit": round(g_pcba / 5, 2),
                     "note": "可选扩展"},
+            "co2": {"per_board": round(c_total, 2), "points": c_pts,
+                    "pcba_5": round(c_pcba, 2), "per_unit": round(c_pcba / 5, 2),
+                    "note": "可选扩展：真 CO2 ppm（STCC4），米家 019 可显示"},
             "water": {"per_board": round(w_total, 2), "points": w_pts,
                       "pcba_5": 0.0, "per_unit": 0.0,
                       "note": "不单独打板：主板 J4 插两根导线即可，导线约 ¥3"},

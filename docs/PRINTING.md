@@ -5,9 +5,37 @@
 
 ---
 
+## 样板图（打印前逐件核对）
+
+| 目录 | 内容 | 数量 |
+|---|---|---|
+| `enclosure/out/parts_preview/` | **零件样板图**：每个 STL 一张，带尺寸/体积/估重/摆放/支撑 | 8 张 |
+| `enclosure/out/variant_preview/` | **版本样板图**：四个固件版本的成品图 | 4 张 |
+
+这些图也都打包进了 zip 的 `preview/` 目录：
+
+```
+preview/mockup_*.png          成品效果图（屏幕点亮）
+preview/parts/part_*.png      零件样板图
+preview/variants/variant_*.png  版本样板图
+```
+
+零件样板图包含：
+- `part_A_shell_bottom.png` / `part_A_cover_oled.png` — 带屏版
+- `part_B_shell_bottom.png` / `part_B_cover_grille.png` — 无屏版
+- `part_panel_acrylic.png` — 亚克力面板参考
+- `part_feet_x4.png` — 脚垫
+- `part_exp_gas.png` — 燃气扩展板
+- `part_exp_co2.png` — CO₂ 扩展板
+
+版本样板图：`variant_display` / `headless` / `gas` / `co2`，
+每张标注了该版本的传感器、GPIO 用途和成本。
+
+---
+
 ## 直接拿去下单
 
-`enclosure/out/bundles/` 里的 zip 已经带了打印说明，代打服务打开就能看懂：
+`enclosure/out/bundles/` 里的 zip 已经带了打印说明和全部样板图：
 
 | 文件 | 内容 | 尺寸 |
 |---|---|---|
@@ -178,6 +206,33 @@
 
 ---
 
+## 扩展板 3D 模型
+
+扩展板也做了 3D 模型（`hardware/out/exp_gas.stl` / `exp_co2.stl`），
+不是用来打印的，是用来：
+
+1. **看插上主板后的样子**（样板图里能看到）
+2. **验证会不会顶到外壳顶盖**（实测 5.3mm < 净空 7.1mm，余量 1.8mm）
+
+### 装配高度（关键）
+
+```
+排针 8.5mm，插入主板 J3 约 6mm
+→ 扩展板底面高出主板 2.5mm
+→ + 板厚 1.6 + 传感器高度
+
+燃气板: 2.5 + 1.6 + 1.25 (MiCS) = 5.3mm
+CO₂ 板: 2.5 + 1.6 + 1.2 (STCC4) = 5.3mm
+
+主板上方净空 7.1mm  →  余量 1.8mm  OK
+```
+
+> ⚠️ 我一开始把 STCC4 估成 10.1×10.1×4.5mm（那是 SCD40 的尺寸），
+> 算出 8.6mm 会顶到顶盖。查嘉立创 attributes 字段才发现真实是 4×3×1.2mm。
+> **这类"凭印象估尺寸"的错误很危险，必须查数据源。**
+
+---
+
 ## 重新生成
 
 改参数后重跑：
@@ -188,6 +243,9 @@ python enclosure\check_print.py    # 可打印性检查
 python enclosure\check_fit.py      # 机电配合检查
 python enclosure\pack_stl.py       # 打包 zip + MANIFEST
 python enclosure\preview.py        # 三视图预览
+python enclosure\make_mockup.py    # 成品效果图
+python enclosure\make_samples.py   # 零件 + 版本样板图
+python hardware\make_expansion_stl.py  # 扩展板 3D 模型
 ```
 
 参数都在 `make_case.py` 顶部。`tools/preflight.py` 会用**运行时 import** 比对

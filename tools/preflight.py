@@ -84,7 +84,7 @@ def check_bom_online():
            "smtGood/selectSmtComponentList")
     # 四档 BOM 全部核对，合并去重编号
     rows = []
-    tiers = ["base", "gas", "water"]
+    tiers = ["base", "gas", "co2", "water"]
     for tk in tiers:
         csv_path = os.path.join(BOM, f"BOM_JLC_{tk}.csv")
         if not os.path.exists(csv_path):
@@ -155,7 +155,7 @@ def check_pins():
     pinmap = open(os.path.join(ROOT, "hardware", "pinmap.md"),
                   encoding="utf-8").read()
     used = {}
-    for y in ("display.yaml", "headless.yaml", "gas.yaml", "water.yaml"):
+    for y in ("display.yaml", "headless.yaml", "gas.yaml", "water.yaml", "co2.yaml"):
         t = open(os.path.join(FW, y), encoding="utf-8").read()
         for m in re.finditer(r"(sda|scl|number):\s*GPIO(\d+)", t):
             used.setdefault(m.group(2), set()).add(y)
@@ -183,7 +183,7 @@ def check_pins():
 
     # bootstrapping 引脚不能在 YAML 里用作普通 IO
     for bad_pin in ("8", "9"):
-        for y in ("display.yaml", "headless.yaml", "gas.yaml", "water.yaml"):
+        for y in ("display.yaml", "headless.yaml", "gas.yaml", "water.yaml", "co2.yaml"):
             t = open(os.path.join(FW, y), encoding="utf-8").read()
             if f"GPIO{bad_pin}" in t:
                 bad(f"{y} 用了 strapping 引脚 GPIO{bad_pin}，会导致启动异常")
@@ -218,6 +218,18 @@ def check_artifacts():
             else:
                 ok(f"{b['file']} 含 {len(names)-1} 个 STL + README")
 
+    # 样板图：零件 8 张 + 版本 4 张
+    for sub, want in (("parts_preview", 8), ("variant_preview", 4)):
+        sd = os.path.join(OUT, sub)
+        if not os.path.isdir(sd):
+            bad(f"缺少样板图目录 {sub}")
+            continue
+        n = len([f for f in os.listdir(sd) if f.endswith(".png")])
+        if n < want:
+            bad(f"{sub} 只有 {n} 张，应 >= {want}")
+        else:
+            ok(f"{sub} 有 {n} 张样板图")
+
     # 配合检查必须全过
     fits_p = os.path.join(OUT, "fits.json")
     if os.path.exists(fits_p):
@@ -248,7 +260,7 @@ def check_docs():
     if os.path.isdir(build):
         ok("找到本地构建目录")
     # firmware 四个版本
-    for y in ("display.yaml", "headless.yaml", "gas.yaml", "water.yaml"):
+    for y in ("display.yaml", "headless.yaml", "gas.yaml", "water.yaml", "co2.yaml"):
         if not os.path.exists(os.path.join(FW, y)):
             bad(f"缺少固件 {y}")
         else:

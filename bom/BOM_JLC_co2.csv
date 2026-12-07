@@ -1,0 +1,6 @@
+﻿Comment,Designator,Footprint,LCSC Part #,说明
+STCC4-D-R3,,SMD,C49191471,真 CO2 光声式（内置 SHT4x）
+2.54-2*4,,HDR-TH_2x4P-P2.54,C2977588,J1 插主板 J3（堵Pin1/5/6防呆）
+4.7k,"R1,R2",R0603,C23162,I2C 上拉（板载一组即可）
+100nF,C1,C0603,C14663,电源去耦
+1uF,C2,C0603,C15849,储能

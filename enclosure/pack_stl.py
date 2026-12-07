@@ -152,17 +152,33 @@ def main():
                 "  3. 顶盖凸缘对准底壳台阶，垂直压下",
                 "  4. 贴 4 个脚垫",
                 "",
+                "",
+                "预览图：",
+                "  preview/*.png            成品效果图（屏幕点亮）",
+                "  preview/parts/*.png      零件样板图（逐件核对）",
+                "  preview/variants/*.png   版本样板图（四个固件版本）",
+                "",
                 "开源硬件许可 CERN-OHL-P-2.0 · https://github.com/WXFffff666/envmon",
             ]
             z.writestr("README.txt", "\n".join(readme))
             for f in plan["files"]:
                 z.write(os.path.join(OUT, f), f)
-            # 附上成品效果图，方便对照
+            # 附上成品效果图 + 样板图，方便对照
             for mk in ("mockup_front.png", "mockup_panel.png",
                        "mockup_wall.png", "mockup_compare.png"):
                 mp = os.path.join(OUT, mk)
                 if os.path.exists(mp):
                     z.write(mp, "preview/" + mk)
+            # 零件样板图与版本样板图（单独目录）
+            for sub, prefix in (("parts_preview", "parts"),
+                                ("variant_preview", "variants")):
+                sd = os.path.join(OUT, sub)
+                if not os.path.isdir(sd):
+                    continue
+                for fn in sorted(os.listdir(sd)):
+                    if fn.endswith(".png"):
+                        z.write(os.path.join(sd, fn),
+                                "preview/%s/%s" % (prefix, fn))
         size_kb = os.path.getsize(zpath) / 1024
         print(f"  {os.path.basename(zpath):28s} {size_kb:7.0f} KB  ({len(plan['files'])} 件)")
         made.append({"file": os.path.basename(zpath), "plan": key,
