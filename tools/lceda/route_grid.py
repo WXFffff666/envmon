@@ -90,6 +90,16 @@ class Grid:
                      2: [[True] * self.nx for _ in range(self.ny)]}
         self.owner = {}          # (layer,i,j) -> net（已布线的占位）
         self.pad_net = {}        # (layer,i,j) -> {net,...}：该格被哪些网络的焊盘覆盖
+        # (layer,i,j) -> {net,...}：该格被哪些网络的**焊盘避让区**封住。
+        # 只有同时满足「在本网焊盘区内」且「没有被别的网络的避让区覆盖」才算可走，
+        # 否则两个焊盘的避让圈重叠处会对两个网络同时放行，线就穿过去了（实测就是这么短路的）。
+        self.block_owner = {}
+        # 每条腿的"出脚区"：起终点焊盘自己的避让区。0603 这类元件两个焊盘只隔 27.5mil，
+        # 比间距要求还小 —— DRC 对**同一封装内**的焊盘是豁免的，但栅格不知道谁和谁同封装
+        # （焊盘表里没有位号），于是两个焊盘的避让区互相封死，焊盘连第一步都出不来。
+        # 这里把起终点焊盘自己的区域无条件放行，让线能从两个焊盘之间挤出来；
+        # 真穿到别人焊盘上的情况由出口校验（validate_segments）兜住并整网丢弃。
+        self.leg_ok = set()
 
     def cell_of(self, x, y):
         i = min(max(int(x // CELL), 0), self.nx - 1)
@@ -112,8 +122,13 @@ class Grid:
                 for i in range(i0, i1 + 1):
                     self.pad_net.setdefault((L, i, j), set()).add(net)
 
-    def block_rect(self, cx, cy, hw, hh, layers, pad=0.0):
-        """把矩形（含外扩 pad）覆盖的格子标为不可走。"""
+    def block_rect(self, cx, cy, hw, hh, layers, pad=0.0, net=None):
+        """把矩形（含外扩 pad）覆盖的格子标为不可走。
+
+        net 用来记「这块禁走区是谁的」：只有当一格**只**被本网络自己的避让区覆盖时，
+        本网络才可以从中穿行（那是自己的出脚通道）。否则两个焊盘的避让圈重叠处
+        会对两个网络同时放行，走线直接穿过别人的间距圈（实测短路的根因）。
+        """
         x0, x1 = cx - hw - pad, cx + hw + pad
         y0, y1 = cy - hh - pad, cy + hh + pad
         i0, j0 = self.cell_of(x0, y0)
@@ -123,6 +138,8 @@ class Grid:
                 row = self.free[L][j]
                 for i in range(i0, i1 + 1):
                     row[i] = False
+                    if net:
+                        self.block_owner.setdefault((L, i, j), set()).add(net)
 
     def block_via(self, net, x, y, layers=(1, 2)):
         """过孔占位：过孔外径 + 间距，两层都要封。
@@ -194,7 +211,7 @@ def build_grid(pads, board):
         # 2) 再把"焊盘 + 间距"的范围标成障碍。
         #    别再额外加半格：多算半格实测会把相邻焊盘的缓冲区连成整片墙，
         #    连 0.5mm 间距的 USB-C 排针都出不来（CC2/USB_DP_C 报"起点被封"）。
-        g.block_rect(float(p["x"]), float(p["y"]), hw, hh, layers, pad=_pad)
+        g.block_rect(float(p["x"]), float(p["y"]), hw, hh, layers, pad=_pad, net=net)
     # 板边内缩
     edge = 20.0
     for L in (1, 2):
@@ -205,6 +222,24 @@ def build_grid(pads, board):
                 if not (edge <= cx <= board[0] - edge and edge <= cy <= board[1] - edge):
                     row[i] = False
     return g
+
+
+def pad_zone_cells(g, p, infl):
+    """某个焊盘按 infl 外扩后覆盖的格子集合（两层都算）。"""
+    hw, hh = pad_rect(p)
+    if hw <= 0 or hh <= 0:
+        return set()
+    x0, x1 = float(p["x"]) - hw - infl, float(p["x"]) + hw + infl
+    y0, y1 = float(p["y"]) - hh - infl, float(p["y"]) + hh + infl
+    i0, j0 = g.cell_of(x0, y0)
+    i1, j1 = g.cell_of(x1, y1)
+    out = set()
+    for L in (1, 2):
+        for j in range(j0, j1 + 1):
+            for i in range(i0, i1 + 1):
+                if 0 <= i < g.nx and 0 <= j < g.ny:
+                    out.add((L, i, j))
+    return out
 
 
 def free_for(g, L, i, j, net):
@@ -224,9 +259,16 @@ def free_for(g, L, i, j, net):
     own = g.owner.get((L, i, j))
     if own is not None:
         return own == net
+    if (L, i, j) in g.leg_ok:
+        return True
     if g.free[L][j][i]:
         return True
-    return net in g.pad_net.get((L, i, j), ())
+    # 被焊盘避让区封住：只有「这是本网络焊盘的出脚区」且「没有别的网络也封着这里」才可走
+    zones = g.pad_net.get((L, i, j))
+    if not zones or net not in zones:
+        return False
+    owners = g.block_owner.get((L, i, j)) or set()
+    return owners <= {net}
 
 
 def astar(g, start, goal, net, layers=(1, 2)):
@@ -301,6 +343,46 @@ def _dir(a, b):
     di, dj = b[0] - a[0], b[1] - a[1]
     return (0 if di == 0 else (1 if di > 0 else -1),
             0 if dj == 0 else (1 if dj > 0 else -1))
+
+
+def validate_segments(segs, pads, verbose=False):
+    """写盘前用它自己核一遍：有没有线压到别的网络的焊盘上。
+
+    为什么必须有这一步：栅格避让和"最后真写进 PCB 的线"之间对不上过 ——
+    DRC 报 46 条 minDistance=0 的铜贴铜，而图上看不出来。信任栅格没用，
+    只能在出口按真实几何验一遍。违规的网络整网丢弃（宁可不通，不可短路）。
+    """
+    bad = {}
+    for s in segs:
+        net = s["net"]
+        L = s["layer"]
+        w2 = float(s.get("width") or DEFAULT_WIDTH) / 2.0
+        x1, y1, x2, y2 = s["x1"], s["y1"], s["x2"], s["y2"]
+        length = math.hypot(x2 - x1, y2 - y1)
+        steps = max(1, int(length / (CELL * 0.5)))
+        for p in pads:
+            pn = (p.get("net") or "").strip()
+            if not pn or pn == net:
+                continue
+            pl = [1, 2] if int(p.get("layer") or 1) == 12 else [int(p.get("layer") or 1)]
+            if L not in pl:
+                continue
+            hw, hh = pad_rect(p)
+            if hw <= 0 or hh <= 0:
+                continue
+            cx, cy = float(p["x"]), float(p["y"])
+            lim_x, lim_y = hw + CLEAR + w2, hh + CLEAR + w2
+            for k in range(steps + 1):
+                t = k / steps
+                px = x1 + (x2 - x1) * t
+                py = y1 + (y2 - y1) * t
+                if abs(px - cx) < lim_x and abs(py - cy) < lim_y:
+                    bad.setdefault(net, set()).add(pn)
+                    break
+    if verbose and bad:
+        for n, peers in bad.items():
+            print(f"    ✗ {n} 与 {', '.join(sorted(peers))} 的焊盘重叠")
+    return bad
 
 
 def path_to_segments(g, path, net, width):
@@ -406,6 +488,10 @@ def main() -> int:
                 s_i, s_j = cells[ai][0]
                 e_i, e_j = cells[bi][0]
                 sl, el = cells[ai][1], cells[bi][1]
+                # 起终点焊盘的出脚区无条件放行（原因见 Grid.leg_ok 的注释）
+                _infl = DEFAULT_WIDTH / 2 + CLEAR + EPS
+                g.leg_ok = (pad_zone_cells(g, ps[ai], _infl)
+                            | pad_zone_cells(g, ps[bi], _infl))
                 path = astar(g, (s_i, s_j, sl), (e_i, e_j, el), net)
                 if not path:
                     # 一条腿失败不再丢弃整个网络：其余腿照样布，部分连通也是连。
@@ -506,6 +592,21 @@ def main() -> int:
             print(f"  ✗ {net:<12} 布不通（{len(ps)} 焊盘）")
         else:
             print(f"  ✓ {net:<12} {len(ps):>2} 焊盘")
+
+    # 出口校验：按真实焊盘几何验一遍，把压到别的网络焊盘上的网络整网丢弃。
+    # 栅格避让与最终写出的线对不上过（DRC 报 46 条铜贴铜），不能只信栅格。
+    print("\n出口校验：检查走线有没有压到别的网络的焊盘")
+    bad = validate_segments(all_segs, pads, verbose=True)
+    if bad:
+        drop = set(bad)
+        all_segs = [s for s in all_segs if s["net"] not in drop]
+        all_vias = [v for v in all_vias if v["net"] not in drop]
+        for n in sorted(drop):
+            if n not in failed:
+                failed.append(n)
+        print(f"  丢弃 {len(drop)} 个会短路的网络：{', '.join(sorted(drop))}")
+    else:
+        print("  没有走线压到别的网络的焊盘")
 
     print(f"\n合计 {len(all_segs)} 段走线 / {len(all_vias)} 个过孔；失败 {len(failed)} 个网络")
     if failed:

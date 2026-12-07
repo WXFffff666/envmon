@@ -70,21 +70,58 @@ def get_remote_head():
 
 
 def changed_files(local_sha, remote_sha):
-    """本地与远程之间变更的文件（相对路径）"""
-    rc, out, _ = run(f'git -C "{ROOT}" diff --name-only {remote_sha} {local_sha}')
-    if rc != 0:
-        return []
-    return [l for l in out.splitlines() if l.strip()]
+    """本地相对远端的变更文件（相对路径）。
+
+    不依赖远端 commit 在本地存在 —— 用 tree 对比。
+    """
+    return [p for p, _st in _tree_delta(local_sha, remote_sha)[0]]
 
 
 def deleted_files(local_sha, remote_sha):
-    rc, out, _ = run(
-        f'git -C "{ROOT}" diff --name-status --diff-filter=D {remote_sha} {local_sha}')
+    return [p for p, _st in _tree_delta(local_sha, remote_sha)[1]]
+
+
+def _tree_delta(local_sha, remote_sha):
+    """返回 (变更/新增列表, 删除列表)，元素是 (路径, 状态)。"""
+    # 本地：git ls-tree -r <sha> → "100644 blob <sha>\t<path>"
+    rc, out, err = run(f'git -C "{ROOT}" ls-tree -r {local_sha}')
     if rc != 0:
-        return []
-    return [l.split("\t", 1)[1] for l in out.splitlines() if "\t" in l]
+        print(f"  ! ls-tree 失败：{err[:120]}")
+        return [], []
+    local = {}
+    for line in out.splitlines():
+        if "\t" not in line:
+            continue
+        meta, path = line.split("\t", 1)
+        parts = meta.split()
+        if len(parts) >= 3 and parts[1] == "blob":
+            local[path.strip()] = parts[2]
 
+    # 远端：tree 接口（recursive）→ path:sha
+    rc, tree_sha, err = gh_api("GET", f"commits/{BRANCH}", jq=".commit.tree.sha")
+    if rc != 0 or not tree_sha:
+        print(f"  ! 拿不到远端 tree：{err[:120]}")
+        return [], []
+    # 不用 --jq：过滤器里有空格，经 shell 传参会被拆成多个参数
+    # （报错 "accepts 1 arg(s), received 2"）。直接拿原始 JSON 在 Python 里解析。
+    rc, out, err = gh_api("GET", f"git/trees/{tree_sha}?recursive=1")
+    if rc != 0:
+        print(f"  ! 读远端 tree 失败：{err[:120]}")
+        return [], []
+    remote = {}
+    try:
+        data = json.loads(out)
+    except Exception as e:
+        print(f"  ! 远端 tree JSON 解析失败：{e}")
+        return [], []
+    for it in (data.get("tree") or []):
+        if it.get("type") == "blob":
+            remote[it["path"]] = it["sha"]
 
+    changed = [(p, "M" if p in remote else "A")
+               for p, sha in sorted(local.items()) if remote.get(p) != sha]
+    deleted = [(p, "D") for p in sorted(remote) if p not in local]
+    return changed, deleted
 def upload_blob(path):
     full = os.path.join(ROOT, path)
     if not os.path.exists(full):
@@ -113,8 +150,17 @@ def main():
     if not local:
         print("无法读取本地 HEAD")
         return 1
+    if not remote:
+        # 读不到远程 HEAD = GitHub API 不通（断网/被重置）。
+        # 以前这里继续往下跑，changed_files() 拿到 None 之后 git diff 失败返回 []，
+        # 于是打印"变更 0 个文件 / 没有可推送的 blob"——把网络故障伪装成"没东西可推"，
+        # 让人以为提交已经上去了。
+        print("✗ 读取远程 HEAD 失败：GitHub API 不可达（断网或被重置），本次未推送。")
+        print("  本地提交仍然安全，网络恢复后重跑本脚本即可。")
+        return 3
+
     print(f"local  {local[:12]}")
-    print(f"remote {remote[:12] if remote else '(none)'}")
+    print(f"remote {remote[:12]}")
 
     if remote == local:
         print("已同步，无需推送")
