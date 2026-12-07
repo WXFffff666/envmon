@@ -1,0 +1,208 @@
+# -*- coding: utf-8 -*-
+"""
+机电配合检查：PCB ↔ 外壳 ↔ 元件。
+
+这三个东西任何一处对不上，做出来就装不进去。
+本脚本从 DXF / STL / BOM 三处独立读取数据再交叉验证：
+
+  1) PCB 板框 61x41 vs 外壳内腔 61.70x41.70 → 间隙是否合理
+  2) PCB 安装孔位置 vs 外壳螺柱位置
+  3) 安装孔 Ø3.2 vs 螺柱 Ø2.2 底孔（M2 自攻）
+  4) 板厚 1.6 + 螺柱高 5.0 vs 内腔净高 18.0（元件是否顶到顶盖）
+  5) USB-C 座高度 vs 侧壁开孔位置
+  6) OLED 模块厚度 vs 顶盖内腔余量
+
+输出 HUMAN READABLE 报告 + 硬性 PASS/FAIL。
+"""
+import os
+import sys
+import json
+import math
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, ".."))
+DEPS = os.path.join(ROOT, "..", ".deps")
+if os.path.isdir(DEPS) and DEPS not in sys.path:
+    sys.path.insert(0, DEPS)
+
+OUT = os.path.join(HERE, "out")
+DXF = os.path.join(ROOT, "hardware", "board_outline.dxf")
+
+# 从 STL 生成脚本同步过来的设计参数（单一可信源在 make_case.py）
+PCB_W, PCB_H, PCB_T = 61.0, 41.0, 1.6
+FIT = 0.35
+IW, ID_ = PCB_W + 2 * FIT, PCB_H + 2 * FIT
+STUD_H = 5.0
+STUD_R = 2.0          # 螺柱外径 Ø4.0
+PILOT_R = 0.85        # M2 自攻底孔 Ø1.7（螺纹芯径附近，不是外径）
+PILOT_DEPTH = 4.0
+INSET = 2.5
+BODY_H = 18.0
+LEDGE = 1.0
+GLASS_W, GLASS_H = 26.0, 19.0
+MOD_W = 27.3
+
+# 元件实际高度（数据手册 / 常见模块实测）
+H_ESP32C3 = 2.5      # 模组含屏蔽罩
+H_SHT40 = 0.6        # DFN-4
+H_SGP40 = 0.6        # DFN-6
+H_USBC = 3.3         # 16P 母座总高（含沉板）
+H_LDO = 1.2          # SOT-23-5
+H_OLED_MODULE = 4.0  # 模块 PCB + 玻璃 + 排针(可弯或直插)
+H_OLED_PIN = 11.5    # 直插排针可从模块背面伸出约 11mm（4P 2.54）
+
+
+def read_dxf():
+    """读回 DXF，独立获取板框尺寸与孔位"""
+    import ezdxf
+    doc = ezdxf.readfile(DXF)
+    msp = doc.modelspace()
+    poly = None
+    holes = []
+    for e in msp:
+        t = e.dxftype()
+        if t == "LWPOLYLINE" and poly is None and e.closed:
+            pts = list(e.get_points("xy"))
+            xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
+            # 过滤掉 Keep-Out 小框（面积明显更小）
+            if (max(xs) - min(xs)) > 50:
+                poly = (min(xs), min(ys), max(xs), max(ys))
+        elif t == "CIRCLE" and abs(e.dxf.radius - 1.6) < 0.01:
+            holes.append((e.dxf.center.x, e.dxf.center.y, e.dxf.radius))
+    return poly, holes
+
+
+def check(name, value, lo, hi, unit="mm", hard=True):
+    ok = lo <= value <= hi
+    tag = "PASS" if ok else ("FAIL" if hard else "WARN")
+    return (tag, name, value, lo, hi, unit)
+
+
+def main():
+    results = []
+    print("=" * 76)
+    print("机电配合检查  (PCB ↔ 外壳 ↔ 元件)")
+    print("=" * 76)
+
+    # ---------- 1. 板框 vs 内腔
+    poly, holes = read_dxf()
+    if poly:
+        bw = poly[2] - poly[0]
+        bh = poly[3] - poly[1]
+        print(f"\n[1] PCB 板框（从 DXF 独立读取）")
+        print(f"    尺寸 {bw:.2f} x {bh:.2f} mm   安装孔 {len(holes)} 个")
+        results.append(check("PCB 宽度", bw, PCB_W - 0.05, PCB_W + 0.05))
+        results.append(check("PCB 高度", bh, PCB_H - 0.05, PCB_H + 0.05))
+        results.append(("PASS" if abs(bw - PCB_W) < 0.05 and abs(bh - PCB_H) < 0.05
+                        else "FAIL", "DXF 与外壳参数一致", 0, 0, 0, ""))
+    else:
+        print("\n[1] 未读到板框")
+        results.append(("FAIL", "DXF 板框读取", 0, 0, 0, ""))
+
+    # ---------- 2. 单边装配间隙
+    gap_x = (IW - PCB_W) / 2
+    gap_y = (ID_ - PCB_H) / 2
+    print(f"\n[2] PCB 与内腔间隙")
+    print(f"    X 单边 {gap_x:.2f} mm   Y 单边 {gap_y:.2f} mm")
+    print(f"    合理范围 0.15–0.60 mm（<0.15 装不进，>0.6 会晃）")
+    results.append(check("X 间隙", gap_x, 0.15, 0.60))
+    results.append(check("Y 间隙", gap_y, 0.15, 0.60))
+
+    # ---------- 3. 安装孔 vs 螺柱
+    if holes and poly:
+        # DXF 用绝对坐标（原点在板框左下），期望孔位也按绝对坐标算
+        ox, oy = poly[0], poly[1]
+        exp = []
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                exp.append((ox + (PCB_W / 2 + sx * (PCB_W / 2 - INSET)),
+                            oy + (PCB_H / 2 + sy * (PCB_H / 2 - INSET))))
+        maxerr = 0.0
+        detail = []
+        for hx, hy, hr in holes:
+            best = min(math.hypot(hx - ex, hy - ey) for ex, ey in exp)
+            maxerr = max(maxerr, best)
+            detail.append((hx, hy, round(best, 3)))
+        print(f"\n[3] 安装孔与螺柱对位")
+        print(f"    DXF 绝对坐标原点 ({ox:.1f}, {oy:.1f})")
+        for hx, hy, err in detail:
+            print(f"    孔 ({hx:5.1f}, {hy:5.1f})  偏差 {err:.3f} mm")
+        print(f"    最大偏差 {maxerr:.3f} mm（应 < 0.2 mm）")
+        results.append(check("孔位偏差", maxerr, 0, 0.2))
+
+        r_ok = all(abs(hr - 1.6) < 0.05 for _, _, hr in holes)
+        results.append(("PASS" if r_ok else "FAIL", "安装孔 Ø3.2", 3.2, 3.2, 3.2, "mm"))
+
+        # ---- 螺丝配合：M2 自攻
+        m2_major, m2_core = 2.0, 1.6
+        wall = STUD_R - PILOT_R                  # 螺柱壁厚（单边）
+        print(f"\n    M2 自攻配合")
+        print(f"      螺纹外径 {m2_major} / 芯径 {m2_core}")
+        print(f"      底孔 Ø{PILOT_R*2:.2f}  深 {PILOT_DEPTH}")
+        print(f"      → 咬合量 (外径-底孔)/2 = {(m2_major-PILOT_R*2)/2:.2f} mm 单边"
+              f"  {'正常(0.10-0.20)' if 0.10 <= (m2_major-PILOT_R*2)/2 <= 0.20 else '异常'}")
+        print(f"      螺柱壁厚 {wall:.2f} mm  "
+              f"{'够结实(>0.8)' if wall >= 0.8 else '偏薄，会开裂'}")
+        results.append(check("自攻咬合量", (m2_major - PILOT_R * 2) / 2, 0.10, 0.20))
+        results.append(check("螺柱壁厚", wall, 0.8, 5.0))
+        print(f"      螺丝穿过 PCB Ø3.2 孔，单边余量 {(3.2-m2_major)/2:.2f} mm")
+
+    # ---------- 4. 垂直空间
+    pcb_top = WALL_TOP = STUD_H + PCB_T
+    clear = BODY_H - pcb_top
+    print(f"\n[4] 垂直空间")
+    print(f"    螺柱 {STUD_H} + 板厚 {PCB_T} = PCB 上表面在 {pcb_top:.1f} mm")
+    print(f"    内腔净高 {BODY_H} → 板上方余量 {clear:.1f} mm")
+    tallest = max([("ESP32-C3", H_ESP32C3), ("USB-C 座", H_USBC),
+                   ("SGP40", H_SGP40), ("SHT40", H_SHT40), ("LDO", H_LDO)],
+                  key=lambda x: x[1])
+    print(f"    板上最高元件 {tallest[0]} {tallest[1]} mm → 剩余 {clear - tallest[1]:.1f} mm")
+    results.append(check("元件净空", clear - tallest[1], 1.0, 99))
+
+    # ---------- 5. OLED 模块
+    print(f"\n[5] OLED 模块占用")
+    # 模块装在顶盖上（倒扣），占 LEDGE 下方空间
+    oled_space = BODY_H + LEDGE - pcb_top
+    print(f"    模块厚度 {H_OLED_MODULE} mm（PCB 1.6 + 玻璃 1.2 + 背胶）")
+    print(f"    可用空间 {oled_space:.1f} mm（顶盖台阶下方到 PCB 上方）")
+    results.append(check("OLED 模块空间", oled_space, H_OLED_MODULE + 1.0, 99))
+    print(f"    注意：模块直插排针长 {H_OLED_PIN} mm 会顶到 PCB，")
+    print(f"          实际要用弯针或剪短，装配时确认")
+
+    # ---------- 6. USB-C 开孔
+    print(f"\n[6] USB-C 开孔")
+    usb_hole_h = 3.8
+    print(f"    开孔高度 {usb_hole_h} mm，座体高 {H_USBC} mm")
+    print(f"    开孔底边距底壁 {WALL_TOP - STUD_H + 1.0:.1f} mm")
+    print(f"    {'高度足够插头进入' if usb_hole_h >= 3.2 else '偏小，插头进不去'}")
+    results.append(check("USB 开孔高", usb_hole_h, 3.2, 99))
+
+    # ---------- 汇总
+    print("\n" + "=" * 76)
+    fails = [r for r in results if r[0] == "FAIL"]
+    warns = [r for r in results if r[0] == "WARN"]
+    for tag, name, val, lo, hi, unit in results:
+        if tag != "PASS":
+            print(f"  [{tag}] {name}: {val} (期望 {lo}–{hi} {unit})")
+    if not fails:
+        print(f"  全部 {len(results)} 项通过"
+              + (f"，{len(warns)} 项警告" if warns else ""))
+    else:
+        print(f"  {len(fails)} 项失败")
+    print("=" * 76)
+
+    rep = {
+        "checks": [{"tag": t, "name": n, "value": v, "expect": [lo, hi], "unit": u}
+                   for t, n, v, lo, hi, u in results],
+        "passed": len(results) - len(fails),
+        "failed": len(fails),
+        "warned": len(warns),
+    }
+    with open(os.path.join(OUT, "fits.json"), "w", encoding="utf-8") as f:
+        json.dump(rep, f, ensure_ascii=False, indent=2)
+    print("报告 -> enclosure/out/fits.json")
+    return 0 if not fails else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

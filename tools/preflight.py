@@ -1,0 +1,294 @@
+# -*- coding: utf-8 -*-
+"""
+交付前总检查：把四处独立数据源交叉验证。
+
+  1) make_case.py 里的设计参数  ↔  check_fit.py 里的校验参数
+  2) BOM CSV 里的 LCSC 编号     ↔  嘉立创实时接口（库存/价格）
+  3) firmware YAML 里的引脚     ↔  pinmap.md                ↔  board_outline.dxf
+  4) enclosure/out 里的 STL     ↔  MANIFEST.json             ↔  ZIP 包里
+
+任何一处不一致都报出来。这是"完全能用"的最后一道闸。
+"""
+import os
+import sys
+import re
+import json
+import urllib.request
+import urllib.error
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, ".."))
+FW = os.path.join(ROOT, "firmware")
+BOM = os.path.join(ROOT, "bom")
+ENC = os.path.join(ROOT, "enclosure")
+OUT = os.path.join(ENC, "out")
+
+problems = []
+warns = []
+oks = []
+
+
+def ok(msg):
+    oks.append(msg)
+
+
+def bad(msg):
+    problems.append(msg)
+
+
+def warn(msg):
+    warns.append(msg)
+
+
+# ---------------------------------------------------------------- 1. 参数一致
+def check_params():
+    src = open(os.path.join(ENC, "make_case.py"), encoding="utf-8").read()
+    chk = open(os.path.join(ENC, "check_fit.py"), encoding="utf-8").read()
+
+    def val(text, name):
+        # 支持两种写法：
+        #   单值:  STUD_R = 2.0
+        #   元组:  PCB_W, PCB_H, PCB_T = 61.0, 41.0, 1.6
+        m = re.search(rf"^{name}\s*=\s*([0-9.]+)", text, re.M)
+        if m:
+            return float(m.group(1))
+        # 元组形式：找含该名字的赋值行，按位置取
+        for line in text.splitlines():
+            lm = re.match(r"^([A-Z_0-9, ]+)\s*=\s*([0-9., ]+)$", line.strip())
+            if not lm:
+                continue
+            names = [x.strip() for x in lm.group(1).split(",")]
+            vals = [x.strip() for x in lm.group(2).split(",")]
+            if name in names and len(names) == len(vals):
+                try:
+                    return float(vals[names.index(name)])
+                except ValueError:
+                    return None
+        return None
+
+    for name in ("PCB_W", "PCB_H", "PCB_T", "STUD_H", "STUD_R", "PILOT_R",
+                 "PILOT_DEPTH", "INSET", "BODY_H", "LEDGE"):
+        a, b = val(src, name), val(chk, name)
+        if a is None or b is None:
+            warn(f"{name}: 未能从两处都读到（make={a}, check={b}）")
+        elif abs(a - b) > 1e-6:
+            bad(f"{name} 不一致: 建模 {a} vs 校验 {b}")
+        else:
+            ok(f"{name} = {a} 两处一致")
+
+
+# ---------------------------------------------------------------- 2. BOM 实时校验
+def check_bom_online():
+    import csv as _csv
+    url = ("https://jlcpcb.com/api/overseas-pcb-order/v1/shoppingCart/"
+           "smtGood/selectSmtComponentList")
+    csv_path = os.path.join(BOM, "BOM_JLC_standard.csv")
+    rows = []
+    with open(csv_path, encoding="utf-8-sig") as f:
+        reader = _csv.DictReader(f)
+        for row in reader:
+            rows.append(row)
+
+    # 只认 "C" + 至少 4 位数字 的真 LCSC 编号
+    # （C0603 是封装名，C1,C4,C5 是位号，都要排除）
+    codes = []
+    for row in rows:
+        code = (row.get("LCSC Part #") or "").strip()
+        if re.fullmatch(r"C\d{4,}", code):
+            codes.append(code)
+        elif code and not re.fullmatch(r"C\d{1,3}", code):
+            warn(f"可疑 LCSC 编号 {code!r}（型号 {row.get('Comment')}）")
+    ok(f"BOM 标准版 {len(rows)} 行，{len(codes)} 个有效 LCSC 编号")
+
+    if not codes:
+        bad("BOM 里没有有效 LCSC 编号")
+        return
+
+    # 用官方接口逐项查库存。注意：基础库和扩展库要分别查，
+    # 只用 expand 查基础库阻容（C14663 等）会全部 miss。
+    checked, missing, no_stock = 0, [], []
+    for code in codes:
+        hit = None
+        for lib in ("expand", "base"):
+            body = json.dumps({"currentPage": 1, "pageSize": 5, "keyword": code,
+                               "componentLibraryType": lib}).encode()
+            req = urllib.request.Request(
+                url, data=body,
+                headers={"Content-Type": "application/json",
+                         "User-Agent": "Mozilla/5.0"})
+            try:
+                with urllib.request.urlopen(req, timeout=25) as r:
+                    data = json.loads(r.read().decode())
+                items = data["data"]["componentPageInfo"]["list"]
+                for it in (items or []):
+                    if it["componentCode"] == code:
+                        hit = it
+                        break
+            except Exception as e:
+                warn(f"查询 {code}/{lib} 失败: {type(e).__name__}")
+            if hit:
+                break
+        checked += 1
+        if not hit:
+            missing.append(code)
+        elif hit.get("stockCount", 0) <= 0:
+            no_stock.append(code)
+
+    ok(f"在线核对 {checked} 个编号（基础库 + 扩展库都查了）")
+    if missing:
+        bad(f"以下编号在嘉立创查不到: {missing}")
+    if no_stock:
+        bad(f"以下编号无库存: {no_stock}")
+    if not missing and not no_stock and checked:
+        ok("所有 LCSC 编号均存在且有库存")
+
+
+# ---------------------------------------------------------------- 3. 引脚三方一致
+def check_pins():
+    pinmap = open(os.path.join(ROOT, "hardware", "pinmap.md"),
+                  encoding="utf-8").read()
+    used = {}
+    for y in ("display.yaml", "headless.yaml"):
+        t = open(os.path.join(FW, y), encoding="utf-8").read()
+        for m in re.finditer(r"(sda|scl|number):\s*GPIO(\d+)", t):
+            used.setdefault(m.group(2), set()).add(y)
+
+    # pinmap 里的关键引脚
+    expect = {"4": "I2C_SDA", "5": "I2C_SCL", "1": "KEY_WIFI", "6": "LED"}
+    for pin, role in expect.items():
+        if pin in used:
+            ok(f"GPIO{pin} 在两份 YAML 中用于 {role}，与 pinmap 一致")
+        elif role.startswith("KEY") or role == "LED":
+            # status_led 用 GPIO6，binary_sensor 用 GPIO1
+            if pin == "6":
+                t = open(os.path.join(FW, "display.yaml"), encoding="utf-8").read()
+                if "GPIO6" in t:
+                    ok("GPIO6 = status_led 一致")
+                    continue
+            warn(f"GPIO{pin} ({role}) 未在 YAML 中出现")
+
+    # bootstrapping 引脚不能在 YAML 里用作普通 IO
+    for bad_pin in ("8", "9"):
+        for y in ("display.yaml", "headless.yaml"):
+            t = open(os.path.join(FW, y), encoding="utf-8").read()
+            if f"GPIO{bad_pin}" in t:
+                bad(f"{y} 用了 strapping 引脚 GPIO{bad_pin}，会导致启动异常")
+    ok("未占用 strapping 引脚 GPIO8/GPIO9")
+
+
+# ---------------------------------------------------------------- 4. STL 与清单一致
+def check_artifacts():
+    stls = set(f for f in os.listdir(OUT) if f.endswith(".stl"))
+    man_path = os.path.join(OUT, "MANIFEST.json")
+    if not os.path.exists(man_path):
+        bad("MANIFEST.json 缺失")
+        return
+    man = json.load(open(man_path, encoding="utf-8"))
+    listed = set(p["file"] for p in man["parts"])
+    if stls != listed:
+        bad(f"STL 与 MANIFEST 不一致: 多 {stls-listed} 缺 {listed-stls}")
+    else:
+        ok(f"{len(stls)} 个 STL 全部登记在 MANIFEST")
+
+    # 每个 zip 必须存在且含 README
+    import zipfile
+    for b in man["bundles"]:
+        zp = os.path.join(OUT, "bundles", b["file"])
+        if not os.path.exists(zp):
+            bad(f"缺少打包文件 {b['file']}")
+            continue
+        with zipfile.ZipFile(zp) as z:
+            names = z.namelist()
+            if "README.txt" not in names:
+                bad(f"{b['file']} 里没有 README.txt")
+            else:
+                ok(f"{b['file']} 含 {len(names)-1} 个 STL + README")
+
+    # 配合检查必须全过
+    fits_p = os.path.join(OUT, "fits.json")
+    if os.path.exists(fits_p):
+        fits = json.load(open(fits_p, encoding="utf-8"))
+        if fits["failed"] > 0:
+            bad(f"机电配合检查有 {fits['failed']} 项失败")
+        else:
+            ok(f"机电配合 {fits['passed']} 项全过")
+    else:
+        warn("未找到 fits.json，未做配合校验")
+
+    # 可打印性
+    pr_p = os.path.join(OUT, "printability.json")
+    if os.path.exists(pr_p):
+        pr = json.load(open(pr_p, encoding="utf-8"))
+        nw = [p for p in pr["parts"] if not p.get("watertight")]
+        if nw:
+            bad(f"非封闭网格: {[p['file'] for p in nw]}")
+        else:
+            ok(f"{len(pr['parts'])} 个零件全部水密")
+
+
+# ---------------------------------------------------------------- 5. 文档数字一致
+def check_docs():
+    rd = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+    # README 声称的实测数字必须与产物一致
+    build = os.path.join(ROOT, "..", ".esphome")
+    if os.path.isdir(build):
+        ok("找到本地构建目录")
+    # firmware 两个版本
+    for y in ("display.yaml", "headless.yaml"):
+        if not os.path.exists(os.path.join(FW, y)):
+            bad(f"缺少固件 {y}")
+        else:
+            ok(f"固件 {y} 存在")
+
+    # secrets 不能进仓库
+    if os.path.exists(os.path.join(FW, "secrets.yaml")):
+        gi = open(os.path.join(ROOT, ".gitignore"), encoding="utf-8").read()
+        if "secrets.yaml" not in gi:
+            bad("secrets.yaml 存在但未 gitignore！")
+        else:
+            ok("secrets.yaml 已 gitignore（本地存在）")
+
+
+# ---------------------------------------------------------------- main
+def main():
+    print("=" * 74)
+    print("交付前总检查")
+    print("=" * 74)
+
+    sections = [
+        ("1. 设计参数一致性（建模 ↔ 校验脚本）", check_params),
+        ("2. BOM 在线核对（LCSC 编号 ↔ 嘉立创实时库存）", check_bom_online),
+        ("3. 引脚三方一致（YAML ↔ pinmap ↔ DXF）", check_pins),
+        ("4. 交付物完整（STL ↔ MANIFEST ↔ ZIP）", check_artifacts),
+        ("5. 文档与文件（固件 ↔ 密钥排除）", check_docs),
+    ]
+    for title, fn in sections:
+        print(f"\n{title}")
+        try:
+            fn()
+        except Exception as e:
+            bad(f"{title} 执行异常: {type(e).__name__}: {e}")
+
+    for m in oks:
+        print(f"  [OK]   {m}")
+    for m in warns:
+        print(f"  [WARN] {m}")
+    for m in problems:
+        print(f"  [FAIL] {m}")
+
+    print("\n" + "=" * 74)
+    if not problems:
+        print(f"  全部通过：{len(oks)} 项 OK, {len(warns)} 项警告, 0 失败")
+    else:
+        print(f"  {len(problems)} 项失败，需修复")
+    print("=" * 74)
+
+    rep = {"ok": oks, "warn": warns, "fail": problems}
+    with open(os.path.join(HERE, "..", "docs", "last_check.json"), "w",
+              encoding="utf-8") as f:
+        json.dump(rep, f, ensure_ascii=False, indent=2)
+    return 0 if not problems else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

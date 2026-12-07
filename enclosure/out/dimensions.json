@@ -11,9 +11,10 @@
     ],
     "mount_inset": 2.5,
     "stud_h": 5.0,
-    "stud_r": 2.4,
-    "pilot_diameter": 2.2,
-    "pilot_depth": 4.5,
+    "stud_r": 2.0,
+    "stud_d": 4.0,
+    "pilot_diameter": 1.7,
+    "pilot_depth": 4.0,
     "ledge_depth": 1.0,
     "ledge_gap": 0.3
   },

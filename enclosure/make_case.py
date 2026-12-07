@@ -42,8 +42,12 @@ FIT = 0.35
 PCB_W, PCB_H, PCB_T = 61.0, 41.0, 1.6
 INSET = 2.5
 STUD_H = 5.0
-STUD_R = 2.4
-PILOT_R = 1.1
+# M2 自攻螺丝在塑料里的正确底孔 = 螺纹芯径附近，不是螺纹外径。
+# M2 ST 型自攻：螺纹外径 ~2.0，芯径 ~1.6 → 底孔 Ø1.7 才能咬住。
+# 上一版用 Ø2.2（=螺纹外径）是错的，会立即滑丝。
+STUD_R = 2.0          # 螺柱外径 Ø4.0 → 底孔 Ø1.7 时壁厚 (4.0-1.7)/2 = 1.15mm，够结实
+PILOT_R = 0.85        # 底孔 Ø1.7
+PILOT_DEPTH = 4.0     # 攻牙深度，M2x5 咬 4mm 足够
 R_CORNER = 3.0
 
 IW = PCB_W + 2 * FIT          # 61.70
@@ -120,9 +124,9 @@ def bottom_shell(n_buttons: int):
     # 短螺柱：从底壁顶面 1.8 起，到 6.8
     for x, y in screws():
         body = body + cyl(STUD_R, STUD_H, x, y, WALL + STUD_H / 2)
-        # M2 自攻盲孔：深 4.5，底留 0.5
-        body = body - cyl(PILOT_R, STUD_H - 0.5, x, y,
-                          WALL + (STUD_H - 0.5) / 2)
+        # M2 自攻盲孔：Ø1.7 深 4.0，底留 1.0 不让螺丝顶穿
+        body = body - cyl(PILOT_R, PILOT_DEPTH, x, y,
+                          WALL + PILOT_DEPTH / 2)
 
     # 顶部台阶：切进顶壁 LEDGE 深，形成环形肩台
     body = body - rplate(IW + 2 * LEDGE_GAP, ID + 2 * LEDGE_GAP,
@@ -155,6 +159,22 @@ def _cover_flange():
                   LEDGE - 0.25, 2.0, z0=-LEDGE + 0.25)
     return ring - rplate(IW + 2 * LEDGE_GAP - 1.9, ID + 2 * LEDGE_GAP - 1.9,
                          LEDGE + 1, 2.0, z0=-LEDGE - 0.2)
+
+
+def to_print_orientation(man, is_cover=True):
+    """
+    把零件翻到"可直接切片"的姿态：外侧大平面贴热床，凸缘朝上。
+
+    为什么必须这么做：
+      · 顶盖的设计姿态是凸缘朝下（装配时插进底壳台阶）
+      · 直接拿去打印，凸缘悬空 → 需要大量支撑，且底面留支撑疤痕
+      · 翻过来打：外表面（用户看到的那面）贴床 → 表面最光洁，凸缘朝上自然生长
+    """
+    if not is_cover:
+        return man
+    bb = man.bounding_box()
+    zmin, zmax = bb[2], bb[5]
+    return man.mirror([0, 0, 1]).translate([0, 0, zmax + zmin])
 
 
 def cover_oled():
@@ -204,22 +224,23 @@ def feet():
 def main():
     print("building enclosure (mm)")
     parts = [
-        (bottom_shell(3), "A_shell_bottom.stl"),
-        (cover_oled(),    "A_cover_oled.stl"),
-        (bottom_shell(1), "B_shell_bottom.stl"),
-        (cover_grille(),  "B_cover_grille.stl"),
-        (feet(),          "feet_x4.stl"),
+        (bottom_shell(3), "A_shell_bottom.stl", False),
+        (cover_oled(),    "A_cover_oled.stl",   True),
+        (bottom_shell(1), "B_shell_bottom.stl", False),
+        (cover_grille(),  "B_cover_grille.stl", True),
+        (feet(),          "feet_x4.stl",        False),
     ]
-    for man, name in parts:
-        save(man, name)
+    for man, name, is_cover in parts:
+        # 顶盖翻面导出，直接可切片；文件名不变，但 dimensions.json 里注明
+        save(to_print_orientation(man, is_cover), name)
 
     rep = {
         "units": "mm",
         "params": {
             "wall": WALL, "fit": FIT, "corner_radius": R_CORNER,
             "pcb": [PCB_W, PCB_H, PCB_T], "mount_inset": INSET,
-            "stud_h": STUD_H, "stud_r": STUD_R,
-            "pilot_diameter": round(PILOT_R * 2, 1), "pilot_depth": STUD_H - 0.5,
+            "stud_h": STUD_H, "stud_r": STUD_R, "stud_d": round(STUD_R*2,1),
+            "pilot_diameter": round(PILOT_R * 2, 1), "pilot_depth": PILOT_DEPTH,
             "ledge_depth": LEDGE, "ledge_gap": LEDGE_GAP,
         },
         "outer_mm": [round(OW, 2), round(OD, 2), round(TOTAL_H, 2)],

@@ -106,6 +106,9 @@ mqtt:
   username: ""
   password: ""
   discovery: false
+  # topic_prefix 只作用于 birth/will 这类内置消息，不影响 mqtt.publish 的 topic。
+  # 保持默认（设备名）即可，巴法云不会因此收不到我们的数据。
+  topic_prefix: "${device_name}"
   on_connect:
     - logger.log: "Bemfa MQTT connected"
 

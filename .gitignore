@@ -29,3 +29,8 @@ desktop.ini
 # 3D 打印切片产物（STL 本身要提交，这些不要）
 enclosure/out/*.gcode
 enclosure/out/*.3mf
+
+# 外壳：out/ 根的 STL 是源，parts/ 是打包副本，只保留 zip 与源
+enclosure/out/parts/
+# 检查脚本的中间报告可以提交（便于审阅），但 last_check 是运行产物
+docs/last_check.json

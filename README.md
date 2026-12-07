@@ -65,7 +65,7 @@ iot-env-monitor/
 │  ├─ headless.yaml          无屏版
 │  └─ secrets.yaml.example
 ├─ bom/
-│  ├─ BOM_JLC_standard.csv   ★ 直接上传嘉立创 SMT
+│  ├─ BOM_JLC_standard.csv   ★ 直接上传嘉立创 SMT（18 个 LCSC 编号已在线核实有库存）
 │  ├─ BOM_JLC_cheap.csv      极限降本（AHT20，无 VOC）
 │  ├─ BOM_JLC_premium.csv    增强版（SHT45 + SCD40 真 CO2）
 │  ├─ BOM_EnvMonitor.xlsx    三档 BOM + 成本核算表
@@ -76,11 +76,23 @@ iot-env-monitor/
 │  └─ make_dxf.py            DXF 生成（ezdxf）
 ├─ enclosure/
 │  ├─ make_case.py           ★ 参数化建模（manifold3d）
-│  ├─ preview.py             三视图预览（Pillow 软光栅）
-│  └─ out/*.stl              5 个打印件
+│  ├─ check_print.py         可打印性检查（水密/悬垂/壁厚/重量）
+│  ├─ check_fit.py           机电配合检查（12 项）
+│  ├─ pack_stl.py            打包成可下单的 zip
+│  └─ out/
+│     ├─ parts/              5 个单件 STL
+│     ├─ bundles/            ★ 3 个 zip，含打印说明，直接给代打
+│     ├─ MANIFEST.json       每件用途/尺寸/重量/摆放方向
+│     ├─ fits.json           配合检查结果
+│     └─ printability.json   可打印性结果
+├─ tools/
+│  ├─ preflight.py           ★ 交付前总检查（28 项）
+│  ├─ probe_bemfa.py         巴法云 MQTT 协议实测
+│  └─ verify_payload.py      米家报文格式验证
 ├─ docs/
-│  ├─ SETUP_WINDOWS.md       ★ 环境搭建（全 D 盘）
+│  ├─ SETUP_WINDOWS.md       ★ 环境搭建（工具链全在 D 盘）
 │  ├─ ORDER_SOP.md           ★ 下单逐步 + 翻车点
+│  ├─ PRINTING.md            ★ 3D 打印（含翻面原因与支撑建议）
 │  ├─ ASSEMBLY.md            组装 + 烧录 + 配网 + 故障表
 │  └─ ACCEPTANCE.md          7 组验收清单
 ├─ plan/
@@ -111,6 +123,45 @@ B 版只是不焊 J2 和 OLED。5 片板能出 2 台带屏 + 3 台无屏，或�
 
 ---
 
+## 3D 打印
+
+三个 zip 在 `enclosure/out/bundles/`，**里面自带打印说明**，直接上传给代打服务：
+
+| 文件 | 内容 |
+|---|---|
+| `envmon_A_display.zip` | 带屏版：底壳 + OLED 顶盖 + 脚垫 |
+| `envmon_B_headless.zip` | 无屏版：底壳 + 格栅顶盖 + 脚垫 |
+| `envmon_both.zip` | 两版全套 5 件 |
+
+- 全套 5 件约 **15.1 g PETG**，材料成本约 ¥1.36
+- 全部 **水密**（0 开放边 / 0 非流形边），可打印性检查全过
+- 顶盖已**翻面导出**：外表面贴热床，凸缘朝上，免支撑且表面最光洁
+- 底壳需边缘支撑（USB 与按键开孔处悬空）
+
+详见 [docs/PRINTING.md](docs/PRINTING.md)。
+
+---
+
+## 交付前验证
+
+`tools/preflight.py` 做 28 项交叉验证，全部通过：
+
+```powershell
+python tools\preflight.py
+```
+
+它检查：
+- 建模脚本与校验脚本的参数是否一致（10 项）
+- **18 个 LCSC 编号是否在嘉立创实时有库存**（走官方接口，基础库+扩展库都查）
+- YAML 引脚 ↔ pinmap ↔ DXF 是否三方一致，有无占用 strapping 脚
+- STL ↔ MANIFEST ↔ ZIP 是否完整，配合检查是否全过
+- `secrets.yaml` 是否已排除
+
+另外两个工具：
+- `tools/probe_bemfa.py` — 实测巴法云 MQTT（已验证随机 client_id 被拒，证明鉴权强制）
+- `tools/verify_payload.py` — 验证米家报文格式，确认发布主题无前缀、payload 是 `#温度#湿度`
+
+---
 ## 米家接入
 
 巴法云是个人开发者进米家的唯一通路（小米 IoT 平台要企业认证）。

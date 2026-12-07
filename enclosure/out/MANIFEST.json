@@ -1,0 +1,115 @@
+{
+  "project": "EnvMon",
+  "license": "CERN-OHL-P-2.0",
+  "units": "mm",
+  "print_settings": {
+    "material": "PETG 优先 / PLA+ 可用",
+    "layer_height_mm": 0.2,
+    "infill": "20%",
+    "perimeters": 3,
+    "nozzle_mm": 0.4,
+    "supports": "底壳需要，顶盖与脚垫不需要"
+  },
+  "parts": [
+    {
+      "file": "A_cover_oled.stl",
+      "bbox_mm": [
+        65.3,
+        45.3,
+        3.6
+      ],
+      "volume_mm3": 4489.6,
+      "est_material_g": 2.0,
+      "watertight": true,
+      "overhang_mm2": 37.9,
+      "orientation": "外表面（光滑面）贴热床",
+      "rotate": "已翻面，无需再转",
+      "supports": "不需要（凸缘朝上自然生长）",
+      "notes": "翻面导出，打出来外表面最光洁；OLED 卡位柱会自动桥接"
+    },
+    {
+      "file": "A_shell_bottom.stl",
+      "bbox_mm": [
+        65.3,
+        45.3,
+        19.8
+      ],
+      "volume_mm3": 12001.5,
+      "est_material_g": 5.3,
+      "watertight": true,
+      "overhang_mm2": 96.3,
+      "orientation": "底面贴热床",
+      "rotate": "无需旋转",
+      "supports": "需要（USB 与按键开孔处悬空）",
+      "notes": "开孔朝侧面，避免支撑料落进腔体"
+    },
+    {
+      "file": "B_cover_grille.stl",
+      "bbox_mm": [
+        65.3,
+        45.3,
+        2.55
+      ],
+      "volume_mm3": 5250.9,
+      "est_material_g": 2.3,
+      "watertight": true,
+      "overhang_mm2": 0.0,
+      "orientation": "外表面贴热床",
+      "rotate": "已翻面，无需再转",
+      "supports": "不需要",
+      "notes": "23 个格栅孔靠桥接成型，桥接距离 2mm 无需支撑"
+    },
+    {
+      "file": "B_shell_bottom.stl",
+      "bbox_mm": [
+        65.3,
+        45.3,
+        19.8
+      ],
+      "volume_mm3": 12052.9,
+      "est_material_g": 5.4,
+      "watertight": true,
+      "overhang_mm2": 90.1,
+      "orientation": "底面贴热床",
+      "rotate": "无需旋转",
+      "supports": "需要（USB 与按键开孔处悬空）",
+      "notes": "与 A 版底壳相同"
+    },
+    {
+      "file": "feet_x4.stl",
+      "bbox_mm": [
+        60.3,
+        40.3,
+        1.2
+      ],
+      "volume_mm3": 135.5,
+      "est_material_g": 0.1,
+      "watertight": true,
+      "overhang_mm2": 0.0,
+      "orientation": "平底贴热床",
+      "rotate": "无需旋转",
+      "supports": "不需要",
+      "notes": "4 个脚垫一体，打完掰开即可"
+    }
+  ],
+  "bundles": [
+    {
+      "file": "envmon_A_display.zip",
+      "plan": "A_display",
+      "title": "带屏版整套（底壳 + OLED 顶盖 + 脚垫）",
+      "count": 3
+    },
+    {
+      "file": "envmon_B_headless.zip",
+      "plan": "B_headless",
+      "title": "无屏版整套（底壳 + 格栅顶盖 + 脚垫）",
+      "count": 3
+    },
+    {
+      "file": "envmon_both.zip",
+      "plan": "both",
+      "title": "两个版本全套（A + B 各一套）",
+      "count": 5
+    }
+  ]
+}
