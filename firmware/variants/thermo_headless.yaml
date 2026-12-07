@@ -1,0 +1,33 @@
+# ============================================================================
+#  thermo_headless · 温湿度计无屏版（最便宜）
+#
+#  主控：ESP32-C3（WiFi 4 802.11b/g/n）
+#  模块：core + sensor_sht4x + output_led + input_button + mqtt_bemfa
+#
+#  编译： esphome run firmware/variants/thermo_headless.yaml
+# ============================================================================
+
+substitutions:
+  device_name: thermo-h
+  friendly_name: "Thermo 无屏版"
+  ap_ssid: "EnvMon-Setup"
+  button_pin: GPIO1
+  topic_env: "envmon004"
+  topic_voc: "envvoc"
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+    version: recommended
+
+packages:
+  core: !include ../packages/core.yaml
+  sht4x: !include ../packages/sensor_sht4x.yaml
+  led: !include ../packages/output_led.yaml
+  button: !include ../packages/input_button.yaml
+  bemfa: !include ../packages/mqtt_bemfa.yaml

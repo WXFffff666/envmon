@@ -1,0 +1,31 @@
+# ============================================================================
+#  output_led.yaml · 状态指示灯模块
+#
+#  D1（蓝灯）接 GPIO6，由 ESPHome status_led 组件驱动：
+#    未联网    快闪（status_led 自动处理）
+#    联网正常  常亮
+#
+#  D2（绿灯）接 GPIO7，电源指示，上电常亮。
+#
+#  依赖：core.yaml
+# ============================================================================
+
+# 状态灯：ESPHome 官方 status_led 组件，不用自己写闪烁逻辑
+status_led:
+  pin:
+    number: GPIO6
+    inverted: false
+
+# 电源灯：上电常亮
+output:
+  - platform: gpio
+    id: led_pwr
+    pin: GPIO7
+    inverted: false
+
+# 上电时点亮电源灯
+esphome:
+  on_boot:
+    - priority: -100
+      then:
+        - output.turn_on: led_pwr

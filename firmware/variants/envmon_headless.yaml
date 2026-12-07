@@ -1,0 +1,35 @@
+# ============================================================================
+#  envmon_headless · 无屏版（不显示时间，但 SNTP 仍在跑给云端时间戳用）
+#
+#  主控：ESP32-C3（WiFi 4 802.11b/g/n）
+#  模块：core + sensor_sht4x + sensor_sgp4x + output_led + input_button + mqtt_bemfa + mqtt_voc
+#
+#  编译： esphome run firmware/variants/envmon_headless.yaml
+# ============================================================================
+
+substitutions:
+  device_name: envmon-h
+  friendly_name: "EnvMon 无屏版"
+  ap_ssid: "EnvMon-Setup"
+  button_pin: GPIO1
+  topic_env: "envmon004"
+  topic_voc: "envvoc"
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+    version: recommended
+
+packages:
+  core: !include ../packages/core.yaml
+  sht4x: !include ../packages/sensor_sht4x.yaml
+  sgp4x: !include ../packages/sensor_sgp4x.yaml
+  led: !include ../packages/output_led.yaml
+  button: !include ../packages/input_button.yaml
+  bemfa: !include ../packages/mqtt_bemfa.yaml
+  voc: !include ../packages/mqtt_voc.yaml

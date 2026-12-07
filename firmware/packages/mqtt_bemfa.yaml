@@ -1,0 +1,52 @@
+# ============================================================================
+#  mqtt_bemfa.yaml · 巴法云上报模块（米家同步）
+#
+#  数据流：设备 → bemfa.com:9501 → 米家「其他平台设备 → 巴法」
+#
+#  主题命名规则（后缀决定品类，改错就不同步米家）：
+#    envmon004   004 = 温湿度传感器    payload: #温度#湿度
+#    envvoc      普通主题              payload: JSON（VOC 折线图）
+#    envleak016  016 = 漏水传感器      payload: {"on":true,"leak":true}
+#    envair019   019 = 空气质量传感器  payload: {"on":true,"co2":850}
+#
+#  019 的字段是 co2/pm25/hcho，【没有 voc】。
+#  所以 VOC 只能走普通主题 envvoc，用巴法云折线图看。
+#
+#  鉴权：client_id = 巴法云私钥 UID，用户名密码留空。
+#  已实测：随机 client_id 被服务器拒绝（Not authorized）。
+#
+#  QoS 只能用 0 或 1，用 2 会被强制下线。
+#
+#  依赖：core.yaml + sensor_sht4x.yaml（提供 temp/humi）
+# ============================================================================
+
+mqtt:
+  broker: bemfa.com
+  port: 9501
+  client_id: !secret bemfa_uid
+  username: ""
+  password: ""
+  # 巴法云不做 Home Assistant 自动发现，关掉省带宽
+  discovery: false
+  # topic_prefix 只作用于 birth/will 这类内置消息，不影响下面的 mqtt.publish
+  topic_prefix: "${device_name}"
+  on_connect:
+    - logger.log: "Bemfa MQTT connected"
+
+interval:
+  - interval: 60s
+    then:
+      - if:
+          condition:
+            lambda: return id(temp).has_state() && id(humi).has_state();
+          then:
+            # ---- 温湿度 → 米家 004（#温度#湿度 格式）
+            - mqtt.publish:
+                topic: "${topic_env}/up"
+                payload: !lambda |-
+                  char buf[32];
+                  snprintf(buf, sizeof(buf), "#%.1f#%.0f",
+                           id(temp).state, id(humi).state);
+                  return std::string(buf);
+                qos: 0
+                retain: false

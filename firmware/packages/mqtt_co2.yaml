@@ -1,0 +1,38 @@
+# ============================================================================
+#  mqtt_co2.yaml · CO₂ 上报模块
+#
+#  CO₂ 走巴法云 019 空气质量品类，米家能直接显示 ppm。
+#  019 的字段是 co2/pm25/hcho，有 co2。
+#
+#  依赖：mqtt_bemfa.yaml + sensor_stcc4.yaml（提供 co2）
+# ============================================================================
+
+interval:
+  # 每 60s 上报一次
+  - interval: 60s
+    then:
+      - if:
+          condition:
+            lambda: return id(co2).has_state();
+          then:
+            - mqtt.publish:
+                topic: "${topic_air}/up"
+                payload: !lambda |-
+                  char buf[64];
+                  snprintf(buf, sizeof(buf), "{\"on\":true,\"co2\":%d}",
+                           (int)id(co2).state);
+                  return std::string(buf);
+                qos: 0
+                retain: false
+
+  # CO₂ 超标提醒：1000ppm 以上人会明显感到困倦
+  - interval: 30s
+    then:
+      - if:
+          condition:
+            lambda: return id(co2).has_state() && id(co2).state > 1000;
+          then:
+            - logger.log:
+                format: "CO2 high: %.0f ppm - ventilate!"
+                args: [ 'id(co2).state' ]
+                level: WARN

@@ -1,0 +1,70 @@
+# ============================================================================
+#  core.yaml · 核心模块（所有固件共用）
+#
+#  包含：日志 / OTA / API / Web / WiFi / 配网 / I²C / 时间
+#  不含：传感器、显示、输出、MQTT（那些在各自的 package 里）
+#
+#  改动这里会影响全部 9 个固件。
+# ============================================================================
+
+logger:
+  level: INFO
+  # ESP32-C3/C6 用原生 USB，必须指定这个，否则插电脑看不到日志
+  hardware_uart: USB_SERIAL_JTAG
+
+ota:
+  - platform: esphome
+
+api:
+  encryption:
+    key: !secret api_key
+
+web_server:
+  port: 80
+  version: 3
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # 连不上时开热点，手机连上来配网
+  ap:
+    ssid: "${ap_ssid}"
+    password: "envmon123"
+  # light 模式：WiFi 不用时降功耗，但保持连接
+  power_save_mode: light
+  # 快速重连：路由器重启后不用等太久
+  fast_connect: false
+  # 重连间隔（默认 15s）
+  reboot_timeout: 15min
+
+captive_portal:
+
+# I²C 总线：100kHz 足够（SHT40/SGP40/OLED 都不需要高速）
+i2c:
+  sda: GPIO4
+  scl: GPIO5
+  frequency: 100kHz
+  scan: true
+
+# 网络对时。无屏版不显示时间，但云端数据的时间戳需要
+time:
+  - platform: sntp
+    id: sntp_time
+    timezone: Asia/Shanghai
+    servers:
+      - ntp.aliyun.com
+      - cn.pool.ntp.org
+      - 0.pool.ntp.org
+    on_time_sync:
+      - logger.log: "SNTP synced"
+
+# 诊断传感器（所有版本都要）
+sensor:
+  - platform: wifi_signal
+    name: "WiFi Signal"
+    update_interval: 60s
+    entity_category: diagnostic
+  - platform: uptime
+    name: "Uptime"
+    update_interval: 60s
+    entity_category: diagnostic

@@ -1,0 +1,27 @@
+# ============================================================================
+#  mqtt_voc.yaml · VOC 上报模块
+#
+#  VOC Index 走普通主题 envvoc（019 品类不认识 voc 字段）。
+#  用巴法云控制台的折线图看历史趋势。
+#
+#  依赖：mqtt_bemfa.yaml（提供 mqtt 组件）+ sensor_sgp4x.yaml（提供 voc）
+# ============================================================================
+
+interval:
+  - interval: 60s
+    then:
+      - if:
+          condition:
+            lambda: return id(voc).has_state();
+          then:
+            - mqtt.publish:
+                topic: "${topic_voc}/up"
+                payload: !lambda |-
+                  char buf[128];
+                  snprintf(buf, sizeof(buf),
+                           "{\"t\":%.1f,\"h\":%.0f,\"voc\":%d}",
+                           id(temp).state, id(humi).state,
+                           (int)id(voc).state);
+                  return std::string(buf);
+                qos: 0
+                retain: false

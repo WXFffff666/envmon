@@ -1,0 +1,37 @@
+# ============================================================================
+#  envmon_display_wifi6 · WiFi 6 原生版（ESP32-C6），免路由器配置
+#
+#  主控：ESP32-C6（WiFi 6 802.11ax 原生）
+#  模块：core + sensor_sht4x + sensor_sgp4x + display_oled + output_led + input_button + mqtt_bemfa + mqtt_voc
+#
+#  编译： esphome run firmware/variants/envmon_display_wifi6.yaml
+# ============================================================================
+
+substitutions:
+  device_name: envmon-d6
+  friendly_name: "EnvMon 带屏版 WiFi6"
+  ap_ssid: "EnvMon-Setup"
+  button_pin: GPIO1
+  topic_env: "envmon004"
+  topic_voc: "envvoc"
+  has_voc: "1"
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+
+esp32:
+  board: esp32-c6-devkitm-1
+  framework:
+    type: esp-idf
+    version: recommended
+
+packages:
+  core: !include ../packages/core.yaml
+  sht4x: !include ../packages/sensor_sht4x.yaml
+  sgp4x: !include ../packages/sensor_sgp4x.yaml
+  oled: !include ../packages/display_oled.yaml
+  led: !include ../packages/output_led.yaml
+  button: !include ../packages/input_button.yaml
+  bemfa: !include ../packages/mqtt_bemfa.yaml
+  voc: !include ../packages/mqtt_voc.yaml

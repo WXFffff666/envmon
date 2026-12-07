@@ -1,0 +1,36 @@
+# ============================================================================
+#  envmon_gas · 燃气版（+MiCS-5524），GPIO0/1 被占用所以配网键挪到 GPIO3
+#
+#  主控：ESP32-C3（WiFi 4 802.11b/g/n）
+#  模块：core + sensor_sht4x + sensor_sgp4x + sensor_mics + output_led + input_button + mqtt_bemfa + mqtt_voc
+#
+#  编译： esphome run firmware/variants/envmon_gas.yaml
+# ============================================================================
+
+substitutions:
+  device_name: envmon-gas
+  friendly_name: "EnvMon 燃气版"
+  ap_ssid: "EnvMon-Setup"
+  button_pin: GPIO3
+  topic_env: "envmon004"
+  topic_voc: "envvoc"
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+    version: recommended
+
+packages:
+  core: !include ../packages/core.yaml
+  sht4x: !include ../packages/sensor_sht4x.yaml
+  sgp4x: !include ../packages/sensor_sgp4x.yaml
+  mics: !include ../packages/sensor_mics.yaml
+  led: !include ../packages/output_led.yaml
+  button: !include ../packages/input_button.yaml
+  bemfa: !include ../packages/mqtt_bemfa.yaml
+  voc: !include ../packages/mqtt_voc.yaml

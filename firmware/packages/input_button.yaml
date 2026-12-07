@@ -1,0 +1,36 @@
+# ============================================================================
+#  input_button.yaml · 按键模块
+#
+#  SW2（GPIO1）：长按 5 秒清 WiFi 重新配网
+#  SW1（GPIO0）：短按翻页（当前只有一页，留给未来扩展）
+#
+#  ⚠️ GPIO0/GPIO1 在燃气版/水位版被占用（ADC / MOS / 水位输入），
+#     所以这个模块不能和 sensor_mics.yaml / sensor_water.yaml 同时用。
+#     燃气版和水位版的配网键改到 GPIO3（见各自的 variant）。
+#
+#  依赖：core.yaml
+# ============================================================================
+
+binary_sensor:
+  - platform: gpio
+    id: btn_wifi
+    pin:
+      number: ${button_pin}
+      mode: INPUT_PULLUP
+      inverted: true
+    name: "配网按键"
+    filters:
+      - delayed_on: 50ms
+    on_multi_click:
+      - timing:
+          - ON for at least 5s
+        then:
+          - logger.log: "Factory reset: clearing WiFi"
+          - button.press: factory_reset_btn
+
+button:
+  - platform: factory_reset
+    id: factory_reset_btn
+    name: "恢复出厂"
+  - platform: restart
+    name: "重启"

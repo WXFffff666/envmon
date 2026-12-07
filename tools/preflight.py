@@ -272,6 +272,55 @@ def check_docs():
         else:
             ok(f"固件 {y} 存在")
 
+    # firmware 根目录（旧版整包固件）
+    for y in ("display.yaml", "headless.yaml", "gas.yaml", "water.yaml",
+              "co2.yaml"):
+        if not os.path.exists(os.path.join(FW, y)):
+            bad(f"缺少固件 {y}")
+        else:
+            ok(f"固件 {y} 存在")
+
+    # variants（新版模块化固件，9 个）
+    VDIR = os.path.join(FW, "variants")
+    want = ["envmon_display.yaml", "envmon_headless.yaml",
+            "envmon_display_wifi6.yaml", "envmon_headless_wifi6.yaml",
+            "envmon_gas.yaml", "envmon_water.yaml", "envmon_co2.yaml",
+            "thermo_display.yaml", "thermo_headless.yaml"]
+    miss = [v for v in want if not os.path.exists(os.path.join(VDIR, v))]
+    if miss:
+        bad(f"variants 缺少: {miss}")
+    else:
+        ok(f"variants {len(want)} 个固件齐全")
+
+    # packages（模块）
+    PDIR = os.path.join(FW, "packages")
+    pwant = ["core.yaml", "sensor_sht4x.yaml", "sensor_sgp4x.yaml",
+             "sensor_stcc4.yaml", "sensor_mics.yaml", "sensor_water.yaml",
+             "display_oled.yaml", "display_oled_novoc.yaml",
+             "output_led.yaml", "input_button.yaml",
+             "mqtt_bemfa.yaml", "mqtt_voc.yaml", "mqtt_co2.yaml"]
+    pmiss = [p for p in pwant if not os.path.exists(os.path.join(PDIR, p))]
+    if pmiss:
+        bad(f"packages 缺少: {pmiss}")
+    else:
+        ok(f"packages {len(pwant)} 个模块齐全")
+
+    # 新增文档
+    for d in ("docs/WIFI_COMPAT.md", "docs/HARDWARE_MANUAL.md",
+              "docs/COMPETITOR.md"):
+        if not os.path.exists(os.path.join(ROOT, d)):
+            bad(f"缺少文档 {d}")
+        else:
+            ok(f"文档 {d} 存在")
+
+    # 监控脚本
+    for t in ("tools/monitor.py", "tools/wifi_diag.py"):
+        if not os.path.exists(os.path.join(ROOT, t)):
+            bad(f"缺少工具 {t}")
+        else:
+            ok(f"工具 {t} 存在")
+
+
     # secrets 不能进仓库
     if os.path.exists(os.path.join(FW, "secrets.yaml")):
         gi = open(os.path.join(ROOT, ".gitignore"), encoding="utf-8").read()

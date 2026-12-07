@@ -1,0 +1,35 @@
+# ============================================================================
+#  sensor_sgp4x.yaml · VOC 空气质量模块
+#
+#  SGP40-D-R4（LCSC C2874215，¥7.50）
+#    I²C 地址 0x59
+#    输出 VOC Index 0-500（内部跑 Sensirion Gas Index 算法）
+#    DFN-6 2.4×2.4mm
+#
+#  VOC Index 含义：
+#    100 = 典型环境基线
+#    <80    空气比平时干净
+#    80-150 正常
+#    150-250 变差，建议开窗
+#    >250   明显变差
+#
+#  ⚠️ 开机前 30 秒输出 0（冷启动），之后 12 小时做基线学习。
+#     这是正常现象，不是传感器坏了。
+#
+#  ⚠️ VOC Index 不是 CO₂ 浓度。要真 CO₂ ppm 请加 sensor_stcc4.yaml。
+#
+#  依赖：core.yaml（i2c）
+#  提供的 id：voc
+# ============================================================================
+
+sensor:
+  - platform: sgp4x
+    voc_index:
+      name: "VOC"
+      id: voc
+      accuracy_decimals: 0
+    update_interval: 10s
+    # 算法参数（默认 100/12h/12h/180min/50/230）
+    # 一般不需要改。算法官方文档：
+    # https://sensirion.com/media/documents/25AB572C/62B463AA/
+    # Sensirion_Engineering_Guidelines_SEN5x.pdf

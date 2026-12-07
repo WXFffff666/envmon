@@ -1,0 +1,36 @@
+# ============================================================================
+#  sensor_sht4x.yaml · 温湿度模块（必要功能）
+#
+#  SHT40-AD1B-R2（LCSC C2909890，¥1.66）
+#    精度 ±0.2℃ / ±1.8%RH
+#    I²C 地址 0x44
+#    DFN-4 1.5×1.5mm
+#
+#  依赖：core.yaml（提供 i2c 总线）
+#  提供的 id：temp, humi（其他模块引用）
+# ============================================================================
+
+sensor:
+  - platform: sht4x
+    temperature:
+      name: "T 温度"
+      id: temp
+      accuracy_decimals: 2
+      filters:
+        # 5 点滑动平均：抑制单次采样的噪声
+        - sliding_window_moving_average:
+            window_size: 5
+            send_every: 1
+    humidity:
+      name: "H 湿度"
+      id: humi
+      accuracy_decimals: 1
+      filters:
+        - sliding_window_moving_average:
+            window_size: 5
+            send_every: 1
+    # High = 最高精度（重复性 0.04℃ / 0.01%RH）
+    precision: High
+    update_interval: 10s
+    # 加热器默认关（0.0）。SHT40 内置加热器可除凝露，
+    # 高湿环境（>90%RH 长期）可开 heater_max_duty: 0.05

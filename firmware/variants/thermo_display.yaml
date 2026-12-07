@@ -1,0 +1,35 @@
+# ============================================================================
+#  thermo_display · 温湿度计带屏版（只 SHT40）
+#
+#  主控：ESP32-C3（WiFi 4 802.11b/g/n）
+#  模块：core + sensor_sht4x + display_oled + output_led + input_button + mqtt_bemfa
+#
+#  编译： esphome run firmware/variants/thermo_display.yaml
+# ============================================================================
+
+substitutions:
+  device_name: thermo-d
+  friendly_name: "Thermo 带屏版"
+  ap_ssid: "EnvMon-Setup"
+  button_pin: GPIO1
+  topic_env: "envmon004"
+  topic_voc: "envvoc"
+  has_voc: "0"
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+    version: recommended
+
+packages:
+  core: !include ../packages/core.yaml
+  sht4x: !include ../packages/sensor_sht4x.yaml
+  oled: !include ../packages/display_oled_novoc.yaml
+  led: !include ../packages/output_led.yaml
+  button: !include ../packages/input_button.yaml
+  bemfa: !include ../packages/mqtt_bemfa.yaml

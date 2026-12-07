@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-07 15:24:53",
+  "generated": "2026-12-07 16:15:30",
   "price_source": "jlcpcb SMT component API (live)",
   "smt": {
     "engineering_fee": 50.0,
@@ -13,6 +13,13 @@
       "pcba_5": 156.11,
       "per_unit": 31.22,
       "note": "必要功能"
+    },
+    "base_wifi6": {
+      "per_board": 13.73,
+      "points": 156,
+      "pcba_5": 160.45,
+      "per_unit": 32.09,
+      "note": "WiFi 6 原生（ESP32-C6），WiFi 6/7 路由器免配置"
     },
     "gas": {
       "per_board": 6.67,

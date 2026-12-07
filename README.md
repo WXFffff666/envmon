@@ -60,17 +60,51 @@
 
 ---
 
-## 七个固件版本
+## 固件：9 个模块化 variants + 7 个整包备份
 
-| 文件 | 传感器 | 显示 | GPIO0/1 用途 |
+### 模块化 variants（推荐用这套）
+
+由 13 个 packages 组合，改一个模块全部固件生效：
+
+| variant | 主控 | 传感器 | 显示 |
 |---|---|---|---|
-| `display.yaml` | SHT40 + SGP40 | ✅ OLED | 按键 |
-| `headless.yaml` | SHT40 + SGP40 | ❌ | 按键 |
-| `gas.yaml` | + MiCS-5524 | ❌ | **ADC / MOS** |
-| `water.yaml` | + 水位电极 | ❌ | **水位输入** |
-| **`co2.yaml`** | **+ STCC4** | ❌ | 按键（同基础版） |
-| `thermo_display.yaml` | 只 SHT40 | ✅ OLED | 按键 |
-| `thermo_headless.yaml` | 只 SHT40 | ❌ | 按键 |
+| `envmon_display` | C3 | SHT40+SGP40 | ✅ |
+| `envmon_headless` | C3 | SHT40+SGP40 | ❌ |
+| **`envmon_display_wifi6`** | **C6** | SHT40+SGP40 | ✅ |
+| **`envmon_headless_wifi6`** | **C6** | SHT40+SGP40 | ❌ |
+| `envmon_gas` | C3 | +MiCS-5524 | ❌ |
+| `envmon_water` | C3 | +电极 | ❌ |
+| `envmon_co2` | C3 | +STCC4 | ❌ |
+| `thermo_display` | C3 | 只 SHT40 | ✅ |
+| `thermo_headless` | C3 | 只 SHT40 | ❌ |
+
+```powershell
+esphome run firmware/variants/envmon_display_wifi6.yaml
+```
+
+### 整包固件（根目录，保留作备份）
+
+`display.yaml` / `headless.yaml` / `gas.yaml` / `water.yaml` /
+`co2.yaml` / `thermo_display.yaml` / `thermo_headless.yaml` ——
+7 个完整配置，不依赖 packages。
+
+### 模块（packages/）
+
+| 模块 | 作用 |
+|---|---|
+| `core` | WiFi/OTA/API/日志/I²C/SNTP |
+| `sensor_sht4x` | 温湿度 |
+| `sensor_sgp4x` | VOC |
+| `sensor_stcc4` | CO₂ |
+| `sensor_mics` | 燃气 |
+| `sensor_water` | 水位 |
+| `display_oled` | OLED（带 VOC） |
+| `display_oled_novoc` | OLED（无 VOC，温湿度计用） |
+| `output_led` | 状态灯 |
+| `input_button` | 按键 |
+| `mqtt_bemfa` | 巴法云上报 |
+| `mqtt_voc` | VOC 上报 |
+| `mqtt_co2` | CO₂ 上报 |
 
 > ⚠️ **GPIO0/GPIO1 在三个版本里用途不同，固件不能混刷。**
 > 混刷会导致按键失效或燃气/水位不工作。
@@ -93,6 +127,36 @@
 固件：`thermo_display.yaml` / `thermo_headless.yaml`
 板框：`hardware/thermo_display_outline.dxf` / `thermo_headless_outline.dxf`
 外壳：`enclosure/out/thermo_d_*.stl` / `thermo_h_*.stl`
+
+---
+
+## WiFi 6/7 兼容性
+
+你家是**双频合一 WiFi 6 + WiFi 7**，ESP32-C3 可能连不上（实测你的 5GHz 网络已确认）。
+
+| 主控 | WiFi | 你的路由器 | 结果 |
+|---|---|---|---|
+| ESP32-C3 | WiFi 4 | WiFi 6/7 | ⚠️ 要改路由器设置 |
+| **ESP32-C6** | **WiFi 6 原生** | WiFi 6/7 | ✅ **免配置** |
+
+**C6 只贵 ¥0.87/套**（¥32.09 vs ¥31.22），PCB 不用改（封装相同）。
+
+诊断工具：`python tools/wifi_diag.py "SSID" "密码"`
+详见 **[docs/WIFI_COMPAT.md](docs/WIFI_COMPAT.md)**
+
+---
+
+## 监控
+
+```powershell
+$env:BEMFA_UID = "你的巴法云私钥"
+python tools/monitor.py              # 实时监控
+python tools/monitor.py --report     # 历史统计
+python tools/monitor.py --check      # 数据完整性检查
+```
+
+功能：订阅巴法云、本地 SQLite 存储、阈值告警（CO₂/VOC/温湿度/漏水）、
+丢包检测、数据完整性检查。
 
 ---
 
@@ -145,11 +209,9 @@ python -m esphome run co2.yaml         # 真 CO2
 ```
 iot-env-monitor/
 ├─ firmware/                 ★ ESPHome 配置
-│  ├─ display.yaml           带屏版
-│  ├─ headless.yaml          无屏版
-│  ├─ gas.yaml               燃气版
-│  ├─ water.yaml             水位版
-│  ├─ co2.yaml               ★ 真 CO2 版
+│  ├─ packages/              ★ 13 个可复用模块
+│  ├─ variants/              ★ 9 个模块化固件（推荐）
+│  ├─ display.yaml ...       7 个整包固件（备份）
 │  └─ secrets.yaml.example
 ├─ bom/
 │  ├─ BOM_JLC_base.csv       ★ 基础板，直接上传嘉立创
@@ -194,13 +256,17 @@ iot-env-monitor/
 │     ├─ parts_preview/      ★ 零件样板图 ×8
 │     └─ variant_preview/    ★ 版本样板图 ×4
 ├─ tools/
-│  ├─ preflight.py           ★ 交付前 26 项总检查
+│  ├─ monitor.py             ★ 本地监控看板（MQTT+SQLite+告警）
+│  ├─ wifi_diag.py           ★ WiFi 6/7 兼容性诊断
+│  ├─ preflight.py           ★ 交付前 47 项总检查
 │  ├─ review.py              ★ 需求逐条对照（15 条）
 │  ├─ probe_bemfa.py         巴法云 MQTT 实测
 │  ├─ verify_payload.py      米家报文验证
 │  └─ push_via_api.py        校园网走 API 推送
 ├─ docs/
-│  ├─ COMPETITOR.md          ★ 大金 BRY88AB151K 对比 + 买还是做的建议
+│  ├─ COMPETITOR.md          ★ 大金 BRY88AB151K 对比（按 ¥80 重算）
+│  ├─ WIFI_COMPAT.md         ★ WiFi 6/7 兼容诊断与解决
+│  ├─ HARDWARE_MANUAL.md     ★ 9 章硬件手册（可打印 PDF）
 │  ├─ ORDER_SOP.md           ★ 一键下单流程
 │  ├─ COST.md                ★ 成本核验 + 被否决方案
 │  ├─ PRINTING.md            3D 打印说明

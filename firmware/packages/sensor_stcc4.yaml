@@ -1,0 +1,25 @@
+# ============================================================================
+#  sensor_stcc4.yaml · 真 CO₂ 模块（可选）
+#
+#  STCC4-D-R3（LCSC C49191471，¥11.33，库存 2555）
+#    真实规格（嘉立创 attributes 字段核实）：
+#      4 × 3 × 1.2 mm / 2.7-5.5V / 950µA / I²C
+#      量程 380-32000 ppm / 工作温度 -40~+85℃
+#
+#  ⚠️ 不能设 update_interval —— 连续测量模式自己按固定节奏推数据，
+#     写了会报 "update_interval must not be specified in continuous
+#     measurement mode"（踩过这个坑）。
+#
+#  依赖：core.yaml（i2c）+ sensor_sht4x.yaml（提供 temp/humi 做补偿）
+#  提供的 id：co2
+# ============================================================================
+
+sensor:
+  - platform: stcc4
+    co2:
+      name: "CO2"
+      id: co2
+      accuracy_decimals: 0
+    # 用主板 SHT40 做温湿度补偿，比 STCC4 自带的更准
+    temperature_source: temp
+    humidity_source: humi

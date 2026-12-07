@@ -1,0 +1,42 @@
+# ============================================================================
+#  envmon_display.yaml · EnvMon 带屏版（C3 主控）
+#
+#  由 6 个模块组合：
+#    core + sensor_sht4x + sensor_sgp4x + display_oled + output_led
+#    + input_button + mqtt_bemfa + mqtt_voc
+#
+#  传感器：SHT40（温湿度）+ SGP40（VOC）
+#  显示  ：0.96" OLED（时间 + 温湿度 + VOC 分级）
+#  云端  ：巴法云 → 米家（004 温湿度）+ VOC 折线图
+#
+#  编译： esphome run firmware/variants/envmon_display.yaml
+# ============================================================================
+
+substitutions:
+  device_name: envmon-d
+  friendly_name: "EnvMon 带屏版"
+  ap_ssid: "EnvMon-Setup"
+  button_pin: GPIO1
+  topic_env: "envmon004"     # 004 = 温湿度，米家/小爱认
+  topic_voc: "envvoc"        # 普通主题，折线图
+  has_voc: "1"               # display_oled.yaml 用这个决定底栏显示 VOC 还是 WiFi
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+    version: recommended
+
+packages:
+  core: !include ../packages/core.yaml
+  sht4x: !include ../packages/sensor_sht4x.yaml
+  sgp4x: !include ../packages/sensor_sgp4x.yaml
+  oled: !include ../packages/display_oled.yaml
+  led: !include ../packages/output_led.yaml
+  button: !include ../packages/input_button.yaml
+  bemfa: !include ../packages/mqtt_bemfa.yaml
+  voc: !include ../packages/mqtt_voc.yaml

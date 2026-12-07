@@ -1,0 +1,58 @@
+# ============================================================================
+#  sensor_water.yaml · 水位/漏水检测模块（可选）
+#
+#  方案：两根电极 + GPIO 内部上拉（成本 ¥3，不需要任何芯片）
+#    · 一根电极接 GND（J4-1），一根接 GPIO0（J4-2）
+#    · GPIO0 开内部上拉，平时高电平
+#    · 水接触 → 两极导通 → GPIO0 被拉低 → 触发
+#
+#  为什么不用 ESP32 触摸感应：
+#    ESP32-C3/C6 的 esp32_touch 组件不支持（只支持 ESP32/S2/S3/P4）。
+#    查 esphome/components/esp32_touch/__init__.py 的 VARIANT 列表确认。
+#    参考项目 daneabernathy/esphome-safer-laundry 用的是触摸方案，
+#    但它需要 ESP32 原版或 S3。
+#
+#  ⚠️ GPIO0 被占用，与其他版本的按键用途冲突。
+#
+#  电极材料：不锈钢丝或镀金排针，间距 5-10mm。
+#            不要用铜线（会电解，几天就腐蚀）。
+#
+#  依赖：core.yaml
+#  提供的 id：water_leak
+# ============================================================================
+
+binary_sensor:
+  - platform: gpio
+    id: water_leak
+    pin:
+      number: GPIO0
+      mode:
+        input: true
+        pullup: true        # 关键：内部上拉，平时高电平
+      inverted: true        # 水接触 → 导通拉低 → 逻辑 true
+    name: "漏水"
+    device_class: moisture
+    filters:
+      # 300ms 防抖：避免水滴飞溅误报
+      - delayed_on: 300ms
+      # 2s 保持：避免接触不良导致状态反复跳变
+      - delayed_off: 2s
+    on_press:
+      - logger.log:
+          format: "!!! WATER LEAK DETECTED !!!"
+          level: WARN
+      # 立刻推一次，不等 60s 周期
+      - mqtt.publish:
+          topic: "${topic_leak}/up"
+          payload: '{"on":true,"leak":true,"err":"none"}'
+          qos: 0
+          retain: true        # 保留消息，米家打开就能看到上次报警
+    on_release:
+      - logger.log:
+          format: "water leak cleared"
+          level: INFO
+      - mqtt.publish:
+          topic: "${topic_leak}/up"
+          payload: '{"on":true,"leak":false,"err":"none"}'
+          qos: 0
+          retain: true

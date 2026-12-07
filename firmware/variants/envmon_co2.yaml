@@ -1,0 +1,38 @@
+# ============================================================================
+#  envmon_co2 · 真 CO2 版（+STCC4），走巴法云 019 米家可显示 ppm
+#
+#  主控：ESP32-C3（WiFi 4 802.11b/g/n）
+#  模块：core + sensor_sht4x + sensor_sgp4x + sensor_stcc4 + output_led + input_button + mqtt_bemfa + mqtt_voc + mqtt_co2
+#
+#  编译： esphome run firmware/variants/envmon_co2.yaml
+# ============================================================================
+
+substitutions:
+  device_name: envmon-co2
+  friendly_name: "EnvMon CO2版"
+  ap_ssid: "EnvMon-Setup"
+  button_pin: GPIO1
+  topic_env: "envmon004"
+  topic_voc: "envvoc"
+  topic_air: "envair019"
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+    version: recommended
+
+packages:
+  core: !include ../packages/core.yaml
+  sht4x: !include ../packages/sensor_sht4x.yaml
+  sgp4x: !include ../packages/sensor_sgp4x.yaml
+  stcc4: !include ../packages/sensor_stcc4.yaml
+  led: !include ../packages/output_led.yaml
+  button: !include ../packages/input_button.yaml
+  bemfa: !include ../packages/mqtt_bemfa.yaml
+  voc: !include ../packages/mqtt_voc.yaml
+  co2: !include ../packages/mqtt_co2.yaml

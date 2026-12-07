@@ -1,0 +1,90 @@
+# ============================================================================
+#  display_oled.yaml · OLED 硬件 + 界面布局
+#
+#  0.96" SSD1306 128×64，I²C 地址 0x3C（无 VOC 版）
+#
+#  为什么要单独一份：
+#    ESPHome 会静态扫描 lambda 里所有 id() 引用，即使在 if(0==1) 分支里
+#    也会检查。温湿度计没有 voc 组件，引用 id(voc) 会编译失败。
+#  接线：J2（1=3V3 2=SCL 3=SDA 4=GND）
+#
+#  ⚠️ 必须买弯针版模块。直插排针 11.5mm 会顶到 PCB
+#     （顶盖台阶下方到 PCB 只有 11.4mm，check_fit 实测）。
+#
+#  界面布局直接写在这里（不用 !include）：
+#  ESPHome 的 !include 期望完整 YAML 文档，而 lambda 是 C++ 片段，
+#  单独放一个文件会报 "expected '<document start>'"。
+#
+#  依赖：core.yaml（i2c）+ sensor_sht4x.yaml（提供 temp/humi）
+#  不依赖 sensor_sgp4x.yaml（温湿度计用这个）
+# ============================================================================
+
+font:
+  - file: "gfonts://Roboto"
+    id: font_time
+    size: 22
+  - file: "gfonts://Roboto"
+    id: font_label
+    size: 10
+  - file: "gfonts://Roboto"
+    id: font_big
+    size: 26
+
+display:
+  - platform: ssd1306_i2c
+    model: "SSD1306 128x64"
+    address: 0x3C
+    # 每秒重绘（时间要跳秒）
+    update_interval: 1s
+    lambda: |-
+      // ----------------------------------------------------------------
+      //  布局分区（128×64）：
+      //    y 0-23   顶栏：时间（左）+ 日期（右）+ 分隔线
+      //    y 24-52  主体：大字温度 + 湿度条
+      //    y 52-64  底栏：VOC 分级（或 WiFi 状态）
+      // ----------------------------------------------------------------
+      char buf[24];
+
+      // ---------- 顶栏：时间（SNTP 未同步显示 --:--:--）
+      auto now = id(sntp_time).now();
+      if (now.is_valid()) {
+        snprintf(buf, sizeof(buf), "%02d:%02d:%02d",
+                 now.hour, now.minute, now.second);
+      } else {
+        snprintf(buf, sizeof(buf), "--:--:--");
+      }
+      it.printf(0, 0, id(font_time), "%s", buf);
+
+      if (now.is_valid()) {
+        snprintf(buf, sizeof(buf), "%02d/%02d", now.month, now.day_of_month);
+      } else {
+        snprintf(buf, sizeof(buf), "--/--");
+      }
+      it.printf(92, 2, id(font_label), "%s", buf);
+      it.line(0, 24, 127, 24);
+
+      // ---------- 主体：大字温度
+      // 注意：font_big 是纯数字字型，"C" 画不出来，
+      // 所以数字用大字号，单位另用小字号画在右边。
+      if (id(temp).has_state()) {
+        it.printf(0, 28, id(font_big), "%.1f", id(temp).state);
+        it.printf(66, 38, id(font_label), "C");
+      } else {
+        it.printf(0, 28, id(font_big), "--.-");
+      }
+
+      // ---------- 湿度 + 进度条（0-100% 映射到 40px）
+      if (id(humi).has_state()) {
+        it.printf(86, 28, id(font_label), "%.0f%%RH", id(humi).state);
+        int w = (int)(id(humi).state * 0.4f);
+        if (w < 0) w = 0;
+        if (w > 40) w = 40;
+        it.rectangle(86, 40, 42, 6);
+        it.filled_rectangle(87, 41, w, 4);
+      }
+
+      // ---------- 底栏：WiFi 状态
+      // 温湿度计没有 voc 组件，不能引用 id(voc)
+      // （ESPHome 静态扫描所有 id()，即使在 if 分支里也会报错）
+      it.printf(0, 55, id(font_label), "%s",
+                id(sntp_time).now().is_valid() ? "WiFi OK" : "WiFi ...");

@@ -52,6 +52,19 @@ PASSIVES = [
     ("10uF",  ["C3", "C8"],           "C0603", "C19702", "电源储能"),
 ]
 
+# ---------------- WiFi 6 版基础板（ESP32-C6 主控）
+# 与 base 唯一区别：主控从 ESP32-C3 换成 ESP32-C6。
+#   ESP32-C3-MINI-1-N4   C2838502   ¥3.1289   WiFi 4 (802.11b/g/n)
+#   ESP32-C6-MINI-1-N4   C5736265   ¥3.9972   WiFi 6 (802.11ax) 原生
+#                                   差价 ¥0.87
+# C6 原生支持 WPA3-SAE + PMF + TWT，WiFi 6/7 路由器免配置。
+# 封装相同（16.6x13.2mm），PCB 不用改。
+# 已验证：ESPHome 2026.11.2 编译成功（RAM 31.4% / Flash 42.2%）。
+WIFI6_PARTS = [
+    ("ESP32-C6-MINI-1-N4", "C5736265", "SMD,16.6x13.2mm",
+     "主控 WiFi6 原生+WPA3+BLE5", 53),
+] + BASE_PARTS[1:]      # 其余元件与 base 完全相同
+
 # ---------------- 温湿度计（独立产品，只测温湿度）
 # 比 EnvMon 少：SGP40（VOC）、J3（扩展口）、J4（水位）、SW1（翻页键）
 THERMO_PARTS = [
@@ -268,6 +281,29 @@ def build_thermo(prices):
     return rows, total, pts
 
 
+def build_wifi6(prices):
+    rows, total, pts = [], 0.0, 0
+    for name, lcsc, fp, note, p in WIFI6_PARTS:
+        q = prices.get(lcsc, {})
+        rows.append(mkrow(name, lcsc, fp, note, 1,
+                          q.get("price", 0), q.get("stock", 0), p))
+        total += q.get("price", 0); pts += p
+    # J3
+    name, lcsc, fp, note, p = J3
+    q = prices.get(lcsc, {})
+    rows.append(mkrow(name, lcsc, fp, note, 1,
+                      q.get("price", 0), q.get("stock", 0), p))
+    total += q.get("price", 0); pts += p
+    for val, des, fp, lcsc, note in PASSIVES:
+        q = prices.get(lcsc, {})
+        n = len(des)
+        rows.append(mkrow(val, lcsc, fp, note, n,
+                          q.get("price", 0), q.get("stock", 0), 2))
+        rows[-1]["designators"] = ",".join(des)
+        total += q.get("price", 0) * n; pts += 2 * n
+    return rows, total, pts
+
+
 def write_csv(key, rows):
     path = os.path.join(BASE, f"BOM_JLC_{key}.csv")
     with open(path, "w", newline="", encoding="utf-8-sig") as f:
@@ -281,8 +317,8 @@ def write_csv(key, rows):
 
 def main():
     codes = set()
-    for grp in (BASE_PARTS, GAS_PARTS, WATER_PARTS, CO2_PARTS,
-                THERMO_PARTS):
+    for grp in (BASE_PARTS, WIFI6_PARTS, GAS_PARTS, WATER_PARTS,
+                CO2_PARTS, THERMO_PARTS):
         for item in grp:
             codes.add(item[1])          # 第 2 项是 LCSC
     codes.add(J3[1])
@@ -332,6 +368,11 @@ def main():
     write_csv("co2", c_rows)
     c_pcba = 50.0 + c_pts * 5 * SOLDER + c_total * 5 + 2.0 + 15.0
 
+    # WiFi 6 版基础板
+    w6_rows, w6_total, w6_pts = build_wifi6(prices)
+    write_csv("base_wifi6", w6_rows)
+    w6_pcba = 50.0 + w6_pts * 5 * SOLDER + w6_total * 5 + 4.0 + 30.0
+
     # 温湿度计（独立产品）
     t_rows, t_total, t_pts = build_thermo(prices)
     write_csv("thermo", t_rows)
@@ -341,6 +382,7 @@ def main():
     print(f"{'档位':<10}{'元件/板':>10}{'焊点':>7}{'5片PCBA':>12}{'单套':>10}")
     print("=" * 74)
     for k, t, p, n in (("base", b_total, b_pts, b_pcba),
+                       ("base_wifi6", w6_total, w6_pts, w6_pcba),
                        ("gas", g_total, g_pts, g_pcba),
                        ("co2", c_total, c_pts, c_pcba),
                        ("thermo", t_total, t_pts, t_pcba),
@@ -348,6 +390,7 @@ def main():
         print(f"{k:<10}{t:>10.2f}{p:>7}{n:>12.2f}{n/5:>10.2f}")
     print("=" * 74)
     print("base = 必要功能（温湿度+VOC+时钟+米家）")
+    print("base_wifi6 = 同 base，主控换 ESP32-C6（WiFi 6 原生）")
     print("gas  = 可选（燃气）")
     print("co2  = 可选（真 CO2 ppm，STCC4 扩展板）")
     print("thermo= 独立产品（只测温湿度，板更小更便宜）")
@@ -378,6 +421,10 @@ def main():
             "base": {"per_board": round(b_total, 2), "points": b_pts,
                      "pcba_5": round(b_pcba, 2), "per_unit": round(b_pcba / 5, 2),
                      "note": "必要功能"},
+            "base_wifi6": {"per_board": round(w6_total, 2),
+                            "points": w6_pts, "pcba_5": round(w6_pcba, 2),
+                            "per_unit": round(w6_pcba / 5, 2),
+                            "note": "WiFi 6 原生（ESP32-C6），WiFi 6/7 路由器免配置"},
             "gas": {"per_board": round(g_total, 2), "points": g_pts,
                     "pcba_5": round(g_pcba, 2), "per_unit": round(g_pcba / 5, 2),
                     "note": "可选扩展"},
