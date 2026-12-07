@@ -172,19 +172,37 @@
 
 ### 快速开始
 
+> ⚠️ **网上流传的三条命令在 4.1.126 上已经不作数了。**
+> 官方 README 写的是 `session open` 和 `invoke --ext-uuid eda "..."`，
+> 而 4.1.126 实测：没有 `session open`（是 `open`），
+> `invoke` 要 `--session <ID>` 且代码从 `--code` / `--code-file` 给。
+> **以 `lceda-pro --help` 为准**，下面这套是在 4.1.126 上实际跑通过的：
+
 ```bash
-# 1. 确认运行环境（CLI 内置于客户端）
-lceda-pro doctor
-
-# 2. 打开或新建工程，拿到会话 ID
-lceda-pro session open
-
-# 3. 在编辑器里执行 JavaScript
-lceda-pro invoke --ext-uuid eda "eda.sys_Message.showMessage('Hello EasyEDA!')"
+lceda-pro --help                       # 看命令表，头部会打印确切版本
+lceda-pro doctor                       # 探测桥接服务（返回 endpoint / connected）
+lceda-pro session list                 # 列出编辑器窗口，拿到 sessionId
+lceda-pro open --path <工程.eprj3>      # 打开或新建工程，返回会话 ID
+lceda-pro invoke --session <SID> --code-file run.js   # 在那个窗口里执行 JS
+lceda-pro doc api --search createBoard # 查 API（不会就查，别背）
+lceda-pro format validate --file x.esch2  # 校验自己生成的 eprj3 源文件
 ```
 
-> CLI 仍在演进，命令和参数会变。**以 `lceda-pro --help` 和运行时输出为准**，
-> 上面三条是官方 README 给的示例，不代表全部。
+`invoke --code` 的内容是**一个 async 函数的函数体**，返回值原样回传：
+
+```javascript
+// run.js
+const p = await eda.dmt_Project.getCurrentProjectInfo();
+return { project: p, at: Date.now() };
+```
+
+三条实测注意事项：
+
+1. **PowerShell 用 `&` 或 `>` 抓不到它的 stdout**，这是程序自己在帮助里写的。
+   必须走管道（`| Out-String`），或者用 `subprocess` / `Start-Process -RedirectStandardOutput`。
+2. `ok:true` **只代表代码跑通了，不代表业务成功**。业务判断写在 JS 里，
+   不满足就 `throw`。
+3. 命令行长度上限约 32 KB，生成的源代码走 `--code-file`。
 
 ### 官方文档
 

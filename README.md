@@ -9,6 +9,21 @@
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 [![Hardware: CERN-OHL-P-2.0](https://img.shields.io/badge/hardware-CERN--OHL--P--2.0-green)](LICENSE-HARDWARE)
 
+> ## ⚠️ 先读这个：现在的状态
+>
+> **原理图和 PCB 板级结构已验证可用，但 PCB 还没布通线 —— 现在不能下单。**
+>
+> | 部分 | 状态 |
+> |---|---|
+> | 硬件定义（真实焊盘表 + 网络表） | ✅ 自校验通过 |
+> | 嘉立创 EDA 原生原理图 | ✅ 反向读网表逐脚对账一致（156 引脚） |
+> | PCB 板框 / 安装孔 / 摆放 / 铺铜 | ✅ DRC 间距违规 0 条 |
+> | PCB 布线与铺铜互连 | ❌ 自动布线 0/21 布通，还差 136 个连接 |
+> | 真实硬件实测 | ❌ 从未焊过、点过 |
+>
+> 详细审核结论、已验证项、卡点定位过程见 **[docs/STATUS.md](docs/STATUS.md)**。
+> 原生 EDA 工程（可打开、可下单用）在 **[eda/](eda/README.md)**。
+
 ---
 
 ## 图纸（画板照这个）
@@ -225,6 +240,11 @@ python -m esphome run co2.yaml         # 真 CO2
 必须是桌面版）：能在编辑器里执行 JavaScript 调扩展 API，把画板动作脚本化，
 还能当 MCP 服务器给 AI 用。命令和文档见 JLC_LINKS.md 第三节。
 
+> **已实测接管**：`python tools/lceda/lceda.py doctor` 探测桥接、
+> `sessions` 列窗口、`js run.js` 在你打开的编辑器里执行代码。
+> 实测记录、版本漂移的坑、怎么把工程从 C 盘挪走，见
+> **[tools/lceda/README.md](tools/lceda/README.md)**。
+
 ---
 
 ## 目录结构
@@ -285,7 +305,8 @@ iot-env-monitor/
 │  ├─ review.py              ★ 需求逐条对照（15 条）
 │  ├─ probe_bemfa.py         巴法云 MQTT 实测
 │  ├─ verify_payload.py      米家报文验证
-│  └─ push_via_api.py        校园网走 API 推送
+│  ├─ push_via_api.py        校园网走 API 推送
+│  └─ lceda/                 ★ 接管嘉立创 EDA 专业版的 CLI 驱动
 ├─ docs/
 │  ├─ HANDBOOK.pdf           ★ 硬件手册（19 页 A4，直接打印）
 │  ├─ make_handbook.py       ★ 手册排版引擎（Pillow 出多页 PDF）

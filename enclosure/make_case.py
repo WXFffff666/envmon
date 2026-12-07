@@ -30,6 +30,27 @@ PCB_W, PCB_H, PCB_T = 61.0, 55.0, 1.6
 INSET = 2.5
 FIT = 0.35
 
+# 开孔位置一律从 PCB 摆放表读，不要在外壳里另写一套坐标。
+# 踩过的坑：USB 孔曾写死在 +X 壁 y=+16.85、按键孔写死在 +X 壁 y=0，
+# 而 J1 在 y=4.5 的下边、SW1/SW2 在 y=8/16 —— 装上去插头插不进、按键按不到。
+_PLACE_CSV = os.path.abspath(os.path.join(HERE, "..", "hardware", "out", "placement.csv"))
+
+
+def _load_placement():
+    """位号 → (中心x mm, 中心y mm)。读不到就返回空表，调用处走兜底值。"""
+    try:
+        import csv
+        rows = {}
+        with open(_PLACE_CSV, encoding="utf-8-sig") as f:
+            for r in csv.DictReader(f):
+                rows[r["Designator"].strip()] = (float(r["Mid X"]), float(r["Mid Y"]))
+        return rows
+    except Exception:
+        return {}
+
+
+PLACEMENT = _load_placement()
+
 # 三个版本的板框（make_dxf.py 里同步定义）
 VARIANTS = {
     "envmon":     {"pcb": (61.0, 55.0), "screen": True,  "buttons": 2},
@@ -49,7 +70,7 @@ PILOT_DEPTH = 4.0
 IW = PCB_W + 2 * FIT          # 61.70
 ID = PCB_H + 2 * FIT          # 55.70
 OW = IW + 2 * WALL            # 65.70
-OD = ID + 2 * WALL            # 45.70
+OD = ID + 2 * WALL            # 59.70（旧板 61×41 时代是 45.70，注释曾是残留值）
 
 BODY_H = 17.0                 # 内腔净高
 TOTAL_H = BODY_H + WALL       # 19.0
@@ -161,13 +182,21 @@ def bottom_shell(n_buttons):
     body = body - rplate(IW + 2 * LEDGE_GAP, ID + 2 * LEDGE_GAP,
                          LEDGE + 0.4, R_IN - 0.2, z0=TOTAL_H - LEDGE - 0.2)
 
-    # 右侧 USB-C
-    body = body - box(7.0, 9.6, 3.8, OW / 2 - WALL / 2 + 0.5,
-                      OD / 2 - 13.0, WALL + 1.0)
+    # ---------------- 开孔位置由 PCB 摆放表反推 ----------------
+    # 坐标换算：外壳以板中心为原点，所以  case = PCB − (PCB_W/2, PCB_H/2)。
+    # 位置全部读 hardware/out/placement.csv（单一真相），不再在外壳里硬编码。
 
-    # 右侧按键孔
-    ys = (-9.0, 0.0, 9.0)[:n_buttons] if n_buttons >= 3 else (0.0,)
-    for yo in ys:
+    # USB-C：读 J1 的中心，开口开在它最近的那面壁（J1 在下边 → −Y 壁）
+    j1x, j1y = PLACEMENT.get("J1", (9.6, 4.5))
+    usb_cx = j1x - PCB_W / 2
+    body = body - box(10.0, WALL + 2.0, 4.0,
+                      usb_cx, -OD / 2 + WALL / 2, WALL + 1.0)
+
+    # 按键孔：读 SW1/SW2 的中心，开在 +X 壁（板子右侧）
+    bys = [PLACEMENT[k][1] - PCB_H / 2 for k in ("SW1", "SW2") if k in PLACEMENT]
+    if not bys:
+        bys = [8.0 - PCB_H / 2, 16.0 - PCB_H / 2]
+    for yo in bys[:max(1, n_buttons)]:
         body = body - cyl(1.8, WALL + 3, OW / 2 - WALL / 2, yo, WALL + 4.0)
 
     # 后侧对流狭缝

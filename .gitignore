@@ -36,3 +36,11 @@ enclosure/out/parts/
 docs/last_check.json
 # 审核脚本的运行产物
 audit_report.json
+
+# 嘉立创 EDA 的 API 文档导出缓存（用 tools/lceda/dump_apidoc.ps1 重新生成）
+tools/lceda/apidoc/
+
+# lceda 校验中间产物
+.lceda_netlist*.txt
+tools/lceda/drc_last.json
+tools/lceda/route_job.json

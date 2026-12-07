@@ -1,0 +1,125 @@
+{
+ "projectId": "1dd06fa70cc6204906fb909a20ff421e5b840c4f402c948c3946418397061741",
+ "components": [
+  {
+   "ref": "U1",
+   "primitiveId": "82d018aa0a32def1"
+  },
+  {
+   "ref": "U2",
+   "primitiveId": "2148a44b35557651"
+  },
+  {
+   "ref": "U3",
+   "primitiveId": "05ef6cf64b1d3752"
+  },
+  {
+   "ref": "U4",
+   "primitiveId": "ec0154604945424b"
+  },
+  {
+   "ref": "U5",
+   "primitiveId": "22588e613514daa1"
+  },
+  {
+   "ref": "J1",
+   "primitiveId": "82f770c3d3ddc3b3"
+  },
+  {
+   "ref": "J2",
+   "primitiveId": "64d8f15f1f61094f"
+  },
+  {
+   "ref": "J3",
+   "primitiveId": "945338520ee21875"
+  },
+  {
+   "ref": "J4",
+   "primitiveId": "fd30a1fd383cab19"
+  },
+  {
+   "ref": "SW1",
+   "primitiveId": "8949d1b60d2c9593"
+  },
+  {
+   "ref": "SW2",
+   "primitiveId": "35a37faf8f5cc184"
+  },
+  {
+   "ref": "D1",
+   "primitiveId": "bc126c3fb3ec423e"
+  },
+  {
+   "ref": "D2",
+   "primitiveId": "e18bfaeab2c78f21"
+  },
+  {
+   "ref": "R1",
+   "primitiveId": "68c322e8b370bfdb"
+  },
+  {
+   "ref": "R2",
+   "primitiveId": "c597ecb6635d6e6e"
+  },
+  {
+   "ref": "R3",
+   "primitiveId": "9632b5bb97b8bca4"
+  },
+  {
+   "ref": "R4",
+   "primitiveId": "01826c595ac38879"
+  },
+  {
+   "ref": "R5",
+   "primitiveId": "a98a63758e173b2f"
+  },
+  {
+   "ref": "R6",
+   "primitiveId": "9bc11c290dc0edf1"
+  },
+  {
+   "ref": "R7",
+   "primitiveId": "2ed74d5760b5338e"
+  },
+  {
+   "ref": "R8",
+   "primitiveId": "f06d76fa2c6e2de4"
+  },
+  {
+   "ref": "R9",
+   "primitiveId": "893493676e944397"
+  },
+  {
+   "ref": "C1",
+   "primitiveId": "b13a2d4d006c84d0"
+  },
+  {
+   "ref": "C2",
+   "primitiveId": "8f9d0b27aaf8e74e"
+  },
+  {
+   "ref": "C3",
+   "primitiveId": "331024acf3637fbf"
+  },
+  {
+   "ref": "C4",
+   "primitiveId": "1d4d258808406a2d"
+  },
+  {
+   "ref": "C5",
+   "primitiveId": "cdf431250dea4f8a"
+  },
+  {
+   "ref": "C6",
+   "primitiveId": "e5bb655c7919f3bf"
+  },
+  {
+   "ref": "C7",
+   "primitiveId": "7e5508b58b551e73"
+  },
+  {
+   "ref": "C8",
+   "primitiveId": "e3d18d6d62b80b1f"
+  }
+ ]
+}

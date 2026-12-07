@@ -19,6 +19,7 @@ import re
 import sys
 import json
 import glob
+import subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, ".."))
@@ -281,14 +282,20 @@ def audit_hygiene():
     except Exception:
         pass
 
-    # 缓存/临时文件
-    junk = []
-    for pat in ("**/__pycache__", "**/*.pyc", "**/.DS_Store", "**/Thumbs.db"):
-        junk += glob.glob(os.path.join(ROOT, pat), recursive=True)
+    # 缓存/临时文件：判据是"有没有被 git 追踪"，不是"磁盘上存不存在"。
+    # 之前按存在性判断，__pycache__ 明明在 .gitignore 里（git status 显示 !!）也照样报警，
+    # 属于审核脚本自己的误报 —— 跑过任何脚本都会产生 __pycache__，这条永远红。
+    junk_patterns = ("__pycache__/", ".pyc", ".DS_Store", "Thumbs.db")
+    try:
+        tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True,
+                                 text=True, timeout=60).stdout.splitlines()
+    except Exception:
+        tracked = []
+    junk = [p for p in tracked if any(pat in p for pat in junk_patterns)]
     if junk:
-        warn(f"发现 {len(junk)} 个缓存文件（应被 gitignore）")
+        warn(f"有 {len(junk)} 个缓存文件被 git 追踪（应从仓库移除）: {junk[:5]}")
     else:
-        ok("无缓存/临时文件")
+        ok("缓存/临时文件都没有被 git 追踪")
 
     # 价格缓存是否进了仓库（可以进，但应说明）
     pc = os.path.join(ROOT, "bom", "_price_cache.json")
@@ -532,6 +539,67 @@ def audit_fab():
 
 
 # ============================================================ main
+def audit_mech():
+    """外壳开孔 ↔ PCB 摆放 的一致性。
+
+    踩过的坑：外壳曾把 USB 孔写死在 +X 壁 y=+16.85、按键孔写死在 +X 壁 y=0，
+    而 PCB 上 J1 在 y=4.5 的下边、SW1/SW2 在 y=8/16 —— 板上装好以后插头插不进、
+    按键按不到，而且两个文件各自"看起来都对"，只有把两套坐标放在一起才看得出来。
+
+    判据：
+      1. J1 必须贴着 −Y 边（USB 孔开在那面壁）；
+      2. SW1/SW2 必须贴着 +X 边（按键孔开在那面壁）；
+      3. U2/U3 必须靠 +X（顶盖进气栅格对着它们）；
+      4. 外壳源码里必须真的去读 placement.csv，而不是又写一套常量。
+    """
+    pc = os.path.join(ROOT, "hardware", "out", "placement.csv")
+    if not os.path.exists(pc):
+        warn("缺 hardware/out/placement.csv，跳过外壳/PCB 一致性检查")
+        return
+    try:
+        import csv
+        rows = {}
+        with open(pc, encoding="utf-8-sig") as f:
+            for r in csv.DictReader(f):
+                rows[r["Designator"].strip()] = (float(r["Mid X"]), float(r["Mid Y"]))
+    except Exception as e:
+        warn(f"placement.csv 读不动：{e}")
+        return
+
+    W, H = 61.0, 55.0
+    EDGE = 8.0          # 距边的判定阈值 mm
+
+    j1 = rows.get("J1")
+    if j1 and j1[1] > EDGE:
+        fail(f"J1(USB-C) 在 y={j1[1]:.1f}，没贴 −Y 边；外壳 USB 开孔开在那面壁，会插不进")
+    elif j1:
+        ok(f"J1(USB-C) 贴 −Y 边（y={j1[1]:.1f}），与外壳 USB 开孔同侧")
+
+    sw = [rows.get(k) for k in ("SW1", "SW2") if k in rows]
+    if sw and all(W - s[0] > EDGE for s in sw):
+        fail(f"按键 x={[round(s[0],1) for s in sw]} 都离开了 +X 边，外壳按键孔会按不到")
+    elif sw:
+        ok(f"SW1/SW2 贴 +X 边（x={[round(s[0],1) for s in sw]}），与外壳按键孔同侧")
+
+    sen = [rows.get(k) for k in ("U2", "U3") if k in rows]
+    if sen and all(W - s[0] > 14.0 for s in sen):
+        warn(f"传感器 x={[round(s[0],1) for s in sen]} 离 +X 边偏远，顶盖进气栅格可能对不上")
+    elif sen:
+        ok(f"U2/U3 靠 +X（x={[round(s[0],1) for s in sen]}），顶盖栅格对得上")
+
+    # 外壳源码必须读摆放表，不能又硬编码一套坐标
+    try:
+        src = open(os.path.join(ROOT, "enclosure", "make_case.py"),
+                   encoding="utf-8").read()
+        if "PLACEMENT" in src and "placement.csv" in src:
+            ok("外壳开孔位置来自 placement.csv（单一真相，不是另写一套常量）")
+        else:
+            fail("enclosure/make_case.py 没有从 placement.csv 读开孔位置，"
+                 "会再次出现壳和板坐标不一致")
+    except Exception as e:
+        warn(f"读 make_case.py 失败：{e}")
+
+
 def main():
     print("=" * 78)
     print("独立审核 · 文档一致性 / 过期内容 / 脚本可复现 / 仓库卫生")
@@ -546,6 +614,7 @@ def main():
     audit_repro()
     audit_counts()
     audit_fab()
+    audit_mech()
 
     print(f"\n[通过 {len(oks)} 项]")
     for m in oks:

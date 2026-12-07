@@ -563,13 +563,22 @@ def build(doc, nl, pl, wr, bom, cost):
          ["官方文档", "prodocs.easyeda.com/cn/api/guide/cli.html"]],
         [2.6, 8.4], size=12)
     doc.code([
-        "lceda-pro doctor      # 确认运行环境",
-        "lceda-pro session open # 打开/新建工程，拿会话 ID",
-        "lceda-pro invoke --ext-uuid eda \"<JavaScript>\"   # 在编辑器里执行",
+        "lceda-pro --help                      # 看命令表，头部打印确切版本",
+        "lceda-pro doctor                      # 探测桥接服务",
+        "lceda-pro session list                # 列出编辑器窗口，拿 sessionId",
+        "lceda-pro open --path <工程.eprj3>     # 打开/新建工程",
+        "lceda-pro invoke --session <SID> --code-file run.js",
+        "lceda-pro format validate --file x.esch2  # 校验自己生成的源文件",
     ])
     doc.para(
-        "CLI 仍在演进，命令和参数会变，以 lceda-pro --help 和运行时输出为准。"
-        "上面三条是官方 README 的示例，不是全部能力。")
+        "invoke 的代码是「一个 async 函数的函数体」，return 的值原样回传；"
+        "参数从 __CLI__.args 拿。ok:true 只代表代码跑通，不代表业务成功，"
+        "所以业务判断要写进 JS 里，不满足就 throw。")
+    doc.quote(
+        "⚠️ 网上流传的 quick start（session open、invoke --ext-uuid eda \"...\"）"
+        "在 4.1.126 上已经不作数：没有 session open，invoke 也不接受这种位置参数。"
+        "永远先跑 --help，以安装版本为准。"
+        "另外 PowerShell 用 & 或 > 抓不到它的 stdout，必须走管道或重定向。")
     doc.quote(
         "这条路和坑一是同一条路：用 CLI 把工程建在 EDA 里，"
         "产出的就是原生 .eprj3，EDA 专用券自然能用。"
