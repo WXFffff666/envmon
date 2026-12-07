@@ -167,10 +167,22 @@ def main():
         return 1
     print(f"\nnew tree {tree[:12]}")
 
-    # --- 取本地提交信息
-    rc, msg, _ = run(f'git -C "{ROOT}" log -1 --pretty=%B')
-    rc2, parents, _ = run(f'git -C "{ROOT}" log -1 --pretty=%P')
-    parent_list = parents.split() if parents else [remote]
+    # --- 提交信息：把 remote..HEAD 之间的提交全部合起来，不要只留最后一条
+    # （本脚本的语义是"把本地未推的改动压成一个 commit 推到远端"，
+    #   所以只取最后一条提交信息会丢掉前几条的理由）
+    rc, log, _ = run(f'git -C "{ROOT}" log --reverse --pretty=%B {remote}..HEAD')
+    lines = [ln.rstrip() for ln in (log or "").splitlines()]
+    msg = "\n".join(lines).strip()
+    if not msg:
+        rc, msg, _ = run(f'git -C "{ROOT}" log -1 --pretty=%B')
+
+    # --- 父提交必须是**远端** HEAD。
+    # 原来取的是本地 HEAD 的父提交（git log -1 --pretty=%P），当本地有多个未推提交时
+    # 那个父提交在远端根本不存在，GitHub 会直接 422：Parent SHA does not exist。
+    parent_list = [remote] if remote else []
+    if not parent_list:
+        rc2, parents, _ = run(f'git -C "{ROOT}" log -1 --pretty=%P')
+        parent_list = parents.split() if parents else []
 
     rc, commit, err = gh_api("POST", "git/commits", {
         "message": msg, "tree": tree, "parents": parent_list}, jq=".sha")
