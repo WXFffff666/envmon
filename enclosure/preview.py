@@ -30,6 +30,14 @@ def render(verts, faces, view, size=520, pad=26):
     """view in {'front','top','iso'}；右手系正交投影 + 平面着色"""
     if view == "front":                     # 看 -Y 方向
         R = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], float)
+    elif view == "back":                    # 看背面（磁铁槽/沉头孔在这一面）
+        R = np.array([[-1, 0, 0], [0, 0, 1], [0, 1, 0]], float)
+    elif view == "bottom":
+        # 从下往上看：绕Y转180°（让-Z朝观察者），再绕Z转180°（图像不上下颠倒）
+        # det 必须为 +1，否则背面剔除会把该显示的面剔掉
+        Ry180 = np.array([[-1, 0, 0], [0, 1, 0], [0, 0, -1]], float)
+        Rz180 = np.array([[-1, 0, 0], [0, -1, 0], [0, 0, 1]], float)
+        R = Rz180 @ Ry180
     elif view == "top":                     # 看 +Z 方向
         R = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1]], float)
     else:                                   # 等轴测
@@ -54,6 +62,8 @@ def render(verts, faces, view, size=520, pad=26):
 
     zs = z[faces].mean(axis=1)
     order = np.argsort(zs)                   # 远到近
+    zlo, zhi = float(z.min()), float(z.max())
+    zspan = (zhi - zlo) or 1.0
 
     for fi in order:
         tri = faces[fi]
@@ -66,9 +76,13 @@ def render(verts, faces, view, size=520, pad=26):
         if n[2] < 0:                         # 背面剔除（法线朝观察者）
             continue
         lam = max(0.0, float(n @ light))
-        shade = 0.30 + 0.70 * lam ** 0.8
+        # 深度着色：越靠近观察者越亮。
+        # 没有这一项时，槽底面和外壳表面法线朝向相同、明暗一样，
+        # 孔洞会被"同色"掩盖，底面视图看起来和顶面一模一样。
+        depth = (zs[fi] - zlo) / zspan        # 0=最远 1=最近
+        shade = (0.22 + 0.50 * lam ** 0.8) * (0.55 + 0.45 * depth)
         base = np.array([110, 160, 220]) if view != "top" else np.array([150, 190, 140])
-        col = tuple(int(v * shade) for v in base)
+        col = tuple(int(min(255, v * shade)) for v in base)
         pts = [((a[0] - cx) * scale + size / 2, size / 2 - (a[1] - cy) * scale),
                ((b[0] - cx) * scale + size / 2, size / 2 - (b[1] - cy) * scale),
                ((c[0] - cx) * scale + size / 2, size / 2 - (c[1] - cy) * scale)]
@@ -81,7 +95,7 @@ def render(verts, faces, view, size=520, pad=26):
 def composite(parts, name):
     tiles = []
     for label, verts, faces in parts:
-        row = [render(verts, faces, v) for v in ("front", "top", "iso")]
+        row = [render(verts, faces, v) for v in ("top", "bottom", "iso")]
         tiles.append((label, row))
     W = 520 * 3
     H = 520 * len(tiles)
@@ -102,10 +116,10 @@ def composite(parts, name):
 
 def main():
     targets = [
-        ("A_shell_bottom.stl", "A 版底壳 (65.3 x 45.3 x 19.8 mm)"),
-        ("A_cover_oled.stl", "A 版顶盖 · OLED 开窗 27.2mm"),
-        ("B_shell_bottom.stl", "B 版底壳（与 A 共用）"),
-        ("B_cover_grille.stl", "B 版顶盖 · 进气格栅 21 孔"),
+        ("A_shell_bottom.stl", "A 版底壳 · 背面沉头螺丝 + 磁铁槽"),
+        ("A_cover_oled.stl", "A 版顶盖 · 内凹屏幕窗 + 进气孔"),
+        ("B_cover_grille.stl", "B 版顶盖 · 进气格栅"),
+        ("panel_acrylic.stl", "亚克力面板（可选 ¥20）"),
     ]
     parts = []
     for fn, label in targets:

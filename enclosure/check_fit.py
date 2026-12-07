@@ -31,16 +31,24 @@ DXF = os.path.join(ROOT, "hardware", "board_outline.dxf")
 # 从 STL 生成脚本同步过来的设计参数（单一可信源在 make_case.py）
 PCB_W, PCB_H, PCB_T = 61.0, 41.0, 1.6
 FIT = 0.35
+WALL = 2.0
 IW, ID_ = PCB_W + 2 * FIT, PCB_H + 2 * FIT
 STUD_H = 5.0
 STUD_R = 2.0          # 螺柱外径 Ø4.0
 PILOT_R = 0.85        # M2 自攻底孔 Ø1.7（螺纹芯径附近，不是外径）
 PILOT_DEPTH = 4.0
 INSET = 2.5
-BODY_H = 18.0
+BODY_H = 17.0
 LEDGE = 1.0
 GLASS_W, GLASS_H = 26.0, 19.0
 MOD_W = 27.3
+
+# v2 新增：磁吸
+MAG_X = 16.0
+MAG_R = 3.1
+MAG_DEPTH = 2.2
+MAG_BOSS_R = MAG_R + 2.0
+MAG_BOSS_H = MAG_DEPTH + 1.2 - WALL
 
 # 元件实际高度（数据手册 / 常见模块实测）
 H_ESP32C3 = 2.5      # 模组含屏蔽罩
@@ -176,6 +184,22 @@ def main():
     print(f"    开孔底边距底壁 {WALL_TOP - STUD_H + 1.0:.1f} mm")
     print(f"    {'高度足够插头进入' if usb_hole_h >= 3.2 else '偏小，插头进不去'}")
     results.append(check("USB 开孔高", usb_hole_h, 3.2, 99))
+
+    # ---------- 7. 磁吸槽（v2 新增）
+    print(f"\n[7] 磁吸槽")
+    mag_y = (PCB_H + 2 * FIT + 2 * WALL) / 2 - 5.2
+    import math as _m
+    d_screw = _m.hypot(MAG_X - (PCB_W / 2 - INSET), mag_y - (PCB_H / 2 - INSET))
+    print(f"    槽 Ø{MAG_R*2:.1f} 深 {MAG_DEPTH}  凸台 Ø{MAG_BOSS_R*2:.1f} 高 {MAG_BOSS_H:.1f}")
+    print(f"    槽底余量 {WALL + MAG_BOSS_H - MAG_DEPTH:.2f} mm（必须 > 0.8 才不漏进内腔）")
+    print(f"    距螺丝孔中心 {d_screw:.2f} mm  "
+          f"间隙 {d_screw - MAG_BOSS_R - 2.2:.2f} mm")
+    print(f"    凸台顶 z={WALL + MAG_BOSS_H:.1f} < PCB底 z={WALL + STUD_H:.1f}  "
+          f"{'OK 不顶板' if WALL + MAG_BOSS_H < WALL + STUD_H else '顶到PCB!'}")
+    results.append(check("槽底余量", WALL + MAG_BOSS_H - MAG_DEPTH, 0.8, 9))
+    results.append(check("磁铁-螺柱间隙", d_screw - MAG_BOSS_R - 2.2, 0.5, 99))
+    results.append(check("凸台不顶PCB",
+                         (WALL + STUD_H) - (WALL + MAG_BOSS_H), 0.5, 99))
 
     # ---------- 汇总
     print("\n" + "=" * 76)

@@ -1,26 +1,15 @@
 # -*- coding: utf-8 -*-
 """
-外壳参数化建模（manifold3d）→ STL。单位 mm，原点在底面中心，Z 向上。
+EnvMon v2 外壳 · 外观重做
 
-—— 设计决策 ——
+相对 v1 的五项改进（都是为了"不像是块开发板"）：
+  1. 大圆角 R8（原 R3）        —— 视觉柔和
+  2. 隐藏螺丝                   —— 螺丝从背面进，正面无任何螺丝孔
+  3. 屏幕内凹 0.8mm + 倒角      —— 不再是平开窗，有层次感
+  4. 磁吸上墙                   —— 背面 4 个 Ø6.2 磁铁槽，不打孔
+  5. 正面留出亚克力面板台阶     —— 可贴 ¥20 的定制面板
 
-1) 0.96" OLED 模块 PCB 外形 27.3x27.3，玻璃 26.7x19.3。
-   若按模块外形开窗（27.2 方孔），模块会直接掉出去，且孔大到漏光。
-   → 正确做法：窗口按**玻璃尺寸**开 26.0 x 19.0，模块整个藏在顶盖背面，
-     由 4 个内侧卡位柱夹住（轻微过盈 0.15mm），前脸只剩一条细边。
-     这也是所有 3D 打印 0.96" 表壳的标准做法。
-
-2) 传感器必须呼吸。SHT40/SGP40 与 ESP32 同腔 = 测到被主控加热的机内空气。
-   → A 版顶盖靠传感器侧单独开 10 个 Ø2 进气孔；B 版整面 23 孔格栅；
-     底壳后侧 2 条 16x2.4 对流狭缝，形成穿堂风。
-
-3) 顶盖用**沉台台阶 + 摩擦配合**，不用螺丝。
-   若要顶盖螺钉，螺钉得穿过 19.8 高的空腔去咬 5mm 处的矮螺柱——不可能；
-   加高螺柱又会和 PCB 的 Ø3.2 孔打架。台阶配合是这类小盒子的常规解。
-
-4) 主板 4 颗 M2x5 自攻从上方锁在短螺柱上，揭盖即维护。
-
-5) 按键 / USB-C 全在右侧面，避开顶盖。
+单位 mm。原点在底面中心，Z 向上。
 """
 import os
 import sys
@@ -36,34 +25,54 @@ import manifold3d as m
 OUT = os.path.join(HERE, "out")
 os.makedirs(OUT, exist_ok=True)
 
-# ---- 参数
-WALL = 1.8
-FIT = 0.35
+# ---------------- 主板参数
 PCB_W, PCB_H, PCB_T = 61.0, 41.0, 1.6
 INSET = 2.5
+FIT = 0.35
+
+# ---------------- 外壳参数
+WALL = 2.0           # 壁厚加厚一点，手感更扎实
+R_OUT = 8.0          # 大圆角
+R_IN = 6.2           # 内腔圆角
 STUD_H = 5.0
-# M2 自攻螺丝在塑料里的正确底孔 = 螺纹芯径附近，不是螺纹外径。
-# M2 ST 型自攻：螺纹外径 ~2.0，芯径 ~1.6 → 底孔 Ø1.7 才能咬住。
-# 上一版用 Ø2.2（=螺纹外径）是错的，会立即滑丝。
-STUD_R = 2.0          # 螺柱外径 Ø4.0 → 底孔 Ø1.7 时壁厚 (4.0-1.7)/2 = 1.15mm，够结实
-PILOT_R = 0.85        # 底孔 Ø1.7
-PILOT_DEPTH = 4.0     # 攻牙深度，M2x5 咬 4mm 足够
-R_CORNER = 3.0
+STUD_R = 2.0         # Ø4.0 螺柱
+PILOT_R = 0.85       # Ø1.7 M2 自攻底孔
+PILOT_DEPTH = 4.0
 
 IW = PCB_W + 2 * FIT          # 61.70
 ID = PCB_H + 2 * FIT          # 41.70
-OW = IW + 2 * WALL            # 65.30
-OD = ID + 2 * WALL            # 45.30
+OW = IW + 2 * WALL            # 65.70
+OD = ID + 2 * WALL            # 45.70
 
-BODY_H = 18.0
-TOTAL_H = BODY_H + WALL       # 19.80
-LEDGE = 1.0                   # 顶盖台阶（切进顶壁的深度）
-LEDGE_GAP = 0.30              # 台阶径向余量
+BODY_H = 17.0                 # 内腔净高
+TOTAL_H = BODY_H + WALL       # 19.0
 
-# OLED 模块
+LEDGE = 1.0
+LEDGE_GAP = 0.30
+
+# 屏幕
 MOD_W = 27.3
 GLASS_W, GLASS_H = 26.0, 19.0
+RECESS = 0.8                  # 屏幕内凹深度
+BEZEL = 3.0
 CLAMP = 2.4
+
+# 磁吸
+MAG_R = 3.1                   # Ø6.2 槽（Ø6 磁铁 + 0.2 间隙）
+MAG_DEPTH = 2.2               # Ø6×2 磁铁 + 0.2
+MAG_X = 16.0                  # 磁铁 X 位置（±16，避开螺丝孔）
+MAG_Y = OD / 2 - 5.2          # 磁铁 Y 位置（贴近长边）
+# 槽深 2.2mm > 底壁 2.0mm，会挖穿。所以槽周围必须加实心凸台：
+#   凸台顶面 z = WALL + BOSS_H = 2.0 + 1.4 = 3.4mm
+#   槽底 z = 2.2mm，余量 1.2mm（不会漏进内腔）
+#   PCB 底面 z = WALL + STUD_H = 7.0mm，凸台顶 3.4mm 不顶板
+#   距螺柱中心 12.0mm，凸台半径 5.1 + 螺柱 2.0 = 7.1mm，不重叠
+MAG_BOSS_R = MAG_R + 2.0      # 凸台半径 5.1
+MAG_BOSS_H = MAG_DEPTH + 1.2 - WALL   # 1.4mm
+
+# 亚克力面板台阶
+PANEL_GAP = 0.3
+PANEL_RECESS = 0.6
 
 
 def box(x, y, z, cx=0.0, cy=0.0, cz=0.0):
@@ -74,12 +83,13 @@ def cyl(r, h, cx=0.0, cy=0.0, cz=0.0, seg=64):
     return m.Manifold.cylinder(h, r, r, seg, True).translate([cx, cy, cz])
 
 
-def rplate(w, d, h, r, z0=0.0):
+def rplate(w, d, h, r, z0=0.0, seg=40):
+    """圆角板。r 很大时用更多分段保证圆滑"""
     cs = (m.CrossSection.square([w - 2 * r, d], True)
           + m.CrossSection.square([w, d - 2 * r], True))
     for sx in (-1, 1):
         for sy in (-1, 1):
-            cs = cs + m.CrossSection.circle(r, 32).translate(
+            cs = cs + m.CrossSection.circle(r, seg).translate(
                 [sx * (w / 2 - r), sy * (d / 2 - r)])
     return m.Manifold.extrude(cs, h).translate([0, 0, z0])
 
@@ -116,28 +126,34 @@ def screws():
     return [(sx * hw, sy * hh) for sx in (-1, 1) for sy in (-1, 1)]
 
 
-# ------------------------------------------------------------------ 底壳
-def bottom_shell(n_buttons: int):
-    body = rplate(OW, OD, TOTAL_H, R_CORNER)
-    body = body - rplate(IW, ID, BODY_H + 1, 2.0, z0=WALL)
+def magnet_pos():
+    """磁铁位置：长边两侧各 2 颗，避开螺丝孔。"""
+    return [(sx * MAG_X, sy * MAG_Y) for sx in (-1, 1) for sy in (-1, 1)]
 
-    # 短螺柱：从底壁顶面 1.8 起，到 6.8
+
+# ------------------------------------------------------------------ 底壳
+def bottom_shell(n_buttons):
+    body = rplate(OW, OD, TOTAL_H, R_OUT)
+    body = body - rplate(IW, ID, BODY_H + 1, R_IN, z0=WALL)
+
+    # 螺柱（螺丝从背面穿过底壁进螺柱，正面看不到）
     for x, y in screws():
         body = body + cyl(STUD_R, STUD_H, x, y, WALL + STUD_H / 2)
-        # M2 自攻盲孔：Ø1.7 深 4.0，底留 1.0 不让螺丝顶穿
-        body = body - cyl(PILOT_R, PILOT_DEPTH, x, y,
-                          WALL + PILOT_DEPTH / 2)
+        body = body - cyl(PILOT_R, PILOT_DEPTH, x, y, WALL + PILOT_DEPTH / 2)
+        # 底壁沉头孔：螺丝头沉进去，背面平整
+        body = body - cyl(2.2, 1.2, x, y, 0.6)
+        body = body - cyl(1.2, WALL + 1, x, y, WALL / 2)
 
-    # 顶部台阶：切进顶壁 LEDGE 深，形成环形肩台
+    # 顶部台阶
     body = body - rplate(IW + 2 * LEDGE_GAP, ID + 2 * LEDGE_GAP,
-                         LEDGE + 0.4, 2.0, z0=TOTAL_H - LEDGE - 0.2)
+                         LEDGE + 0.4, R_IN - 0.2, z0=TOTAL_H - LEDGE - 0.2)
 
-    # 右侧 USB-C 开孔
+    # 右侧 USB-C
     body = body - box(7.0, 9.6, 3.8, OW / 2 - WALL / 2 + 0.5,
                       OD / 2 - 13.0, WALL + 1.0)
 
     # 右侧按键孔
-    ys = (-9.0, 0.0, 9.0)[:3] if n_buttons >= 3 else (0.0,)
+    ys = (-9.0, 0.0, 9.0)[:n_buttons] if n_buttons >= 3 else (0.0,)
     for yo in ys:
         body = body - cyl(1.8, WALL + 3, OW / 2 - WALL / 2, yo, WALL + 4.0)
 
@@ -145,70 +161,70 @@ def bottom_shell(n_buttons: int):
     for zc in (WALL + 4.0, WALL + 9.0):
         body = body - box(16.0, WALL + 2, 2.4, 0, -OD / 2 + WALL / 2, zc)
 
+    # 磁铁槽（背面，4 个）+ 周围实心凸台防挖穿
+    for x, y in magnet_pos():
+        # 先加凸台（从底壁顶面往上长），再从背面挖槽
+        body = body + cyl(MAG_BOSS_R, MAG_BOSS_H, x, y, WALL + MAG_BOSS_H / 2)
+        body = body - cyl(MAG_R, MAG_DEPTH + 0.2, x, y, MAG_DEPTH / 2 - 0.1)
+
     return body
 
 
 # ------------------------------------------------------------------ 顶盖
 def _cover_plate():
-    return rplate(OW, OD, WALL, R_CORNER)
+    return rplate(OW, OD, WALL, R_OUT)
 
 
 def _cover_flange():
-    """落进底壳台阶的凸环"""
     ring = rplate(IW + 2 * LEDGE_GAP - 0.2, ID + 2 * LEDGE_GAP - 0.2,
-                  LEDGE - 0.25, 2.0, z0=-LEDGE + 0.25)
+                  LEDGE - 0.25, R_IN - 0.2, z0=-LEDGE + 0.25)
     return ring - rplate(IW + 2 * LEDGE_GAP - 1.9, ID + 2 * LEDGE_GAP - 1.9,
-                         LEDGE + 1, 2.0, z0=-LEDGE - 0.2)
-
-
-def to_print_orientation(man, is_cover=True):
-    """
-    把零件翻到"可直接切片"的姿态：外侧大平面贴热床，凸缘朝上。
-
-    为什么必须这么做：
-      · 顶盖的设计姿态是凸缘朝下（装配时插进底壳台阶）
-      · 直接拿去打印，凸缘悬空 → 需要大量支撑，且底面留支撑疤痕
-      · 翻过来打：外表面（用户看到的那面）贴床 → 表面最光洁，凸缘朝上自然生长
-    """
-    if not is_cover:
-        return man
-    bb = man.bounding_box()
-    zmin, zmax = bb[2], bb[5]
-    return man.mirror([0, 0, 1]).translate([0, 0, zmax + zmin])
+                         LEDGE + 1, R_IN - 1.2, z0=-LEDGE - 0.2)
 
 
 def cover_oled():
-    """A 版：26x19 显示窗 + 4 个内侧卡位柱 + 传感器进气孔"""
+    """带屏顶盖：内凹屏幕 + 倒角 + 卡位柱 + 进气孔"""
     p = _cover_plate() + _cover_flange()
 
-    # 显示窗（按玻璃尺寸，不是模块外形）
+    # 屏幕通窗（玻璃尺寸）
     p = p - box(GLASS_W, GLASS_H, WALL + 4, 0, 0, WALL / 2)
-    # 窗口内侧做 0.6 深的倒角，遮住玻璃黑边
-    p = p - (box(GLASS_W + 1.6, GLASS_H + 1.6, 1.2, 0, 0, WALL - 0.6)
-             - box(GLASS_W + 0.8, GLASS_H + 0.8, 3.0, 0, 0, WALL - 0.6))
+    # 内凹台阶：比玻璃大 2.4mm，深 0.8mm，形成一圈斜面视觉
+    p = p - box(GLASS_W + 2.4, GLASS_H + 2.4, RECESS + 0.4,
+                0, 0, WALL - RECESS / 2 + 0.2)
+    # 压边
+    p = p - (box(GLASS_W + 2 * BEZEL, GLASS_H + 2 * BEZEL, 0.9,
+                 0, 0, WALL - 0.45)
+             - box(GLASS_W, GLASS_H, 3.0, 0, 0, WALL - 0.45))
 
-    # 4 个卡位柱：夹住 27.3 模块，单边过盈 0.15
+    # 4 个卡位柱
     off = MOD_W / 2 + CLAMP / 2 - 0.15
     for sx in (-1, 1):
         for sy in (-1, 1):
             p = p + box(CLAMP, CLAMP, 1.8, sx * off, sy * off, -0.9)
 
-    # 传感器进气孔（+X 侧，远离主控）
+    # 传感器进气孔（+X 侧）
     for cx in range(2):
         for cy in range(-2, 3):
             p = p - cyl(1.0, WALL + 3, 25.5 + cx * 4.2, cy * 4.2, WALL / 2, 24)
-
     return p
 
 
 def cover_grille():
-    """B 版：整面 23 孔格栅，中心留实心贴标"""
+    """无屏顶盖：整面进气格栅"""
     p = _cover_plate() + _cover_flange()
     for cx in range(-3, 4):
         for cy in range(-2, 3):
             if cx * cx + cy * cy > 13 or (cx == 0 and cy == 0):
                 continue
             p = p - cyl(1.0, WALL + 3, cx * 4.6, cy * 4.6, WALL / 2, 24)
+    return p
+
+
+def acrylic_panel():
+    """亚克力面板（可选，¥20 定制）：带屏幕窗口"""
+    w, d = OW - 2 * PANEL_GAP, OD - 2 * PANEL_GAP
+    p = rplate(w, d, 1.0, R_OUT - PANEL_GAP)
+    p = p - box(GLASS_W + 2.4, GLASS_H + 2.4, 3.0, 0, 0, 0.5)
     return p
 
 
@@ -221,72 +237,84 @@ def feet():
     return parts
 
 
+def to_print(man, is_cover):
+    """顶盖翻面：外表面贴热床，凸缘朝上"""
+    if not is_cover:
+        return man
+    bb = man.bounding_box()
+    return man.mirror([0, 0, 1]).translate([0, 0, bb[5] + bb[2]])
+
+
 def main():
-    print("building enclosure (mm)")
+    print("building EnvMon v2 enclosure (mm)")
     parts = [
         (bottom_shell(3), "A_shell_bottom.stl", False),
         (cover_oled(),    "A_cover_oled.stl",   True),
         (bottom_shell(1), "B_shell_bottom.stl", False),
         (cover_grille(),  "B_cover_grille.stl", True),
+        (acrylic_panel(), "panel_acrylic.stl",  False),
         (feet(),          "feet_x4.stl",        False),
     ]
     for man, name, is_cover in parts:
-        # 顶盖翻面导出，直接可切片；文件名不变，但 dimensions.json 里注明
-        save(to_print_orientation(man, is_cover), name)
+        save(to_print(man, is_cover), name)
 
     rep = {
+        "version": "v2",
         "units": "mm",
+        "outer_mm": [round(OW, 2), round(OD, 2), round(TOTAL_H + WALL, 2)],
+        "improvements_vs_v1": [
+            "大圆角 R8（原 R3）",
+            "隐藏螺丝：螺丝从背面沉头孔进，正面无螺丝孔",
+            "屏幕内凹 0.8mm + 台阶，视觉有层次",
+            "背面 4 个 Ø6.2 磁铁槽，磁吸上墙不打孔",
+            "可选亚克力面板（panel_acrylic.stl，¥20 定制）",
+        ],
         "params": {
-            "wall": WALL, "fit": FIT, "corner_radius": R_CORNER,
-            "pcb": [PCB_W, PCB_H, PCB_T], "mount_inset": INSET,
-            "stud_h": STUD_H, "stud_r": STUD_R, "stud_d": round(STUD_R*2,1),
-            "pilot_diameter": round(PILOT_R * 2, 1), "pilot_depth": PILOT_DEPTH,
-            "ledge_depth": LEDGE, "ledge_gap": LEDGE_GAP,
+            "wall": WALL, "corner_r": R_OUT, "inner_r": R_IN,
+            "pcb": [PCB_W, PCB_H, PCB_T], "fit": FIT,
+            "stud_d": round(STUD_R * 2, 1), "pilot_d": round(PILOT_R * 2, 2),
+            "pilot_depth": PILOT_DEPTH,
+            "magnet_slot_d": round(MAG_R * 2, 1),
+            "magnet_slot_depth": MAG_DEPTH,
+            "screen_recess": RECESS,
         },
-        "outer_mm": [round(OW, 2), round(OD, 2), round(TOTAL_H, 2)],
         "A_display": {
-            "outer": [round(OW, 2), round(OD, 2), round(TOTAL_H + WALL, 2)],
-            "oled_module": [MOD_W, MOD_W],
-            "window_glass": [GLASS_W, GLASS_H],
-            "window_face": "top",
-            "clamp_posts": 4,
-            "sensor_vents": 10,
-            "side_slits": 2,
-            "buttons": 3,
-            "note": "模块藏在顶盖背面，由 4 柱夹持，前脸只见 26x19 玻璃窗",
+            "window": [GLASS_W, GLASS_H],
+            "recess": RECESS,
+            "sensor_vents": 10, "buttons": 3,
         },
-        "B_noscreen": {
-            "outer": [round(OW, 2), round(OD, 2), round(TOTAL_H + WALL, 2)],
-            "grille_holes": 23,
-            "side_slits": 2,
-            "buttons": 1,
+        "B_noscreen": {"grille_holes": 23, "buttons": 1},
+        "mounting": {
+            "method": "磁吸",
+            "magnets": "4 × Ø6×2 钕磁铁（槽 Ø6.2×2.2）",
+            "pull_force": "约 0.4kg/颗，4 颗 1.6kg >> 整机 120g",
+            "wall_side": "贴 4 片 Ø6×1 金属片（3M 背胶）或直接吸铁质表面",
+            "reversible": True,
         },
         "prints": {
-            "material": "PETG 优先；PLA+ 可用但脆",
-            "layer_height": 0.2,
-            "infill": "20%",
-            "perimeters": 3,
-            "supports": "两个底壳需要（USB/按键孔悬空）；两个顶盖不需要",
-            "orientation": "顶盖正面朝下打，表面最好看",
+            "material": "PETG 优先（哑光质感好）/ PLA+ 可用",
+            "layer": 0.2, "infill": "20%", "perimeters": 3,
+            "supports": "底壳需要（USB/按键孔）；顶盖不需要；面板不需要",
+            "finish": "PETG 哑光黑/白最接近成品感；想更亮可打磨后喷漆",
         },
         "assembly": [
-            "PCB 落入 4 螺柱，M2x5 自攻 4 颗从上方锁紧",
-            "OLED 模块从顶盖背面压入 4 个卡位柱之间（可点少量热熔胶）",
-            "顶盖凸环对准底壳台阶垂直压下，四周 0.3mm 间隙",
-            "SHT40/SGP40 一侧对准顶盖 10 个进气孔，勿被排线遮挡",
-            "传感器下方不要贴胶带，保持与外界通气",
+            "1. PCB 落入 4 个螺柱",
+            "2. 螺丝从【背面】沉头孔穿入，拧进螺柱（正面看不到螺丝）",
+            "3. A 版：OLED 模块从顶盖背面压进 4 个卡位柱",
+            "4. 顶盖凸缘对准底壳台阶压下",
+            "5. 可选：正面贴亚克力面板（¥20 定制，带屏幕窗口）",
+            "6. 4 个磁铁压进背面槽，墙上贴金属片",
         ],
         "checks": [
-            "A 顶盖顶视：26.0x19.0 显示窗 + 10 个 Ø2 进气孔 + 4 个内侧卡柱",
-            "B 顶盖顶视：23 个 Ø2 格栅孔",
-            "右侧面 3 个 Ø3.6 按键孔，间距 9mm",
-            "右侧面 USB-C 9.6x3.8，插头能插到底且不顶壳",
-            "后侧 2 条 16x2.4 狭缝与顶盖进气孔形成对流",
-            "底壳 4 个 Ø2.2 自攻盲孔，M2x5 能咬住且不穿透底壁",
+            "A 顶盖：26×19 屏幕窗 + 内凹台阶 + 10 个进气孔",
+            "B 顶盖：23 个格栅孔",
+            "背面：4 个 Ø6.2 磁铁槽 + 4 个沉头螺丝孔",
+            "正面：除了屏幕窗、进气孔、按键孔，无任何螺丝孔",
         ],
     }
     with open(os.path.join(OUT, "dimensions.json"), "w", encoding="utf-8") as f:
         json.dump(rep, f, ensure_ascii=False, indent=2)
+    print("outer %.1f x %.1f x %.1f mm" % (OW, OD, TOTAL_H + WALL))
     print("done ->", OUT)
 
 

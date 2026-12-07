@@ -1,0 +1,4 @@
+﻿Comment,Designator,Footprint,LCSC Part #,说明
+PZ254V-11-02P,,HDR-TH_2P-P2.54,C492401,J1 电极座（插主板 J4）
+1N4148W,,SOD-123,C2099,D1 防反向电流（可选）
+10k,R1,R0603,C25804,R1 额外上拉（可选）

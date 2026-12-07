@@ -42,39 +42,39 @@ def warn(msg):
 
 # ---------------------------------------------------------------- 1. 参数一致
 def check_params():
-    src = open(os.path.join(ENC, "make_case.py"), encoding="utf-8").read()
-    chk = open(os.path.join(ENC, "check_fit.py"), encoding="utf-8").read()
+    """运行时 import 两个模块比参数。
 
-    def val(text, name):
-        # 支持两种写法：
-        #   单值:  STUD_R = 2.0
-        #   元组:  PCB_W, PCB_H, PCB_T = 61.0, 41.0, 1.6
-        m = re.search(rf"^{name}\s*=\s*([0-9.]+)", text, re.M)
-        if m:
-            return float(m.group(1))
-        # 元组形式：找含该名字的赋值行，按位置取
-        for line in text.splitlines():
-            lm = re.match(r"^([A-Z_0-9, ]+)\s*=\s*([0-9., ]+)$", line.strip())
-            if not lm:
-                continue
-            names = [x.strip() for x in lm.group(1).split(",")]
-            vals = [x.strip() for x in lm.group(2).split(",")]
-            if name in names and len(names) == len(vals):
-                try:
-                    return float(vals[names.index(name)])
-                except ValueError:
-                    return None
-        return None
+    为什么不用正则读源文件：MAG_BOSS_R = MAG_R + 2.0 这类表达式赋值
+    正则读不到数值，会误报"未能读到"。import 后直接比属性值最可靠。
+    """
+    import importlib.util
 
-    for name in ("PCB_W", "PCB_H", "PCB_T", "STUD_H", "STUD_R", "PILOT_R",
-                 "PILOT_DEPTH", "INSET", "BODY_H", "LEDGE"):
-        a, b = val(src, name), val(chk, name)
+    def load(name, path):
+        spec = importlib.util.spec_from_file_location(name, path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    mc = load("mc", os.path.join(ENC, "make_case.py"))
+    cf = load("cf", os.path.join(ENC, "check_fit.py"))
+
+    names = ["PCB_W", "PCB_H", "PCB_T", "FIT", "WALL", "STUD_H", "STUD_R",
+             "PILOT_R", "PILOT_DEPTH", "INSET", "BODY_H", "LEDGE",
+             "GLASS_W", "GLASS_H", "MOD_W",
+             "MAG_X", "MAG_R", "MAG_DEPTH", "MAG_BOSS_R", "MAG_BOSS_H"]
+    diff = []
+    for n in names:
+        a = getattr(mc, n, None)
+        b = getattr(cf, n, None)
         if a is None or b is None:
-            warn(f"{name}: 未能从两处都读到（make={a}, check={b}）")
-        elif abs(a - b) > 1e-6:
-            bad(f"{name} 不一致: 建模 {a} vs 校验 {b}")
-        else:
-            ok(f"{name} = {a} 两处一致")
+            diff.append(f"{n} 缺失(make={a}, check={b})")
+        elif abs(float(a) - float(b)) > 1e-9:
+            diff.append(f"{n} 不一致(make={a}, check={b})")
+    if diff:
+        for d in diff:
+            bad(d)
+    else:
+        ok(f"建模与校验脚本 {len(names)} 个参数全部一致（运行时比对）")
 
 
 # ---------------------------------------------------------------- 2. BOM 实时校验
@@ -84,7 +84,7 @@ def check_bom_online():
            "smtGood/selectSmtComponentList")
     # 四档 BOM 全部核对，合并去重编号
     rows = []
-    tiers = ["standard", "gas", "co2", "full"]
+    tiers = ["base", "gas", "water"]
     for tk in tiers:
         csv_path = os.path.join(BOM, f"BOM_JLC_{tk}.csv")
         if not os.path.exists(csv_path):
@@ -155,7 +155,7 @@ def check_pins():
     pinmap = open(os.path.join(ROOT, "hardware", "pinmap.md"),
                   encoding="utf-8").read()
     used = {}
-    for y in ("display.yaml", "headless.yaml", "gas.yaml", "co2.yaml"):
+    for y in ("display.yaml", "headless.yaml", "gas.yaml", "water.yaml"):
         t = open(os.path.join(FW, y), encoding="utf-8").read()
         for m in re.finditer(r"(sda|scl|number):\s*GPIO(\d+)", t):
             used.setdefault(m.group(2), set()).add(y)
@@ -168,7 +168,7 @@ def check_pins():
             ok(f"{y} 内部无引脚冲突（{len(pins)} 处 GPIO）")
 
     # pinmap 里的关键引脚
-    expect = {"4": "I2C_SDA", "5": "I2C_SCL", "1": "KEY_WIFI", "6": "LED"}
+    expect = {"4": "I2C_SDA", "5": "I2C_SCL", "6": "LED"}
     for pin, role in expect.items():
         if pin in used:
             ok(f"GPIO{pin} 在两份 YAML 中用于 {role}，与 pinmap 一致")
@@ -183,7 +183,7 @@ def check_pins():
 
     # bootstrapping 引脚不能在 YAML 里用作普通 IO
     for bad_pin in ("8", "9"):
-        for y in ("display.yaml", "headless.yaml", "gas.yaml", "co2.yaml"):
+        for y in ("display.yaml", "headless.yaml", "gas.yaml", "water.yaml"):
             t = open(os.path.join(FW, y), encoding="utf-8").read()
             if f"GPIO{bad_pin}" in t:
                 bad(f"{y} 用了 strapping 引脚 GPIO{bad_pin}，会导致启动异常")
@@ -248,7 +248,7 @@ def check_docs():
     if os.path.isdir(build):
         ok("找到本地构建目录")
     # firmware 四个版本
-    for y in ("display.yaml", "headless.yaml", "gas.yaml", "co2.yaml"):
+    for y in ("display.yaml", "headless.yaml", "gas.yaml", "water.yaml"):
         if not os.path.exists(os.path.join(FW, y)):
             bad(f"缺少固件 {y}")
         else:

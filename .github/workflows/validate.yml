@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        config: [display.yaml, headless.yaml, gas.yaml, co2.yaml]
+        config: [display.yaml, headless.yaml, gas.yaml, water.yaml]
 
     steps:
       - uses: actions/checkout@v4
@@ -57,8 +57,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 只编两个有代表性的：display（带屏+完整UI）和 co2（STCC4 新组件）
-        config: [display.yaml, co2.yaml]
+        # 编两个有代表性的：display（带屏）和 water（水位，新增组件）
+        config: [display.yaml, water.yaml]
 
     steps:
       - uses: actions/checkout@v4

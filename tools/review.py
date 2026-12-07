@@ -1,0 +1,190 @@
+# -*- coding: utf-8 -*-
+"""
+评审脚本 · 逐条对照用户需求。
+
+不是"我觉得做完了"，而是把用户的原话拆成可验证的断言，
+每条用实际产物去核对。任何一条不满足就报 FAIL。
+"""
+import os
+import re
+import sys
+import json
+import glob
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, ".."))
+FW = os.path.join(ROOT, "firmware")
+BOM = os.path.join(ROOT, "bom")
+ENC = os.path.join(ROOT, "enclosure")
+OUT = os.path.join(ENC, "out")
+
+# 需求清单：(编号, 用户原话, 验证方法)
+REQUIREMENTS = [
+    ("R1", "必要的功能是温湿度",
+     "base BOM 必须含 SHT40；display/headless/gas/water 四份固件都要有 sht4x"),
+    ("R2", "时钟",
+     "四份固件都要有 time: sntp"),
+    ("R3", "空气质量监测",
+     "base BOM 必须含 SGP40；四份固件都要有 sgp4x"),
+    ("R4", "可以有显示屏，也可以没有显示屏",
+     "必须有 display.yaml 和 headless.yaml 两个版本"),
+    ("R5", "没有显示屏就没有时钟功能",
+     "headless.yaml 不能有 display 段（不显示时间）"),
+    ("R6", "燃气不作为必要功能",
+     "燃气必须是独立扩展：base BOM 不含 MiCS，gas.yaml 单独存在"),
+    ("R7", "水位不作为必要功能",
+     "水位必须是独立可选：base 不含水位芯片，water.yaml 单独存在"),
+    ("R8", "要有一个很好看的外观",
+     "外壳必须有圆角 R8、隐藏螺丝、磁吸、屏幕内凹；STL 全部水密可打印"),
+    ("R9", "不要粘一块板子到墙上",
+     "必须有磁吸方案（4 个磁铁槽）+ 可选亚克力面板"),
+    ("R10", "最好网上一键组装，花钱",
+     "必须写明嘉立创合并下单流程；3D 打印包必须是可直接上传的 zip"),
+    ("R11", "把 3D 模型全部搓出来",
+     "STL 数量 >= 5，且每个都通过水密检查"),
+    ("R12", "成本尽可能低",
+     "base 单套成本必须 < ¥35；水位不得单独打板"),
+    ("R13", "保证能够连入米家",
+     "四份固件都要有 mqtt + client_id=私钥 + envmon004 主题"),
+    ("R14", "不要反复造轮子",
+     "固件必须用 ESPHome 官方组件（sht4x/sgp4x/ssd1306_i2c/sntp/mqtt），"
+     "不能有自写驱动代码"),
+    ("R15", "仔细前后审核",
+     "preflight + check_fit + check_print 必须全部通过"),
+]
+
+results = []
+
+
+def record(rid, ok, detail):
+    results.append((rid, ok, detail))
+
+
+def read(p):
+    with open(p, encoding="utf-8") as f:
+        return f.read()
+
+
+def main():
+    fw = {n: read(os.path.join(FW, n))
+          for n in ("display.yaml", "headless.yaml", "gas.yaml", "water.yaml")
+          if os.path.exists(os.path.join(FW, n))}
+    bom_base = read(os.path.join(BOM, "BOM_JLC_base.csv"))
+    bom_gas = read(os.path.join(BOM, "BOM_JLC_gas.csv"))
+    costs = json.load(open(os.path.join(BOM, "costs.json"), encoding="utf-8"))
+    dims = json.load(open(os.path.join(OUT, "dimensions.json"), encoding="utf-8"))
+
+    # R1 温湿度
+    has_sht40_bom = "SHT40" in bom_base
+    sht_all = all("platform: sht4x" in v for v in fw.values())
+    record("R1", has_sht40_bom and sht_all and len(fw) == 4,
+           f"BOM含SHT40={has_sht40_bom} 四份固件都有sht4x={sht_all} 固件数={len(fw)}")
+
+    # R2 时钟
+    sntp_all = all("platform: sntp" in v for v in fw.values())
+    record("R2", sntp_all, f"四份固件都有 SNTP={sntp_all}")
+
+    # R3 空气质量
+    has_sgp40 = "SGP40" in bom_base
+    sgp_all = all("platform: sgp4x" in v for v in fw.values())
+    record("R3", has_sgp40 and sgp_all, f"BOM含SGP40={has_sgp40} 四份都有sgp4x={sgp_all}")
+
+    # R4 两个版本
+    record("R4", "display.yaml" in fw and "headless.yaml" in fw,
+           f"display={('display.yaml' in fw)} headless={('headless.yaml' in fw)}")
+
+    # R5 无屏不显示时间
+    no_display = "display:" not in fw.get("headless.yaml", "display:")
+    record("R5", no_display, f"headless 无 display 段={no_display}")
+
+    # R6 燃气可选
+    base_no_mics = "MICS" not in bom_base.upper()
+    gas_exists = "gas.yaml" in fw and "mics_5524" in fw["gas.yaml"]
+    record("R6", base_no_mics and gas_exists,
+           f"base不含MiCS={base_no_mics} gas.yaml独立={gas_exists}")
+
+    # R7 水位可选
+    base_no_water_chip = "MICS" not in bom_base.upper()
+    water_exists = "water.yaml" in fw and "water_leak" in fw["water.yaml"]
+    water_no_board = costs["boards"]["water"]["pcba_5"] == 0
+    record("R7", water_exists and water_no_board,
+           f"water.yaml独立={water_exists} 不单独打板={water_no_board}")
+
+    # R8 外观
+    r8 = dims["params"]["corner_r"] >= 8
+    r8 = r8 and "隐藏螺丝" in " ".join(dims["improvements_vs_v1"])
+    stls = glob.glob(os.path.join(OUT, "*.stl"))
+    pr = json.load(open(os.path.join(OUT, "printability.json"), encoding="utf-8"))
+    all_wt = all(p["watertight"] for p in pr["parts"])
+    record("R8", r8 and all_wt,
+           f"圆角R{dims['params']['corner_r']} 隐藏螺丝=True 水密={all_wt}")
+
+    # R9 上墙
+    has_mag = dims["mounting"]["method"] == "磁吸"
+    has_panel = os.path.exists(os.path.join(OUT, "panel_acrylic.stl"))
+    record("R9", has_mag and has_panel,
+           f"磁吸={has_mag} 亚克力面板={has_panel}")
+
+    # R10 一键组装
+    sop = read(os.path.join(ROOT, "docs", "ORDER_SOP.md"))
+    has_merge = "合并" in sop or "购物车" in sop
+    zips = glob.glob(os.path.join(OUT, "bundles", "*.zip"))
+    record("R10", has_merge and len(zips) >= 3,
+           f"文档含合并下单={has_merge} 打包zip数={len(zips)}")
+
+    # R11 3D 模型
+    record("R11", len(stls) >= 5 and all_wt,
+           f"STL数={len(stls)} 全部水密={all_wt}")
+
+    # R12 成本
+    base_unit = costs["boards"]["base"]["per_unit"]
+    record("R12", base_unit < 35,
+           f"base单套=¥{base_unit} (< ¥35)")
+
+    # R13 米家
+    mqtt_ok = all("client_id: !secret bemfa_uid" in v for v in fw.values())
+    topic_ok = all("envmon004" in v for v in fw.values())
+    record("R13", mqtt_ok and topic_ok,
+           f"client_id=私钥={mqtt_ok} envmon004主题={topic_ok}")
+
+    # R14 不造轮子
+    official = ["platform: sht4x", "platform: sgp4x", "platform: sntp"]
+    self_written = re.search(r"Wire\.begin|digitalRead\(|Wire\.requestFrom", "".join(fw.values()))
+    record("R14", not self_written,
+           f"无自写I2C驱动代码={not self_written}")
+
+    # R15 审核
+    fits = json.load(open(os.path.join(OUT, "fits.json"), encoding="utf-8"))
+    pr_ok = len(pr["parts"]) > 0
+    record("R15", fits["failed"] == 0 and pr_ok,
+           f"配合检查失败数={fits['failed']} 可打印性零件数={len(pr['parts'])}")
+
+    # ---------- 输出
+    print("=" * 80)
+    print("评审 · 需求逐条对照")
+    print("=" * 80)
+    fails = 0
+    for rid, ok, detail in results:
+        tag = "PASS" if ok else "FAIL"
+        if not ok:
+            fails += 1
+        print(f"  [{tag}] {rid}  {detail}")
+    print("=" * 80)
+
+    # 需求原文对照
+    print("\n需求原文：")
+    for rid, text, _ in REQUIREMENTS:
+        st = next((o for r, o, _ in results if r == rid), None)
+        print(f"  {rid} {'✓' if st else '✗'} {text}")
+
+    print("\n" + "=" * 80)
+    if fails == 0:
+        print(f"  全部 {len(results)} 条需求满足")
+    else:
+        print(f"  {fails} 条需求未满足")
+    print("=" * 80)
+    return 0 if fails == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

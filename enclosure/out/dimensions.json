@@ -1,80 +1,75 @@
 {
+  "version": "v2",
   "units": "mm",
+  "outer_mm": [
+    65.7,
+    45.7,
+    21.0
+  ],
+  "improvements_vs_v1": [
+    "大圆角 R8（原 R3）",
+    "隐藏螺丝：螺丝从背面沉头孔进，正面无螺丝孔",
+    "屏幕内凹 0.8mm + 台阶，视觉有层次",
+    "背面 4 个 Ø6.2 磁铁槽，磁吸上墙不打孔",
+    "可选亚克力面板（panel_acrylic.stl，¥20 定制）"
+  ],
   "params": {
-    "wall": 1.8,
-    "fit": 0.35,
-    "corner_radius": 3.0,
+    "wall": 2.0,
+    "corner_r": 8.0,
+    "inner_r": 6.2,
     "pcb": [
       61.0,
       41.0,
       1.6
     ],
-    "mount_inset": 2.5,
-    "stud_h": 5.0,
-    "stud_r": 2.0,
+    "fit": 0.35,
     "stud_d": 4.0,
-    "pilot_diameter": 1.7,
+    "pilot_d": 1.7,
     "pilot_depth": 4.0,
-    "ledge_depth": 1.0,
-    "ledge_gap": 0.3
+    "magnet_slot_d": 6.2,
+    "magnet_slot_depth": 2.2,
+    "screen_recess": 0.8
   },
-  "outer_mm": [
-    65.3,
-    45.3,
-    19.8
-  ],
   "A_display": {
-    "outer": [
-      65.3,
-      45.3,
-      21.6
-    ],
-    "oled_module": [
-      27.3,
-      27.3
-    ],
-    "window_glass": [
+    "window": [
       26.0,
       19.0
     ],
-    "window_face": "top",
-    "clamp_posts": 4,
+    "recess": 0.8,
     "sensor_vents": 10,
-    "side_slits": 2,
-    "buttons": 3,
-    "note": "模块藏在顶盖背面，由 4 柱夹持，前脸只见 26x19 玻璃窗"
+    "buttons": 3
   },
   "B_noscreen": {
-    "outer": [
-      65.3,
-      45.3,
-      21.6
-    ],
     "grille_holes": 23,
-    "side_slits": 2,
     "buttons": 1
   },
+  "mounting": {
+    "method": "磁吸",
+    "magnets": "4 × Ø6×2 钕磁铁（槽 Ø6.2×2.2）",
+    "pull_force": "约 0.4kg/颗，4 颗 1.6kg >> 整机 120g",
+    "wall_side": "贴 4 片 Ø6×1 金属片（3M 背胶）或直接吸铁质表面",
+    "reversible": true
+  },
   "prints": {
-    "material": "PETG 优先；PLA+ 可用但脆",
-    "layer_height": 0.2,
+    "material": "PETG 优先（哑光质感好）/ PLA+ 可用",
+    "layer": 0.2,
     "infill": "20%",
     "perimeters": 3,
-    "supports": "两个底壳需要（USB/按键孔悬空）；两个顶盖不需要",
-    "orientation": "顶盖正面朝下打，表面最好看"
+    "supports": "底壳需要（USB/按键孔）；顶盖不需要；面板不需要",
+    "finish": "PETG 哑光黑/白最接近成品感；想更亮可打磨后喷漆"
   },
   "assembly": [
-    "PCB 落入 4 螺柱，M2x5 自攻 4 颗从上方锁紧",
-    "OLED 模块从顶盖背面压入 4 个卡位柱之间（可点少量热熔胶）",
-    "顶盖凸环对准底壳台阶垂直压下，四周 0.3mm 间隙",
-    "SHT40/SGP40 一侧对准顶盖 10 个进气孔，勿被排线遮挡",
-    "传感器下方不要贴胶带，保持与外界通气"
+    "1. PCB 落入 4 个螺柱",
+    "2. 螺丝从【背面】沉头孔穿入，拧进螺柱（正面看不到螺丝）",
+    "3. A 版：OLED 模块从顶盖背面压进 4 个卡位柱",
+    "4. 顶盖凸缘对准底壳台阶压下",
+    "5. 可选：正面贴亚克力面板（¥20 定制，带屏幕窗口）",
+    "6. 4 个磁铁压进背面槽，墙上贴金属片"
   ],
   "checks": [
-    "A 顶盖顶视：26.0x19.0 显示窗 + 10 个 Ø2 进气孔 + 4 个内侧卡柱",
-    "B 顶盖顶视：23 个 Ø2 格栅孔",
-    "右侧面 3 个 Ø3.6 按键孔，间距 9mm",
-    "右侧面 USB-C 9.6x3.8，插头能插到底且不顶壳",
-    "后侧 2 条 16x2.4 狭缝与顶盖进气孔形成对流",
-    "底壳 4 个 Ø2.2 自攻盲孔，M2x5 能咬住且不穿透底壁"
+    "A 顶盖：26×19 屏幕窗 + 内凹台阶 + 10 个进气孔",
+    "B 顶盖：23 个格栅孔",
+    "背面：4 个 Ø6.2 磁铁槽 + 4 个沉头螺丝孔",
+    "正面：除了屏幕窗、进气孔、按键孔，无任何螺丝孔"
   ]
 }

@@ -28,6 +28,12 @@ PLANS = {
         "files": ["A_shell_bottom.stl", "A_cover_oled.stl", "feet_x4.stl"],
         "desc": "装 0.96\" OLED 模块的版本",
     },
+    "A_display_panel": {
+        "title": "带屏版 + 亚克力面板",
+        "files": ["A_shell_bottom.stl", "A_cover_oled.stl", "feet_x4.stl",
+                  "panel_acrylic.stl"],
+        "desc": "加了正面亚克力面板（¥20 定制，质感最好）",
+    },
     "B_headless": {
         "title": "无屏版整套（底壳 + 格栅顶盖 + 脚垫）",
         "files": ["B_shell_bottom.stl", "B_cover_grille.stl", "feet_x4.stl"],
@@ -66,6 +72,13 @@ ORIENT = {
         "flat_face": "外表面贴热床",
         "supports": "不需要",
         "notes": "23 个格栅孔靠桥接成型，桥接距离 2mm 无需支撑",
+    },
+    "panel_acrylic.stl": {
+        "rotate": "无需旋转",
+        "flat_face": "背面贴热床",
+        "supports": "不需要",
+        "notes": "这个件是给嘉立创面板定制做参考用的，不是 3D 打印件。"
+                 "真实下单请上传 DXF/AI 图纸到 szlcmb.com，¥20 起",
     },
     "feet_x4.stl": {
         "rotate": "无需旋转",

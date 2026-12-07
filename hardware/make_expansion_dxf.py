@@ -28,14 +28,7 @@ BOARDS = {
         "header": "2x4P 2.54 (J1)",
         "header_at": (6.0, 3.0),
     },
-    "exp_co2.dxf": {
-        "w": 25.0, "h": 20.0, "r": 2.0,
-        "holes": [(2.5, 2.5), (22.5, 2.5)],
-        "hole_r": 1.3,
-        "label": "EXP-CO2 25x20 STCC4 3V3",
-        "header": "1x4P 2.54 (J1)",
-        "header_at": (5.0, 2.5),
-    },
+
 }
 
 

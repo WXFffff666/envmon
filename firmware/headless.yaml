@@ -1,11 +1,13 @@
 # ============================================================================
-#  EnvMon · 无屏版（B 版）
+#  EnvMon v2 · 无屏版（必要功能：温湿度 + 空气质量）
 #
-#  与带屏版共用同一块 PCB，只是不焊 J2 排针座和 OLED 模块。
-#  这份 YAML 去掉 display / font 段，其余完全一致 —— 这样两块板能跑同一套
-#  传感器代码，维护成本最低。
+#  适用：基础板，不焊 OLED
+#  无显示屏 → 不显示时间（SNTP 仍在跑，只用于给上报数据打时间戳）
+#  靠 LED + 网页 + 米家看数据
 #
-#  编译：  esphome run firmware/headless.yaml
+#  ⚠️ GPIO0/GPIO1 用作按键，与 gas.yaml / water.yaml 不能混刷。
+#
+#  编译： esphome run firmware/headless.yaml
 # ============================================================================
 
 substitutions:
@@ -55,6 +57,7 @@ i2c:
   frequency: 100kHz
   scan: true
 
+# 无屏版不显示时间，但 SNTP 要跑（云端数据时间戳需要）
 time:
   - platform: sntp
     id: sntp_time
@@ -106,8 +109,6 @@ mqtt:
   username: ""
   password: ""
   discovery: false
-  # topic_prefix 只作用于 birth/will 这类内置消息，不影响 mqtt.publish 的 topic。
-  # 保持默认（设备名）即可，巴法云不会因此收不到我们的数据。
   topic_prefix: "${device_name}"
   on_connect:
     - logger.log: "Bemfa MQTT connected"
@@ -126,6 +127,8 @@ interval:
                   snprintf(buf, sizeof(buf), "#%.1f#%.0f",
                            id(temp).state, id(humi).state);
                   return std::string(buf);
+                qos: 0
+                retain: false
             - mqtt.publish:
                 topic: "${bemfa_topic_voc}/up"
                 payload: !lambda |-
@@ -135,8 +138,9 @@ interval:
                            id(temp).state, id(humi).state,
                            id(voc).has_state() ? (int)id(voc).state : 0);
                   return std::string(buf);
+                qos: 0
+                retain: false
 
-# 绿=电源常亮（硬件直连），蓝=状态
 status_led:
   pin:
     number: GPIO6
@@ -155,7 +159,7 @@ binary_sensor:
       - timing:
           - ON for at least 5s
         then:
-          - logger.log: "Factory reset: clearing WiFi"
+          - logger.log: "Factory reset"
           - button.press: factory_reset_btn
 
 button:

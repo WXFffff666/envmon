@@ -14,14 +14,14 @@
     {
       "file": "A_cover_oled.stl",
       "bbox_mm": [
-        65.3,
-        45.3,
-        3.6
+        65.7,
+        45.7,
+        3.8
       ],
-      "volume_mm3": 4489.6,
-      "est_material_g": 2.0,
+      "volume_mm3": 4730.6,
+      "est_material_g": 2.1,
       "watertight": true,
-      "overhang_mm2": 37.9,
+      "overhang_mm2": 306.0,
       "orientation": "外表面（光滑面）贴热床",
       "rotate": "已翻面，无需再转",
       "supports": "不需要（凸缘朝上自然生长）",
@@ -30,14 +30,14 @@
     {
       "file": "A_shell_bottom.stl",
       "bbox_mm": [
-        65.3,
-        45.3,
-        19.8
+        65.7,
+        45.7,
+        19.0
       ],
-      "volume_mm3": 12001.5,
-      "est_material_g": 5.3,
+      "volume_mm3": 12635.8,
+      "est_material_g": 5.6,
       "watertight": true,
-      "overhang_mm2": 96.3,
+      "overhang_mm2": 278.1,
       "orientation": "底面贴热床",
       "rotate": "无需旋转",
       "supports": "需要（USB 与按键开孔处悬空）",
@@ -46,12 +46,12 @@
     {
       "file": "B_cover_grille.stl",
       "bbox_mm": [
-        65.3,
-        45.3,
-        2.55
+        65.7,
+        45.7,
+        2.75
       ],
-      "volume_mm3": 5250.9,
-      "est_material_g": 2.3,
+      "volume_mm3": 5805.8,
+      "est_material_g": 2.6,
       "watertight": true,
       "overhang_mm2": 0.0,
       "orientation": "外表面贴热床",
@@ -62,14 +62,14 @@
     {
       "file": "B_shell_bottom.stl",
       "bbox_mm": [
-        65.3,
-        45.3,
-        19.8
+        65.7,
+        45.7,
+        19.0
       ],
-      "volume_mm3": 12052.9,
-      "est_material_g": 5.4,
+      "volume_mm3": 12694.4,
+      "est_material_g": 5.6,
       "watertight": true,
-      "overhang_mm2": 90.1,
+      "overhang_mm2": 271.3,
       "orientation": "底面贴热床",
       "rotate": "无需旋转",
       "supports": "需要（USB 与按键开孔处悬空）",
@@ -78,8 +78,8 @@
     {
       "file": "feet_x4.stl",
       "bbox_mm": [
-        60.3,
-        40.3,
+        60.7,
+        40.7,
         1.2
       ],
       "volume_mm3": 135.5,
@@ -90,6 +90,22 @@
       "rotate": "无需旋转",
       "supports": "不需要",
       "notes": "4 个脚垫一体，打完掰开即可"
+    },
+    {
+      "file": "panel_acrylic.stl",
+      "bbox_mm": [
+        65.1,
+        45.1,
+        1.0
+      ],
+      "volume_mm3": 2276.6,
+      "est_material_g": 1.0,
+      "watertight": true,
+      "overhang_mm2": 0.0,
+      "orientation": "背面贴热床",
+      "rotate": "无需旋转",
+      "supports": "不需要",
+      "notes": "这个件是给嘉立创面板定制做参考用的，不是 3D 打印件。真实下单请上传 DXF/AI 图纸到 szlcmb.com，¥20 起"
     }
   ],
   "bundles": [
@@ -98,6 +114,12 @@
       "plan": "A_display",
       "title": "带屏版整套（底壳 + OLED 顶盖 + 脚垫）",
       "count": 3
+    },
+    {
+      "file": "envmon_A_display_panel.zip",
+      "plan": "A_display_panel",
+      "title": "带屏版 + 亚克力面板",
+      "count": 4
     },
     {
       "file": "envmon_B_headless.zip",

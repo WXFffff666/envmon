@@ -93,7 +93,7 @@
     {
       "tag": "PASS",
       "name": "元件净空",
-      "value": 8.100000000000001,
+      "value": 7.1000000000000005,
       "expect": [
         1.0,
         99
@@ -103,7 +103,7 @@
     {
       "tag": "PASS",
       "name": "OLED 模块空间",
-      "value": 12.4,
+      "value": 11.4,
       "expect": [
         5.0,
         99
@@ -119,9 +119,39 @@
         99
       ],
       "unit": "mm"
+    },
+    {
+      "tag": "PASS",
+      "name": "槽底余量",
+      "value": 1.2000000000000002,
+      "expect": [
+        0.8,
+        9
+      ],
+      "unit": "mm"
+    },
+    {
+      "tag": "PASS",
+      "name": "磁铁-螺柱间隙",
+      "value": 4.705103081606588,
+      "expect": [
+        0.5,
+        99
+      ],
+      "unit": "mm"
+    },
+    {
+      "tag": "PASS",
+      "name": "凸台不顶PCB",
+      "value": 3.5999999999999996,
+      "expect": [
+        0.5,
+        99
+      ],
+      "unit": "mm"
     }
   ],
-  "passed": 12,
+  "passed": 15,
   "failed": 0,
   "warned": 0
 }
