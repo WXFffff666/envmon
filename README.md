@@ -207,6 +207,24 @@ python -m esphome run co2.yaml         # 真 CO2
 
 逐步说明见 **[docs/ORDER_SOP.md](docs/ORDER_SOP.md)**。
 
+### 官方地址 / 免费券 / EDA 命令行
+
+- **嘉立创官网**：<https://www.jlc.com/>（国内下单用这个，不是 jlcpcb.com）
+- **免费券领券中心**：<https://www.jlc.com/coupons>
+- **PCB 在线报价下单**：<https://www.jlc.com/newOrder/#/pcb/pcbPlaceOrder>
+- **嘉立创 EDA 专业版**：<https://pro.lceda.cn/>（客户端下载 <https://lceda.cn/page/download>）
+
+两件容易踩的事，都写在 **[docs/JLC_LINKS.md](docs/JLC_LINKS.md)** 里：
+
+1. **首次下单只能领「EDA 专用券」**（上月实付未达 ¥20），而这种券要求
+   PCB 必须是**嘉立创 EDA 原生设计**，从别的软件导入再改不行。
+2. **一张券 = 一个订单 = 5 片同一款板，且不拼板**。本项目有三种板框，
+   一个月只有 2 张券 —— 想一次打齐得有一款付费。
+
+**嘉立创 EDA 专业版真的带命令行**（`lceda-pro`，客户端 V4.1.70+，
+必须是桌面版）：能在编辑器里执行 JavaScript 调扩展 API，把画板动作脚本化，
+还能当 MCP 服务器给 AI 用。命令和文档见 JLC_LINKS.md 第三节。
+
 ---
 
 ## 目录结构
@@ -276,6 +294,7 @@ iot-env-monitor/
 │  ├─ WIFI_COMPAT.md         ★ WiFi 6/7 兼容诊断与解决
 │  ├─ HARDWARE_MANUAL.md     ★ 9 章硬件手册（Markdown 源）
 │  ├─ ORDER_SOP.md           ★ 一键下单流程
+│  ├─ JLC_LINKS.md           ★ 官方地址总表 + 免费券规则 + EDA CLI
 │  ├─ COST.md                ★ 成本核验 + 被否决方案
 │  ├─ PRINTING.md            3D 打印说明
 │  ├─ SETUP_WINDOWS.md       环境搭建（全 D 盘）

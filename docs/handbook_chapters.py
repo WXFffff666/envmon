@@ -499,3 +499,78 @@ def build(doc, nl, pl, wr, bom, cost):
         "这份 PDF 由 docs/make_handbook.py 生成。改完电路、重跑 "
         "make_schematic.py 和 make_bom.py 之后，再跑一次 "
         "python docs/make_handbook.py，图、表、数字会一起更新。")
+
+    # ==================================================== 附录 C
+    doc.h1("附录 C · 在哪下单、在哪领免费券")
+    doc.para(
+        "下面这些地址于 2026-12-07 从嘉立创官方站点核实。"
+        "规则会变，下单前以官方页面当时的文字为准。"
+        "完整版见 docs/JLC_LINKS.md。")
+
+    doc.h2("C.1 官网与入口")
+    doc.table(
+        ["用途", "地址"],
+        [["嘉立创官网（国内下单）", "https://www.jlc.com/"],
+         ["免费券领券中心", "https://www.jlc.com/coupons"],
+         ["PCB 在线报价下单",
+          "https://www.jlc.com/newOrder/#/pcb/pcbPlaceOrder"],
+         ["SMT 贴片", "https://www.jlc-smt.com/"],
+         ["立创商城（查 LCSC 编号/库存）", "https://www.szlcsc.com/"],
+         ["嘉立创 EDA 官网", "https://lceda.cn/"],
+         ["EDA 专业版（本项目用这个）", "https://pro.lceda.cn/"],
+         ["EDA 客户端下载", "https://lceda.cn/page/download"],
+         ["3D 打印外壳", "https://www.jlc-3dp.cn/"],
+         ["工艺能力总览", "https://www.jlc.com/portal/vtechnology.html"],
+         ["官方站点索引（llms.txt）", "https://www.jlc.com/llms.txt"]],
+        [3.6, 7.4], size=11.5)
+    doc.quote(
+        "下单用 jlc.com，不是 jlcpcb.com。后者是同一个公司的国际站，"
+        "账号不通用，国内发货和人民币结算走前者。")
+
+    doc.h2("C.2 免费打板：两个容易踩的坑")
+    doc.h3("坑一：首次只能领 EDA 专用券，而它要求原生设计")
+    doc.para(
+        "领券资格按上个月算：上月 PCB 实付 ≥ ¥20 且订单已发货，本月才能"
+        "在「通用券」和「EDA 专用券」里选；上月实付不到 ¥20（含从没下过单），"
+        "本月只能领 EDA 专用券。新账号的第一次一定落在这一档。")
+    doc.para(
+        "而 EDA 专用券要求下单文件是嘉立创 EDA 原生设计：全程在 EDA 里画原理图和"
+        "PCB 可以；从别的软件导入库文件或封装、再在 EDA 里从头画也可以；"
+        "直接导入别的软件导出的 PCB 改一改，不行。")
+    doc.para(
+        "所以首单有两条路：在 EDA 专业版里按第 5 章的 22 个网络和第 9 章的 31 个"
+        "坐标重画一遍，拿 EDA 专用券，5 片 0 元；或者先付费打一次（≥ ¥20），"
+        "下个月起就能领通用券，之后不限软件。本项目的网络表和坐标都是现成的，"
+        "重画主要是点鼠标，推荐前者。")
+
+    doc.h3("坑二：一张券一个订单，三款板要三个月")
+    doc.para(
+        "免费券一张只对应一个订单、5 片同一款板，而且不允许拼板。"
+        "本项目有三种板框，每月只有 2 张券，所以一个月最多免费打两款。"
+        "想一次打齐三种，第三款得付费（付费订单可以拼板、可以多款）。")
+
+    doc.h2("C.3 EDA 命令行（CLI）")
+    doc.para(
+        "嘉立创 EDA 专业版的桌面客户端内置了一套命令行，可以把画板动作脚本化，"
+        "官方仓库是 github.com/easyeda/easyeda-client-cli。")
+    doc.table(
+        ["项", "要求 / 说明"],
+        [["客户端版本", "V4.1.70 及以上，更早的没有 CLI"],
+         ["客户端形态", "必须是桌面客户端；浏览器/在线版不支持会话与桥接"],
+         ["可执行文件名", "国内版 lceda-pro，国际版 easyeda-pro"],
+         ["能做什么", "开关工程、管理会话、在编辑器里执行 JavaScript "
+                      "调用任意扩展 API、统一 JSON 返回、可作 MCP 服务器"],
+         ["官方文档", "prodocs.easyeda.com/cn/api/guide/cli.html"]],
+        [2.6, 8.4], size=12)
+    doc.code([
+        "lceda-pro doctor      # 确认运行环境",
+        "lceda-pro session open # 打开/新建工程，拿会话 ID",
+        "lceda-pro invoke --ext-uuid eda \"<JavaScript>\"   # 在编辑器里执行",
+    ])
+    doc.para(
+        "CLI 仍在演进，命令和参数会变，以 lceda-pro --help 和运行时输出为准。"
+        "上面三条是官方 README 的示例，不是全部能力。")
+    doc.quote(
+        "这条路和坑一是同一条路：用 CLI 把工程建在 EDA 里，"
+        "产出的就是原生 .eprj3，EDA 专用券自然能用。"
+        "后面想改板，也可以脚本改完再 invoke 一遍。")

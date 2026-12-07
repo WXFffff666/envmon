@@ -307,7 +307,8 @@ def check_docs():
 
     # 新增文档
     for d in ("docs/WIFI_COMPAT.md", "docs/HARDWARE_MANUAL.md",
-              "docs/COMPETITOR.md"):
+              "docs/COMPETITOR.md", "docs/JLC_LINKS.md",
+              "docs/HANDBOOK.pdf"):
         if not os.path.exists(os.path.join(ROOT, d)):
             bad(f"缺少文档 {d}")
         else:
