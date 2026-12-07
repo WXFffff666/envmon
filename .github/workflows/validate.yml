@@ -45,62 +45,36 @@ jobs:
         # 所以 packages/ 和 variants/ 也要各放一份
         run: |
           cd firmware
-          for d in . packages variants; do
-            mkdir -p "$d"
-            cat > "$d/secrets.yaml" <<'EOF'
-          wifi_ssid: "ci-placeholder-ssid"
-          wifi_password: "ci-placeholder-pass"
-          api_key: "Y2ktcGxhY2Vob2xkZXIta2V5LTMyLWJ5dGVzLTAwMDA="
-          bemfa_uid: "ci-placeholder-bemfa-uid-0000000000"
-          EOF
-          done
+          printf '%s
+' \
+            'wifi_ssid: "ci-placeholder-ssid"' \
+            'wifi_password: "ci-placeholder-pass"' \
+            'api_key: "Y2ktcGxhY2Vob2xkZXIta2V5LTMyLWJ5dGVzLTAwMDA="' \
+            'bemfa_uid: "ci-placeholder-bemfa-uid-0000000000"' \
+            > secrets.yaml
+          # ESPHome 的 !secret 从 package 所在目录向上找，
+          # 所以 packages/ 和 variants/ 也要各放一份
+          mkdir -p packages variants
+          cp secrets.yaml packages/secrets.yaml
+          cp secrets.yaml variants/secrets.yaml
 
       - name: Validate ${{ matrix.config }}
         env:
           ESPHOME_DATA_DIR: ${{ github.workspace }}/.esphome
         run: |
           cd firmware
-          esphome config ${{ matrix.config }}
-
-  compile:
-    name: compile ${{ matrix.config }}
-    runs-on: ubuntu-latest
-    needs: validate
-    strategy:
-      fail-fast: false
-      matrix:
-        # 编四个有代表性的：display（带屏）、water（水位）、co2（STCC4）、
-        # thermo_display（温湿度计带屏）
-        config: [display.yaml, water.yaml, co2.yaml, thermo_display.yaml,
-                 variants/envmon_display_wifi6.yaml,
-                 variants/thermo_display.yaml]
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Cache ESPHome / ESP-IDF toolchain
-        uses: actions/cache@v4
-        with:
-          path: ~/.esphome
-          key: ${{ runner.os }}-esphome-idf-5.5.6
-
-      - name: Install ESPHome
-        run: pip install esphome
-
-      - name: Generate secrets for CI
-        run: |
-          cd firmware
-          cat > secrets.yaml <<'EOF'
-          wifi_ssid: "ci-placeholder-ssid"
-          wifi_password: "ci-placeholder-pass"
-          api_key: "Y2ktcGxhY2Vob2xkZXIta2V5LTMyLWJ5dGVzLTAwMDA="
-          bemfa_uid: "ci-placeholder-bemfa-uid-0000000000"
-          EOF
+          printf '%s
+' \
+            'wifi_ssid: "ci-placeholder-ssid"' \
+            'wifi_password: "ci-placeholder-pass"' \
+            'api_key: "Y2ktcGxhY2Vob2xkZXIta2V5LTMyLWJ5dGVzLTAwMDA="' \
+            'bemfa_uid: "ci-placeholder-bemfa-uid-0000000000"' \
+            > secrets.yaml
+          # ESPHome 的 !secret 从 package 所在目录向上找，
+          # 所以 packages/ 和 variants/ 也要各放一份
+          mkdir -p packages variants
+          cp secrets.yaml packages/secrets.yaml
+          cp secrets.yaml variants/secrets.yaml
 
       - name: Compile ${{ matrix.config }}
         # 显式指定构建目录，否则默认在 firmware/.esphome（配置文件的旁边）
