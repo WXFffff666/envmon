@@ -203,8 +203,10 @@ def main():
         entries.append({"path": d, "mode": "100644", "type": "blob", "sha": None})
 
     if not entries:
-        print("没有可推送的 blob")
-        return 1
+        # 文件内容与远端完全一致（tree 对比为 0 变更）。
+        # 这不是失败：本地可能又提交了一次相同内容，但没有东西需要上传。
+        print("已同步：内容与远端一致，无需上传")
+        return 0
 
     rc, tree, err = gh_api("POST", "git/trees", build_tree(base_tree, entries),
                            jq=".sha")
