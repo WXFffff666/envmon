@@ -25,10 +25,17 @@ import manifold3d as m
 OUT = os.path.join(HERE, "out")
 os.makedirs(OUT, exist_ok=True)
 
-# ---------------- 主板参数
-PCB_W, PCB_H, PCB_T = 61.0, 41.0, 1.6
+# ---------------- 主板参数（EnvMon 默认）
+PCB_W, PCB_H, PCB_T = 61.0, 55.0, 1.6
 INSET = 2.5
 FIT = 0.35
+
+# 三个版本的板框（make_dxf.py 里同步定义）
+VARIANTS = {
+    "envmon":     {"pcb": (61.0, 55.0), "screen": True,  "buttons": 2},
+    "thermo_d":   {"pcb": (50.0, 32.0), "screen": True,  "buttons": 1},
+    "thermo_h":   {"pcb": (30.0, 26.0), "screen": False, "buttons": 1},
+}
 
 # ---------------- 外壳参数
 WALL = 2.0           # 壁厚加厚一点，手感更扎实
@@ -61,7 +68,8 @@ CLAMP = 2.4
 MAG_R = 3.1                   # Ø6.2 槽（Ø6 磁铁 + 0.2 间隙）
 MAG_DEPTH = 2.2               # Ø6×2 磁铁 + 0.2
 MAG_X = 16.0                  # 磁铁 X 位置（±16，避开螺丝孔）
-MAG_Y = OD / 2 - 5.2          # 磁铁 Y 位置（贴近长边）
+# MAG_Y 必须在函数里算：模块加载时 OD 是 EnvMon 的值，
+# 换版本后 OD 变了，写死会导致磁铁槽跑出外壳（这是实际踩到的 bug）
 # 槽深 2.2mm > 底壁 2.0mm，会挖穿。所以槽周围必须加实心凸台：
 #   凸台顶面 z = WALL + BOSS_H = 2.0 + 1.4 = 3.4mm
 #   槽底 z = 2.2mm，余量 1.2mm（不会漏进内腔）
@@ -127,8 +135,13 @@ def screws():
 
 
 def magnet_pos():
-    """磁铁位置：长边两侧各 2 颗，避开螺丝孔。"""
-    return [(sx * MAG_X, sy * MAG_Y) for sx in (-1, 1) for sy in (-1, 1)]
+    """磁铁位置：长边两侧各 2 颗，避开螺丝孔。
+
+    MAG_Y 每次都用当前 OD 算，不能用模块级常量 ——
+    换版本后 OD 会变，写死会让磁铁槽跑出外壳。
+    """
+    mag_y = OD / 2 - 5.2
+    return [(sx * MAG_X, sy * mag_y) for sx in (-1, 1) for sy in (-1, 1)]
 
 
 # ------------------------------------------------------------------ 底壳
@@ -245,9 +258,49 @@ def to_print(man, is_cover):
     return man.mirror([0, 0, 1]).translate([0, 0, bb[5] + bb[2]])
 
 
+def build_variant(key):
+    """按版本生成外壳。板框尺寸从 VARIANTS 取，其余参数共用。"""
+    global PCB_W, PCB_H, IW, ID, OW, OD
+    v = VARIANTS[key]
+    PCB_W, PCB_H = v["pcb"]
+    IW = PCB_W + 2 * FIT
+    ID = PCB_H + 2 * FIT
+    OW = IW + 2 * WALL
+    OD = ID + 2 * WALL
+    out = []
+    if v["screen"]:
+        out.append((bottom_shell(v["buttons"]), f"{key}_shell.stl", False))
+        out.append((cover_oled(), f"{key}_cover.stl", True))
+    else:
+        out.append((bottom_shell(v["buttons"]), f"{key}_shell.stl", False))
+        out.append((cover_grille(), f"{key}_cover.stl", True))
+    return out
+
+
 def main():
-    print("building EnvMon v2 enclosure (mm)")
-    parts = [
+    print("building enclosure (mm)")
+    parts = []
+    # 只生成温湿度计变体；EnvMon 的 A/B 版在下面单独处理
+    for key in ("thermo_d", "thermo_h"):
+        parts += build_variant(key)
+    # 去重（同名的只保留第一个）
+    seen, uniq = set(), []
+    for man, name, isc in parts:
+        if name in seen:
+            continue
+        seen.add(name)
+        uniq.append((man, name, isc))
+
+    # 关键：A/B 版是 EnvMon 的带屏/无屏变体，必须用 61x55 板框。
+    # 上面 build_variant 循环会把全局 PCB_W/H 留在最后一个版本（thermo_h），
+    # 所以这里要重新设回 EnvMon 尺寸，否则 A/B 外壳会缩成 34.7x30.7。
+    global PCB_W, PCB_H, IW, ID, OW, OD
+    PCB_W, PCB_H = VARIANTS["envmon"]["pcb"]
+    IW = PCB_W + 2 * FIT
+    ID = PCB_H + 2 * FIT
+    OW = IW + 2 * WALL
+    OD = ID + 2 * WALL
+    uniq += [
         (bottom_shell(3), "A_shell_bottom.stl", False),
         (cover_oled(),    "A_cover_oled.stl",   True),
         (bottom_shell(1), "B_shell_bottom.stl", False),
@@ -255,7 +308,14 @@ def main():
         (acrylic_panel(), "panel_acrylic.stl",  False),
         (feet(),          "feet_x4.stl",        False),
     ]
-    for man, name, is_cover in parts:
+    # 再去重一次（envmon_shell/cover 与 A/B 尺寸相同但文件名不同，保留）
+    seen2, final = set(), []
+    for man, name, isc in uniq:
+        if name in seen2:
+            continue
+        seen2.add(name)
+        final.append((man, name, isc))
+    for man, name, is_cover in final:
         save(to_print(man, is_cover), name)
 
     rep = {

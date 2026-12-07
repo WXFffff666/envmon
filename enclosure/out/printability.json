@@ -12,7 +12,7 @@
       "tris": 1644,
       "bbox_mm": [
         65.7,
-        45.7,
+        59.7,
         3.8
       ],
       "fits_bed": true,
@@ -26,17 +26,17 @@
       "largest_island_verts": 802,
       "overhang_area_mm2": 306.0,
       "overhang_pct": 100.0,
-      "volume_mm3": 4730.6,
-      "est_material_g": 2.1,
-      "est_cost_cny": 0.19
+      "volume_mm3": 6588.1,
+      "est_material_g": 2.9,
+      "est_cost_cny": 0.26
     },
     {
       "file": "A_shell_bottom.stl",
-      "verts": 3249,
+      "verts": 3247,
       "tris": 6514,
       "bbox_mm": [
         65.7,
-        45.7,
+        59.7,
         19.0
       ],
       "fits_bed": true,
@@ -44,15 +44,15 @@
       "nonmanifold_edges": 0,
       "watertight": true,
       "components": [
-        3249
+        3247
       ],
       "islands": 0,
-      "largest_island_verts": 3249,
-      "overhang_area_mm2": 278.1,
-      "overhang_pct": 89.0,
-      "volume_mm3": 12635.8,
-      "est_material_g": 5.6,
-      "est_cost_cny": 0.51
+      "largest_island_verts": 3247,
+      "overhang_area_mm2": 284.9,
+      "overhang_pct": 89.3,
+      "volume_mm3": 15407.8,
+      "est_material_g": 6.8,
+      "est_cost_cny": 0.62
     },
     {
       "file": "B_cover_grille.stl",
@@ -60,7 +60,7 @@
       "tris": 3924,
       "bbox_mm": [
         65.7,
-        45.7,
+        59.7,
         2.75
       ],
       "fits_bed": true,
@@ -74,9 +74,9 @@
       "largest_island_verts": 1896,
       "overhang_area_mm2": 0.0,
       "overhang_pct": 0.0,
-      "volume_mm3": 5805.8,
-      "est_material_g": 2.6,
-      "est_cost_cny": 0.23
+      "volume_mm3": 7663.2,
+      "est_material_g": 3.4,
+      "est_cost_cny": 0.31
     },
     {
       "file": "B_shell_bottom.stl",
@@ -84,7 +84,7 @@
       "tris": 6298,
       "bbox_mm": [
         65.7,
-        45.7,
+        59.7,
         19.0
       ],
       "fits_bed": true,
@@ -98,9 +98,9 @@
       "largest_island_verts": 3143,
       "overhang_area_mm2": 271.3,
       "overhang_pct": 88.8,
-      "volume_mm3": 12694.4,
-      "est_material_g": 5.6,
-      "est_cost_cny": 0.51
+      "volume_mm3": 15475.9,
+      "est_material_g": 6.9,
+      "est_cost_cny": 0.62
     },
     {
       "file": "feet_x4.stl",
@@ -108,7 +108,7 @@
       "tris": 1008,
       "bbox_mm": [
         60.7,
-        40.7,
+        54.7,
         1.2
       ],
       "fits_bed": true,
@@ -135,7 +135,7 @@
       "tris": 192,
       "bbox_mm": [
         65.1,
-        45.1,
+        59.1,
         1.0
       ],
       "fits_bed": true,
@@ -149,10 +149,110 @@
       "largest_island_verts": 96,
       "overhang_area_mm2": 0.0,
       "overhang_pct": 0.0,
-      "volume_mm3": 2276.6,
-      "est_material_g": 1.0,
-      "est_cost_cny": 0.09
+      "volume_mm3": 3188.0,
+      "est_material_g": 1.4,
+      "est_cost_cny": 0.13
+    },
+    {
+      "file": "thermo_d_cover.stl",
+      "verts": 608,
+      "tris": 1236,
+      "bbox_mm": [
+        54.7,
+        36.7,
+        3.8
+      ],
+      "fits_bed": true,
+      "open_edges": 0,
+      "nonmanifold_edges": 0,
+      "watertight": true,
+      "components": [
+        608
+      ],
+      "islands": 0,
+      "largest_island_verts": 608,
+      "overhang_area_mm2": 306.0,
+      "overhang_pct": 99.0,
+      "volume_mm3": 2741.4,
+      "est_material_g": 1.2,
+      "est_cost_cny": 0.11
+    },
+    {
+      "file": "thermo_d_shell.stl",
+      "verts": 3119,
+      "tris": 6246,
+      "bbox_mm": [
+        54.7,
+        36.7,
+        19.0
+      ],
+      "fits_bed": true,
+      "open_edges": 0,
+      "nonmanifold_edges": 0,
+      "watertight": true,
+      "components": [
+        3119
+      ],
+      "islands": 0,
+      "largest_island_verts": 3119,
+      "overhang_area_mm2": 269.0,
+      "overhang_pct": 88.4,
+      "volume_mm3": 9356.3,
+      "est_material_g": 4.2,
+      "est_cost_cny": 0.37
+    },
+    {
+      "file": "thermo_h_cover.stl",
+      "verts": 1920,
+      "tris": 3972,
+      "bbox_mm": [
+        34.7,
+        30.7,
+        2.75
+      ],
+      "fits_bed": true,
+      "open_edges": 0,
+      "nonmanifold_edges": 0,
+      "watertight": true,
+      "components": [
+        1920
+      ],
+      "islands": 0,
+      "largest_island_verts": 1920,
+      "overhang_area_mm2": 0.0,
+      "overhang_pct": 0.0,
+      "volume_mm3": 1871.2,
+      "est_material_g": 0.8,
+      "est_cost_cny": 0.07
+    },
+    {
+      "file": "thermo_h_shell.stl",
+      "verts": 2972,
+      "tris": 5940,
+      "bbox_mm": [
+        42.2,
+        30.7,
+        19.0
+      ],
+      "fits_bed": true,
+      "open_edges": 0,
+      "nonmanifold_edges": 0,
+      "watertight": true,
+      "components": [
+        2460,
+        128,
+        128,
+        128,
+        128
+      ],
+      "islands": 4,
+      "largest_island_verts": 2460,
+      "overhang_area_mm2": 370.0,
+      "overhang_pct": 85.6,
+      "volume_mm3": 5761.1,
+      "est_material_g": 2.6,
+      "est_cost_cny": 0.23
     }
   ],
-  "total_g_all": 17.0
+  "total_g_all": 30.3
 }

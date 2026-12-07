@@ -1,79 +1,79 @@
 {
  "C12624": {
   "code": "C12624",
-  "stock": 63732,
+  "stock": 63084,
   "price": 0.0119,
   "model": "KT-0603G"
  },
  "C13612": {
   "code": "C13612",
-  "stock": 52790,
+  "stock": 52791,
   "price": 0.1562,
   "model": "SRV05-4.TCT"
  },
  "C14663": {
   "code": "C14663",
-  "stock": 34721972,
+  "stock": 34446104,
   "price": 0.0051,
   "model": "CC0603KRX7R9BB104"
  },
  "C15849": {
   "code": "C15849",
-  "stock": 14013251,
+  "stock": 13972862,
   "price": 0.0087,
   "model": "CL10A105KB8NNNC"
  },
  "C181087": {
   "code": "C181087",
-  "stock": 72553,
+  "stock": 71903,
   "price": 0.0281,
   "model": "SI2302"
  },
  "C19702": {
   "code": "C19702",
-  "stock": 9619730,
+  "stock": 9494778,
   "price": 0.0111,
   "model": "CL10A106KP8NNNC"
  },
  "C2099": {
   "code": "C2099",
-  "stock": 288898,
+  "stock": 222408,
   "price": 0.0104,
   "model": "1N4148W"
  },
  "C21190": {
   "code": "C21190",
-  "stock": 30755853,
+  "stock": 30501787,
   "price": 0.0015,
   "model": "0603WAF1001T5E"
  },
  "C2288": {
   "code": "C2288",
-  "stock": 339649,
+  "stock": 339037,
   "price": 0.0106,
   "model": "KT-0603B"
  },
  "C23162": {
   "code": "C23162",
-  "stock": 20879111,
+  "stock": 20771470,
   "price": 0.0016,
   "model": "0603WAF4701T5E"
  },
  "C23186": {
   "code": "C23186",
-  "stock": 15192351,
+  "stock": 15132771,
   "price": 0.0015,
   "model": "0603WAF5101T5E"
  },
  "C23345": {
   "code": "C23345",
-  "stock": 4793168,
+  "stock": 4774572,
   "price": 0.0014,
   "model": "0603WAF220JT5E"
  },
  "C25804": {
   "code": "C25804",
-  "stock": 49139454,
+  "stock": 48906843,
   "price": 0.0017,
   "model": "0603WAF1002T5E"
  },
@@ -103,7 +103,7 @@
  },
  "C3029440": {
   "code": "C3029440",
-  "stock": 286832,
+  "stock": 286707,
   "price": 0.0602,
   "model": "WAFER-PH2.0-2PWB"
  },
@@ -121,7 +121,7 @@
  },
  "C4184": {
   "code": "C4184",
-  "stock": 6453765,
+  "stock": 6438375,
   "price": 0.0017,
   "model": "0603WAF2002T5E"
  },
@@ -133,27 +133,27 @@
  },
  "C492401": {
   "code": "C492401",
-  "stock": 752279,
+  "stock": 750454,
   "price": 0.0169,
   "model": "PZ254V-11-02P"
  },
  "C492419": {
   "code": "C492419",
-  "stock": 104763,
+  "stock": 104806,
   "price": 0.0338,
   "model": "PZ254V-12-4P"
  },
  "C709357": {
   "code": "C709357",
-  "stock": 259765,
+  "stock": 259755,
   "price": 0.0738,
   "model": "KH-TYPE-C-16P"
  },
  "C82942": {
   "code": "C82942",
-  "stock": 257873,
+  "stock": 257635,
   "price": 0.0541,
   "model": "ME6211C33M5G-N"
  },
- "_ts": 1796623924.9464955
+ "_ts": 1796628293.8594508
 }

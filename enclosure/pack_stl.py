@@ -39,6 +39,16 @@ PLANS = {
         "files": ["B_shell_bottom.stl", "B_cover_grille.stl", "feet_x4.stl"],
         "desc": "无显示屏，进气格栅更密",
     },
+    "thermo_display": {
+        "title": "温湿度计带屏版（底壳 + OLED 顶盖 + 脚垫）",
+        "files": ["thermo_d_shell.stl", "thermo_d_cover.stl", "feet_x4.stl"],
+        "desc": "只测温湿度，板框 50x32，比 EnvMon 小一圈",
+    },
+    "thermo_headless": {
+        "title": "温湿度计无屏版（底壳 + 格栅顶盖 + 脚垫）",
+        "files": ["thermo_h_shell.stl", "thermo_h_cover.stl", "feet_x4.stl"],
+        "desc": "最便宜的版本，板框 30x26",
+    },
     "both": {
         "title": "两个版本全套（A + B 各一套）",
         "files": ["A_shell_bottom.stl", "A_cover_oled.stl",
@@ -72,6 +82,30 @@ ORIENT = {
         "flat_face": "外表面贴热床",
         "supports": "不需要",
         "notes": "23 个格栅孔靠桥接成型，桥接距离 2mm 无需支撑",
+    },
+    "thermo_d_shell.stl": {
+        "rotate": "无需旋转",
+        "flat_face": "底面贴热床",
+        "supports": "需要（USB/按键孔 + 磁铁凸台）",
+        "notes": "板框 50x32，磁铁槽在腔内要清支撑",
+    },
+    "thermo_d_cover.stl": {
+        "rotate": "已翻面，无需再转",
+        "flat_face": "外表面贴热床",
+        "supports": "不需要（凸缘朝上）",
+        "notes": "26x19 屏幕窗，OLED 从背面压入卡位柱",
+    },
+    "thermo_h_shell.stl": {
+        "rotate": "无需旋转",
+        "flat_face": "底面贴热床",
+        "supports": "需要（USB/按键孔 + 磁铁凸台）",
+        "notes": "板框 30x26，最小的一款",
+    },
+    "thermo_h_cover.stl": {
+        "rotate": "已翻面，无需再转",
+        "flat_face": "外表面贴热床",
+        "supports": "不需要",
+        "notes": "进气格栅，无屏幕",
     },
     "panel_acrylic.stl": {
         "rotate": "无需旋转",

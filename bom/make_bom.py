@@ -52,6 +52,31 @@ PASSIVES = [
     ("10uF",  ["C3", "C8"],           "C0603", "C19702", "电源储能"),
 ]
 
+# ---------------- 温湿度计（独立产品，只测温湿度）
+# 比 EnvMon 少：SGP40（VOC）、J3（扩展口）、J4（水位）、SW1（翻页键）
+THERMO_PARTS = [
+    ("ESP32-C3-MINI-1-N4", "C2838502", "SMD,16.6x13.2mm", "主控 WiFi+BLE5", 53),
+    ("SHT40-AD1B-R2",      "C2909890", "DFN-4_L1.5-W1.5-P0.8", "温湿度 ±0.2C/±1.8%RH", 4),
+    ("ME6211C33M5G-N",     "C82942",   "SOT-23-5", "3.3V/500mA LDO", 5),
+    ("SRV05-4.TCT",        "C13612",   "SOT-23-6", "USB ESD 保护", 6),
+    ("KH-TYPE-C-16P",      "C709357",  "USB-C-SMD_16P", "USB-C 母座（必须16P）", 16),
+    ("PZ254V-12-4P",       "C492419",  "HDR-TH_4P-P2.54", "J2 OLED 排母", 4),
+    ("TS-1187B-C",         "C405945",  "SW-SMD_4P-L4.8-W4.8", "SW2 配网键", 4),
+    ("KT-0603B",           "C2288",    "LED-0603", "D1 状态蓝灯", 2),
+    ("KT-0603G",           "C12624",   "LED-0603", "D2 电源绿灯", 2),
+]
+
+THERMO_PASSIVES = [
+    ("5.1k",  ["R7", "R8"],     "R0603", "C23186", "USB-C CC 下拉，缺了不通电"),
+    ("22R",   ["R1", "R2"],     "R0603", "C23345", "USB D+/D- 串阻"),
+    ("4.7k",  ["R3", "R4"],     "R0603", "C23162", "I2C 上拉"),
+    ("1k",    ["R5", "R6"],     "R0603", "C21190", "LED 限流"),
+    ("10k",   ["R9", "R10"],    "R0603", "C25804", "EN 上拉 + 按键上拉"),
+    ("100nF", ["C1", "C4", "C5"], "C0603", "C14663", "去耦"),
+    ("1uF",   ["C2", "C6"],     "C0603", "C15849", "LDO 输入/输出"),
+    ("10uF",  ["C3", "C8"],     "C0603", "C19702", "电源储能"),
+]
+
 # ---------------- 燃气扩展板
 GAS_PARTS = [
     ("MICS-5524", "C3659348", "SMD-10P,7x5mm", "CO/H2/乙醇/可燃气体", 10),
@@ -226,6 +251,23 @@ def build_co2(prices):
     return rows, total, pts
 
 
+def build_thermo(prices):
+    rows, total, pts = [], 0.0, 0
+    for name, lcsc, fp, note, p in THERMO_PARTS:
+        q = prices.get(lcsc, {})
+        rows.append(mkrow(name, lcsc, fp, note, 1,
+                          q.get("price", 0), q.get("stock", 0), p))
+        total += q.get("price", 0); pts += p
+    for val, des, fp, lcsc, note in THERMO_PASSIVES:
+        q = prices.get(lcsc, {})
+        n = len(des)
+        rows.append(mkrow(val, lcsc, fp, note, n,
+                          q.get("price", 0), q.get("stock", 0), 2))
+        rows[-1]["designators"] = ",".join(des)
+        total += q.get("price", 0) * n; pts += 2 * n
+    return rows, total, pts
+
+
 def write_csv(key, rows):
     path = os.path.join(BASE, f"BOM_JLC_{key}.csv")
     with open(path, "w", newline="", encoding="utf-8-sig") as f:
@@ -239,7 +281,8 @@ def write_csv(key, rows):
 
 def main():
     codes = set()
-    for grp in (BASE_PARTS, GAS_PARTS, WATER_PARTS, CO2_PARTS):
+    for grp in (BASE_PARTS, GAS_PARTS, WATER_PARTS, CO2_PARTS,
+                THERMO_PARTS):
         for item in grp:
             codes.add(item[1])          # 第 2 项是 LCSC
     codes.add(J3[1])
@@ -250,6 +293,8 @@ def main():
     for _, _, _, lcsc, _ in WATER_PASSIVES:
         codes.add(lcsc)
     for _, _, _, lcsc, _ in CO2_PASSIVES:
+        codes.add(lcsc)
+    for _, _, _, lcsc, _ in THERMO_PASSIVES:
         codes.add(lcsc)
 
     force = "--refresh" in sys.argv
@@ -287,18 +332,25 @@ def main():
     write_csv("co2", c_rows)
     c_pcba = 50.0 + c_pts * 5 * SOLDER + c_total * 5 + 2.0 + 15.0
 
+    # 温湿度计（独立产品）
+    t_rows, t_total, t_pts = build_thermo(prices)
+    write_csv("thermo", t_rows)
+    t_pcba = 50.0 + t_pts * 5 * SOLDER + t_total * 5 + 3.0 + 20.0
+
     print("\n" + "=" * 74)
     print(f"{'档位':<10}{'元件/板':>10}{'焊点':>7}{'5片PCBA':>12}{'单套':>10}")
     print("=" * 74)
     for k, t, p, n in (("base", b_total, b_pts, b_pcba),
                        ("gas", g_total, g_pts, g_pcba),
                        ("co2", c_total, c_pts, c_pcba),
+                       ("thermo", t_total, t_pts, t_pcba),
                        ("water", w_total, w_pts, w_pcba)):
         print(f"{k:<10}{t:>10.2f}{p:>7}{n:>12.2f}{n/5:>10.2f}")
     print("=" * 74)
     print("base = 必要功能（温湿度+VOC+时钟+米家）")
     print("gas  = 可选（燃气）")
     print("co2  = 可选（真 CO2 ppm，STCC4 扩展板）")
+    print("thermo= 独立产品（只测温湿度，板更小更便宜）")
     print("water= 可选（不单独打板，主板 J4 插两根导线即可，¥3）")
 
     outbuy = [
@@ -332,6 +384,10 @@ def main():
             "co2": {"per_board": round(c_total, 2), "points": c_pts,
                     "pcba_5": round(c_pcba, 2), "per_unit": round(c_pcba / 5, 2),
                     "note": "可选扩展：真 CO2 ppm（STCC4），米家 019 可显示"},
+            "thermo": {"per_board": round(t_total, 2), "points": t_pts,
+                       "pcba_5": round(t_pcba, 2),
+                       "per_unit": round(t_pcba / 5, 2),
+                       "note": "独立产品：只测温湿度，板框 50x32（带屏）/30x26（无屏）"},
             "water": {"per_board": round(w_total, 2), "points": w_pts,
                       "pcba_5": 0.0, "per_unit": 0.0,
                       "note": "不单独打板：主板 J4 插两根导线即可，导线约 ¥3"},

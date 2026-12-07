@@ -1,0 +1,679 @@
+{
+  "board": "EnvMon v2 基础板",
+  "size_mm": [
+    61.0,
+    55.0
+  ],
+  "origin": "板左下角，X向右，Y向上",
+  "holes": [
+    {
+      "x": 2.5,
+      "y": 2.5,
+      "d": 3.2
+    },
+    {
+      "x": 58.5,
+      "y": 2.5,
+      "d": 3.2
+    },
+    {
+      "x": 2.5,
+      "y": 52.5,
+      "d": 3.2
+    },
+    {
+      "x": 58.5,
+      "y": 52.5,
+      "d": 3.2
+    }
+  ],
+  "keepout": {
+    "x1": 0.0,
+    "y1": 7.0,
+    "x2": 5.0,
+    "y2": 21.0,
+    "rule": "无铜/无件/无走线"
+  },
+  "components": [
+    {
+      "designator": "OLED",
+      "model": "0.96\" SSD1306 模块",
+      "mid_x": 30.5,
+      "mid_y": 39.4,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "27.3x27.3",
+      "note": "插接件不贴片，占板上半部 27.3mm"
+    },
+    {
+      "designator": "U1",
+      "model": "ESP32-C3-MINI-1-N4",
+      "mid_x": 13.5,
+      "mid_y": 14.0,
+      "rotation": 90,
+      "layer": "top",
+      "size_mm": "16.6x13.2",
+      "note": "天线朝左板边，左侧 5mm 净空"
+    },
+    {
+      "designator": "U2",
+      "model": "SHT40-AD1B-R2",
+      "mid_x": 54.0,
+      "mid_y": 32.0,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "1.5x1.5",
+      "note": "离 U1 中心 43mm，测环境不是机内"
+    },
+    {
+      "designator": "U3",
+      "model": "SGP40-D-R4",
+      "mid_x": 54.0,
+      "mid_y": 27.0,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "2.4x2.4",
+      "note": "离 U1 中心 42mm，加热丝不影响温湿度"
+    },
+    {
+      "designator": "J1",
+      "model": "KH-TYPE-C-16P",
+      "mid_x": 9.0,
+      "mid_y": 4.5,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "9.0x7.5",
+      "note": "板左下角贴边，正对底壳 USB 开孔"
+    },
+    {
+      "designator": "U5",
+      "model": "SRV05-4.TCT",
+      "mid_x": 19.0,
+      "mid_y": 6.0,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "3.0x1.6",
+      "note": "USB 入口旁，ESD 先于被保护器件"
+    },
+    {
+      "designator": "U4",
+      "model": "ME6211C33M5G-N",
+      "mid_x": 26.0,
+      "mid_y": 6.0,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "3.0x1.6",
+      "note": "LDO，输出走线要短"
+    },
+    {
+      "designator": "J2",
+      "model": "PZ254V-12-4P",
+      "mid_x": 30.5,
+      "mid_y": 24.0,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "10.2x2.5",
+      "note": "OLED 排母，紧贴模块下边缘"
+    },
+    {
+      "designator": "J3",
+      "model": "2.54-2*4",
+      "mid_x": 48.0,
+      "mid_y": 12.0,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "10.2x5.1",
+      "note": "扩展口，燃气/CO2 板插这里"
+    },
+    {
+      "designator": "J4",
+      "model": "PZ254V-11-02P",
+      "mid_x": 55.0,
+      "mid_y": 20.0,
+      "rotation": 90,
+      "layer": "top",
+      "size_mm": "2.5x5.1",
+      "note": "水位电极座，插两根导线"
+    },
+    {
+      "designator": "SW1",
+      "model": "TS-1187B-C",
+      "mid_x": 57.0,
+      "mid_y": 8.0,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "4.8x4.8",
+      "note": "翻页"
+    },
+    {
+      "designator": "SW2",
+      "model": "TS-1187B-C",
+      "mid_x": 57.0,
+      "mid_y": 16.0,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "4.8x4.8",
+      "note": "配网（长按5s）"
+    },
+    {
+      "designator": "D1",
+      "model": "KT-0603B",
+      "mid_x": 46.0,
+      "mid_y": 24.0,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "1.6x0.8",
+      "note": "状态蓝灯"
+    },
+    {
+      "designator": "D2",
+      "model": "KT-0603G",
+      "mid_x": 46.0,
+      "mid_y": 22.0,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "1.6x0.8",
+      "note": "电源绿灯"
+    },
+    {
+      "designator": "R1",
+      "model": "22R",
+      "mid_x": 16.0,
+      "mid_y": 10.0,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "1.6x0.8",
+      "note": "USB D- 串阻"
+    },
+    {
+      "designator": "R2",
+      "model": "22R",
+      "mid_x": 16.0,
+      "mid_y": 12.0,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "1.6x0.8",
+      "note": "USB D+ 串阻"
+    },
+    {
+      "designator": "R3",
+      "model": "4.7k",
+      "mid_x": 46.0,
+      "mid_y": 30.0,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "1.6x0.8",
+      "note": "SDA 上拉"
+    },
+    {
+      "designator": "R4",
+      "model": "4.7k",
+      "mid_x": 46.0,
+      "mid_y": 32.0,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "1.6x0.8",
+      "note": "SCL 上拉"
+    },
+    {
+      "designator": "R5",
+      "model": "1k",
+      "mid_x": 44.0,
+      "mid_y": 24.0,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "1.6x0.8",
+      "note": "D1 限流"
+    },
+    {
+      "designator": "R6",
+      "model": "1k",
+      "mid_x": 44.0,
+      "mid_y": 22.0,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "1.6x0.8",
+      "note": "D2 限流"
+    },
+    {
+      "designator": "R7",
+      "model": "5.1k",
+      "mid_x": 13.0,
+      "mid_y": 11.0,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "1.6x0.8",
+      "note": "CC1 下拉"
+    },
+    {
+      "designator": "R8",
+      "model": "5.1k",
+      "mid_x": 13.0,
+      "mid_y": 13.0,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "1.6x0.8",
+      "note": "CC2 下拉"
+    },
+    {
+      "designator": "R9",
+      "model": "10k",
+      "mid_x": 22.0,
+      "mid_y": 18.0,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "1.6x0.8",
+      "note": "EN 上拉"
+    },
+    {
+      "designator": "C1",
+      "model": "100nF",
+      "mid_x": 15.0,
+      "mid_y": 6.0,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "1.6x0.8",
+      "note": "VBUS 去耦"
+    },
+    {
+      "designator": "C2",
+      "model": "1uF",
+      "mid_x": 15.0,
+      "mid_y": 4.5,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "1.6x0.8",
+      "note": "LDO 输入"
+    },
+    {
+      "designator": "C3",
+      "model": "10uF",
+      "mid_x": 30.0,
+      "mid_y": 6.0,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "1.6x0.8",
+      "note": "3V3 储能"
+    },
+    {
+      "designator": "C4",
+      "model": "100nF",
+      "mid_x": 22.0,
+      "mid_y": 20.0,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "1.6x0.8",
+      "note": "EN 延时"
+    },
+    {
+      "designator": "C5",
+      "model": "100nF",
+      "mid_x": 22.0,
+      "mid_y": 10.0,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "1.6x0.8",
+      "note": "U1 去耦"
+    },
+    {
+      "designator": "C6",
+      "model": "1uF",
+      "mid_x": 30.0,
+      "mid_y": 4.5,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "1.6x0.8",
+      "note": "LDO 输出"
+    },
+    {
+      "designator": "C7",
+      "model": "100nF",
+      "mid_x": 22.0,
+      "mid_y": 12.0,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "1.6x0.8",
+      "note": "U1 去耦"
+    },
+    {
+      "designator": "C8",
+      "model": "10uF",
+      "mid_x": 32.0,
+      "mid_y": 8.0,
+      "rotation": 0,
+      "layer": "top",
+      "size_mm": "1.6x0.8",
+      "note": "3V3 储能"
+    }
+  ],
+  "traces": [
+    {
+      "x1": 9.0,
+      "y1": 8.3,
+      "x2": 9.0,
+      "y2": 10.0,
+      "width_mm": 0.6,
+      "net": "VBUS"
+    },
+    {
+      "x1": 9.0,
+      "y1": 10.0,
+      "x2": 19.0,
+      "y2": 10.0,
+      "width_mm": 0.6,
+      "net": "VBUS"
+    },
+    {
+      "x1": 19.0,
+      "y1": 10.0,
+      "x2": 19.0,
+      "y2": 7.0,
+      "width_mm": 0.6,
+      "net": "VBUS"
+    },
+    {
+      "x1": 19.0,
+      "y1": 10.0,
+      "x2": 26.0,
+      "y2": 10.0,
+      "width_mm": 0.6,
+      "net": "VBUS"
+    },
+    {
+      "x1": 26.0,
+      "y1": 10.0,
+      "x2": 26.0,
+      "y2": 7.0,
+      "width_mm": 0.6,
+      "net": "VBUS"
+    },
+    {
+      "x1": 26.0,
+      "y1": 5.0,
+      "x2": 26.0,
+      "y2": 3.5,
+      "width_mm": 0.5,
+      "net": "3V3"
+    },
+    {
+      "x1": 26.0,
+      "y1": 3.5,
+      "x2": 32.0,
+      "y2": 3.5,
+      "width_mm": 0.5,
+      "net": "3V3"
+    },
+    {
+      "x1": 32.0,
+      "y1": 3.5,
+      "x2": 32.0,
+      "y2": 8.0,
+      "width_mm": 0.5,
+      "net": "3V3"
+    },
+    {
+      "x1": 32.0,
+      "y1": 3.5,
+      "x2": 22.0,
+      "y2": 3.5,
+      "width_mm": 0.5,
+      "net": "3V3"
+    },
+    {
+      "x1": 22.0,
+      "y1": 3.5,
+      "x2": 22.0,
+      "y2": 10.0,
+      "width_mm": 0.5,
+      "net": "3V3"
+    },
+    {
+      "x1": 20.0,
+      "y1": 16.0,
+      "x2": 30.5,
+      "y2": 16.0,
+      "width_mm": 0.2,
+      "net": "I2C_SDA"
+    },
+    {
+      "x1": 30.5,
+      "y1": 16.0,
+      "x2": 30.5,
+      "y2": 24.0,
+      "width_mm": 0.2,
+      "net": "I2C_SDA"
+    },
+    {
+      "x1": 30.5,
+      "y1": 24.0,
+      "x2": 46.0,
+      "y2": 24.0,
+      "width_mm": 0.2,
+      "net": "I2C_SDA"
+    },
+    {
+      "x1": 46.0,
+      "y1": 24.0,
+      "x2": 46.0,
+      "y2": 30.0,
+      "width_mm": 0.2,
+      "net": "I2C_SDA"
+    },
+    {
+      "x1": 46.0,
+      "y1": 30.0,
+      "x2": 54.0,
+      "y2": 30.0,
+      "width_mm": 0.2,
+      "net": "I2C_SDA"
+    },
+    {
+      "x1": 54.0,
+      "y1": 30.0,
+      "x2": 54.0,
+      "y2": 32.0,
+      "width_mm": 0.2,
+      "net": "I2C_SDA"
+    },
+    {
+      "x1": 20.0,
+      "y1": 18.0,
+      "x2": 33.0,
+      "y2": 18.0,
+      "width_mm": 0.2,
+      "net": "I2C_SCL"
+    },
+    {
+      "x1": 33.0,
+      "y1": 18.0,
+      "x2": 33.0,
+      "y2": 24.0,
+      "width_mm": 0.2,
+      "net": "I2C_SCL"
+    },
+    {
+      "x1": 33.0,
+      "y1": 24.0,
+      "x2": 48.0,
+      "y2": 24.0,
+      "width_mm": 0.2,
+      "net": "I2C_SCL"
+    },
+    {
+      "x1": 48.0,
+      "y1": 24.0,
+      "x2": 48.0,
+      "y2": 32.0,
+      "width_mm": 0.2,
+      "net": "I2C_SCL"
+    },
+    {
+      "x1": 48.0,
+      "y1": 32.0,
+      "x2": 54.0,
+      "y2": 32.0,
+      "width_mm": 0.2,
+      "net": "I2C_SCL"
+    },
+    {
+      "x1": 54.0,
+      "y1": 32.0,
+      "x2": 54.0,
+      "y2": 27.0,
+      "width_mm": 0.2,
+      "net": "I2C_SCL"
+    },
+    {
+      "x1": 9.0,
+      "y1": 6.5,
+      "x2": 16.0,
+      "y2": 6.5,
+      "width_mm": 0.2,
+      "net": "USB_DM"
+    },
+    {
+      "x1": 16.0,
+      "y1": 6.5,
+      "x2": 16.0,
+      "y2": 10.0,
+      "width_mm": 0.2,
+      "net": "USB_DM"
+    },
+    {
+      "x1": 16.0,
+      "y1": 10.0,
+      "x2": 13.5,
+      "y2": 10.0,
+      "width_mm": 0.2,
+      "net": "USB_DM"
+    },
+    {
+      "x1": 13.5,
+      "y1": 10.0,
+      "x2": 13.5,
+      "y2": 14.0,
+      "width_mm": 0.2,
+      "net": "USB_DM"
+    },
+    {
+      "x1": 9.0,
+      "y1": 7.5,
+      "x2": 18.0,
+      "y2": 7.5,
+      "width_mm": 0.2,
+      "net": "USB_DP"
+    },
+    {
+      "x1": 18.0,
+      "y1": 7.5,
+      "x2": 18.0,
+      "y2": 12.0,
+      "width_mm": 0.2,
+      "net": "USB_DP"
+    },
+    {
+      "x1": 18.0,
+      "y1": 12.0,
+      "x2": 15.5,
+      "y2": 12.0,
+      "width_mm": 0.2,
+      "net": "USB_DP"
+    },
+    {
+      "x1": 15.5,
+      "y1": 12.0,
+      "x2": 15.5,
+      "y2": 14.0,
+      "width_mm": 0.2,
+      "net": "USB_DP"
+    },
+    {
+      "x1": 13.5,
+      "y1": 16.0,
+      "x2": 13.5,
+      "y2": 19.0,
+      "width_mm": 0.2,
+      "net": "GPIO0"
+    },
+    {
+      "x1": 13.5,
+      "y1": 19.0,
+      "x2": 55.0,
+      "y2": 19.0,
+      "width_mm": 0.2,
+      "net": "GPIO0"
+    },
+    {
+      "x1": 55.0,
+      "y1": 19.0,
+      "x2": 55.0,
+      "y2": 20.0,
+      "width_mm": 0.2,
+      "net": "GPIO0"
+    },
+    {
+      "x1": 15.5,
+      "y1": 16.0,
+      "x2": 15.5,
+      "y2": 21.0,
+      "width_mm": 0.2,
+      "net": "GPIO1"
+    },
+    {
+      "x1": 15.5,
+      "y1": 21.0,
+      "x2": 57.0,
+      "y2": 21.0,
+      "width_mm": 0.2,
+      "net": "GPIO1"
+    },
+    {
+      "x1": 57.0,
+      "y1": 21.0,
+      "x2": 57.0,
+      "y2": 16.0,
+      "width_mm": 0.2,
+      "net": "GPIO1"
+    },
+    {
+      "x1": 20.0,
+      "y1": 14.0,
+      "x2": 44.0,
+      "y2": 14.0,
+      "width_mm": 0.2,
+      "net": "LED_PWR"
+    },
+    {
+      "x1": 44.0,
+      "y1": 14.0,
+      "x2": 44.0,
+      "y2": 22.0,
+      "width_mm": 0.2,
+      "net": "LED_PWR"
+    },
+    {
+      "x1": 20.0,
+      "y1": 12.0,
+      "x2": 42.0,
+      "y2": 12.0,
+      "width_mm": 0.2,
+      "net": "LED_STATUS"
+    },
+    {
+      "x1": 42.0,
+      "y1": 12.0,
+      "x2": 42.0,
+      "y2": 24.0,
+      "width_mm": 0.2,
+      "net": "LED_STATUS"
+    },
+    {
+      "x1": 20.0,
+      "y1": 20.0,
+      "x2": 22.0,
+      "y2": 20.0,
+      "width_mm": 0.2,
+      "net": "EN"
+    }
+  ]
+}

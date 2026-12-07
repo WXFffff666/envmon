@@ -1,0 +1,713 @@
+{
+  "board": "EnvMon v2 基础板",
+  "size_mm": [
+    61.0,
+    41.0
+  ],
+  "layers": 2,
+  "components": [
+    {
+      "ref": "U1",
+      "model": "ESP32-C3-MINI-1-N4",
+      "lcsc": "C2838502",
+      "package": "SMD 16.6x13.2",
+      "pins": [
+        {
+          "num": "1",
+          "name": "GND"
+        },
+        {
+          "num": "2",
+          "name": "3V3"
+        },
+        {
+          "num": "3",
+          "name": "GPIO0"
+        },
+        {
+          "num": "4",
+          "name": "GPIO1"
+        },
+        {
+          "num": "5",
+          "name": "GPIO4"
+        },
+        {
+          "num": "6",
+          "name": "GPIO5"
+        },
+        {
+          "num": "7",
+          "name": "GPIO2"
+        },
+        {
+          "num": "8",
+          "name": "GPIO3"
+        },
+        {
+          "num": "11",
+          "name": "EN"
+        },
+        {
+          "num": "12",
+          "name": "GPIO6"
+        },
+        {
+          "num": "13",
+          "name": "GPIO7"
+        },
+        {
+          "num": "18",
+          "name": "GPIO18"
+        },
+        {
+          "num": "19",
+          "name": "GPIO19"
+        },
+        {
+          "num": "20",
+          "name": "GPIO20"
+        },
+        {
+          "num": "21",
+          "name": "GPIO21"
+        }
+      ]
+    },
+    {
+      "ref": "U2",
+      "model": "SHT40-AD1B-R2",
+      "lcsc": "C2909890",
+      "package": "DFN-4 1.5x1.5",
+      "pins": [
+        {
+          "num": "1",
+          "name": "SDA"
+        },
+        {
+          "num": "2",
+          "name": "SCL"
+        },
+        {
+          "num": "3",
+          "name": "VDD"
+        },
+        {
+          "num": "4",
+          "name": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "U3",
+      "model": "SGP40-D-R4",
+      "lcsc": "C2874215",
+      "package": "DFN-6 2.4x2.4",
+      "pins": [
+        {
+          "num": "1",
+          "name": "SDA"
+        },
+        {
+          "num": "2",
+          "name": "SCL"
+        },
+        {
+          "num": "3",
+          "name": "VDD"
+        },
+        {
+          "num": "4",
+          "name": "GND"
+        },
+        {
+          "num": "5",
+          "name": "NC"
+        },
+        {
+          "num": "6",
+          "name": "NC"
+        }
+      ]
+    },
+    {
+      "ref": "U4",
+      "model": "ME6211C33M5G-N",
+      "lcsc": "C82942",
+      "package": "SOT-23-5",
+      "pins": [
+        {
+          "num": "1",
+          "name": "VIN"
+        },
+        {
+          "num": "2",
+          "name": "GND"
+        },
+        {
+          "num": "3",
+          "name": "EN"
+        },
+        {
+          "num": "4",
+          "name": "NC"
+        },
+        {
+          "num": "5",
+          "name": "VOUT"
+        }
+      ]
+    },
+    {
+      "ref": "U5",
+      "model": "SRV05-4.TCT",
+      "lcsc": "C13612",
+      "package": "SOT-23-6",
+      "pins": [
+        {
+          "num": "1",
+          "name": "VBUS"
+        },
+        {
+          "num": "2",
+          "name": "GND"
+        },
+        {
+          "num": "3",
+          "name": "D-"
+        },
+        {
+          "num": "4",
+          "name": "D+"
+        },
+        {
+          "num": "5",
+          "name": "NC"
+        },
+        {
+          "num": "6",
+          "name": "NC"
+        }
+      ]
+    },
+    {
+      "ref": "J1",
+      "model": "KH-TYPE-C-16P",
+      "lcsc": "C709357",
+      "package": "USB-C SMD",
+      "pins": [
+        {
+          "num": "A4",
+          "name": "VBUS"
+        },
+        {
+          "num": "A1",
+          "name": "GND"
+        },
+        {
+          "num": "A6",
+          "name": "D+"
+        },
+        {
+          "num": "A7",
+          "name": "D-"
+        },
+        {
+          "num": "A5",
+          "name": "CC1"
+        },
+        {
+          "num": "B5",
+          "name": "CC2"
+        }
+      ]
+    },
+    {
+      "ref": "J2",
+      "model": "PZ254V-12-4P",
+      "lcsc": "C492419",
+      "package": "HDR 1x4 P2.54",
+      "pins": [
+        {
+          "num": "1",
+          "name": "3V3"
+        },
+        {
+          "num": "2",
+          "name": "SCL"
+        },
+        {
+          "num": "3",
+          "name": "SDA"
+        },
+        {
+          "num": "4",
+          "name": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "J3",
+      "model": "2.54-2*4",
+      "lcsc": "C2977588",
+      "package": "HDR 2x4 P2.54",
+      "pins": [
+        {
+          "num": "1",
+          "name": "VBUS"
+        },
+        {
+          "num": "2",
+          "name": "3V3"
+        },
+        {
+          "num": "3",
+          "name": "GND"
+        },
+        {
+          "num": "4",
+          "name": "GND"
+        },
+        {
+          "num": "5",
+          "name": "GPIO0"
+        },
+        {
+          "num": "6",
+          "name": "GPIO1"
+        },
+        {
+          "num": "7",
+          "name": "SDA"
+        },
+        {
+          "num": "8",
+          "name": "SCL"
+        }
+      ]
+    },
+    {
+      "ref": "J4",
+      "model": "PZ254V-11-02P",
+      "lcsc": "C492401",
+      "package": "HDR 1x2 P2.54",
+      "pins": [
+        {
+          "num": "1",
+          "name": "GND"
+        },
+        {
+          "num": "2",
+          "name": "GPIO0"
+        }
+      ]
+    },
+    {
+      "ref": "SW1",
+      "model": "TS-1187B-C",
+      "lcsc": "C405945",
+      "package": "SW SMD 4.8x4.8",
+      "pins": [
+        {
+          "num": "1",
+          "name": "GPIO0"
+        },
+        {
+          "num": "2",
+          "name": "GND"
+        },
+        {
+          "num": "3",
+          "name": "GPIO0"
+        },
+        {
+          "num": "4",
+          "name": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "SW2",
+      "model": "TS-1187B-C",
+      "lcsc": "C405945",
+      "package": "SW SMD 4.8x4.8",
+      "pins": [
+        {
+          "num": "1",
+          "name": "GPIO1"
+        },
+        {
+          "num": "2",
+          "name": "GND"
+        },
+        {
+          "num": "3",
+          "name": "GPIO1"
+        },
+        {
+          "num": "4",
+          "name": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "D1",
+      "model": "KT-0603B",
+      "lcsc": "C2288",
+      "package": "LED 0603",
+      "pins": [
+        {
+          "num": "1",
+          "name": "A"
+        },
+        {
+          "num": "2",
+          "name": "K"
+        }
+      ]
+    },
+    {
+      "ref": "D2",
+      "model": "KT-0603G",
+      "lcsc": "C12624",
+      "package": "LED 0603",
+      "pins": [
+        {
+          "num": "1",
+          "name": "A"
+        },
+        {
+          "num": "2",
+          "name": "K"
+        }
+      ]
+    }
+  ],
+  "passives": [
+    {
+      "ref": "R1",
+      "value": "22R",
+      "package": "0603",
+      "lcsc": "C23345",
+      "connect": [
+        "U1.18",
+        "J1.A7"
+      ]
+    },
+    {
+      "ref": "R2",
+      "value": "22R",
+      "package": "0603",
+      "lcsc": "C23345",
+      "connect": [
+        "U1.19",
+        "J1.A6"
+      ]
+    },
+    {
+      "ref": "R3",
+      "value": "4.7k",
+      "package": "0603",
+      "lcsc": "C23162",
+      "connect": [
+        "3V3",
+        "I2C_SDA"
+      ]
+    },
+    {
+      "ref": "R4",
+      "value": "4.7k",
+      "package": "0603",
+      "lcsc": "C23162",
+      "connect": [
+        "3V3",
+        "I2C_SCL"
+      ]
+    },
+    {
+      "ref": "R5",
+      "value": "1k",
+      "package": "0603",
+      "lcsc": "C21190",
+      "connect": [
+        "U1.12",
+        "D1.A"
+      ]
+    },
+    {
+      "ref": "R6",
+      "value": "1k",
+      "package": "0603",
+      "lcsc": "C21190",
+      "connect": [
+        "U1.13",
+        "D2.A"
+      ]
+    },
+    {
+      "ref": "R7",
+      "value": "5.1k",
+      "package": "0603",
+      "lcsc": "C23186",
+      "connect": [
+        "J1.A5",
+        "GND"
+      ]
+    },
+    {
+      "ref": "R8",
+      "value": "5.1k",
+      "package": "0603",
+      "lcsc": "C23186",
+      "connect": [
+        "J1.B5",
+        "GND"
+      ]
+    },
+    {
+      "ref": "R9",
+      "value": "10k",
+      "package": "0603",
+      "lcsc": "C25804",
+      "connect": [
+        "3V3",
+        "U1.11"
+      ]
+    },
+    {
+      "ref": "C1",
+      "value": "100nF",
+      "package": "0603",
+      "lcsc": "C14663",
+      "connect": [
+        "VBUS",
+        "GND"
+      ]
+    },
+    {
+      "ref": "C2",
+      "value": "1uF",
+      "package": "0603",
+      "lcsc": "C15849",
+      "connect": [
+        "VBUS",
+        "GND"
+      ]
+    },
+    {
+      "ref": "C3",
+      "value": "10uF",
+      "package": "0603",
+      "lcsc": "C19702",
+      "connect": [
+        "3V3",
+        "GND"
+      ]
+    },
+    {
+      "ref": "C4",
+      "value": "100nF",
+      "package": "0603",
+      "lcsc": "C14663",
+      "connect": [
+        "U1.11",
+        "GND"
+      ]
+    },
+    {
+      "ref": "C5",
+      "value": "100nF",
+      "package": "0603",
+      "lcsc": "C14663",
+      "connect": [
+        "3V3",
+        "GND"
+      ]
+    },
+    {
+      "ref": "C6",
+      "value": "1uF",
+      "package": "0603",
+      "lcsc": "C15849",
+      "connect": [
+        "3V3",
+        "GND"
+      ]
+    },
+    {
+      "ref": "C7",
+      "value": "100nF",
+      "package": "0603",
+      "lcsc": "C14663",
+      "connect": [
+        "3V3",
+        "GND"
+      ]
+    },
+    {
+      "ref": "C8",
+      "value": "10uF",
+      "package": "0603",
+      "lcsc": "C19702",
+      "connect": [
+        "3V3",
+        "GND"
+      ]
+    }
+  ],
+  "nets": {
+    "3V3": [
+      "C3.1",
+      "C5.1",
+      "C6.1",
+      "C7.1",
+      "C8.1",
+      "J2.1",
+      "J3.2",
+      "R3.1",
+      "R4.1",
+      "R9.1",
+      "U1.2",
+      "U2.3",
+      "U3.3",
+      "U4.5"
+    ],
+    "CC1": [
+      "J1.A5",
+      "R7.1"
+    ],
+    "CC2": [
+      "J1.B5",
+      "R8.1"
+    ],
+    "D1.A": [
+      "R5.2"
+    ],
+    "D2.A": [
+      "R6.2"
+    ],
+    "EN": [
+      "C4.1",
+      "R9.2",
+      "U1.11"
+    ],
+    "GND": [
+      "C1.2",
+      "C2.2",
+      "C3.2",
+      "C4.2",
+      "C5.2",
+      "C6.2",
+      "C7.2",
+      "C8.2",
+      "D1.2",
+      "D2.2",
+      "J1.A1",
+      "J2.4",
+      "J3.3",
+      "J3.4",
+      "J4.1",
+      "R7.2",
+      "R8.2",
+      "SW1.2",
+      "SW2.2",
+      "U1.1",
+      "U2.4",
+      "U3.4",
+      "U4.2",
+      "U5.2"
+    ],
+    "GPIO0": [
+      "J3.5",
+      "J4.2",
+      "SW1.1",
+      "U1.3"
+    ],
+    "GPIO1": [
+      "J3.6",
+      "SW2.1",
+      "U1.4"
+    ],
+    "GPIO3": [
+      "U1.8"
+    ],
+    "I2C_SCL": [
+      "J2.2",
+      "J3.8",
+      "R4.2",
+      "U1.6",
+      "U2.2",
+      "U3.2"
+    ],
+    "I2C_SDA": [
+      "J2.3",
+      "J3.7",
+      "R3.2",
+      "U1.5",
+      "U2.1",
+      "U3.1"
+    ],
+    "J1.A6": [
+      "R2.2"
+    ],
+    "J1.A7": [
+      "R1.2"
+    ],
+    "LED_PWR": [
+      "D2.1",
+      "R6.1",
+      "U1.13"
+    ],
+    "LED_STATUS": [
+      "D1.1",
+      "R5.1",
+      "U1.12"
+    ],
+    "NC": [
+      "U1.7"
+    ],
+    "UART_RX": [
+      "U1.20"
+    ],
+    "UART_TX": [
+      "U1.21"
+    ],
+    "USB_DM": [
+      "J1.A7",
+      "R1.1",
+      "U1.18",
+      "U5.3"
+    ],
+    "USB_DP": [
+      "J1.A6",
+      "R2.1",
+      "U1.19",
+      "U5.4"
+    ],
+    "VBUS": [
+      "C1.1",
+      "C2.1",
+      "J1.A4",
+      "J3.1",
+      "U4.1",
+      "U4.3",
+      "U5.1"
+    ]
+  },
+  "trace_width": {
+    "VBUS": "0.6mm（峰值 300mA）",
+    "3V3": "0.5mm",
+    "GND": "铺铜 + 多打过孔",
+    "USB_DP": "0.2mm 差分，与 D- 等长 ±2mm",
+    "USB_DM": "0.2mm 差分，与 D+ 等长 ±2mm",
+    "I2C_SDA": "0.2mm",
+    "I2C_SCL": "0.2mm",
+    "EN": "0.2mm"
+  },
+  "i2c_addresses": {
+    "SHT40": "0x44",
+    "SGP40": "0x59",
+    "OLED": "0x3C"
+  },
+  "keepout": "U1 前方 5mm 无铜无件无走线"
+}

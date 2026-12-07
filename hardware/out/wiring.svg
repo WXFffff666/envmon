@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1130" width="1500" height="1130" font-family="Segoe UI, Microsoft YaHei, sans-serif">
+<rect width="1500" height="1130" fill="#12141a"/>
+<text x="30" y="38" fill="#6ccfff" font-size="24" text-anchor="start" font-weight="bold">EnvMon v2 · 装配接线图</text>
+<text x="30" y="64" fill="#8b9bb4" font-size="13" text-anchor="start" font-weight="normal">装机时对照这张图：线插哪个座、哪个孔、朝哪边</text>
+<text x="30" y="100" fill="#ffd166" font-size="17" text-anchor="start" font-weight="bold">① 接线表</text>
+<rect x="30" y="118" width="1440" height="30" fill="#1a1d24" stroke="#3a3f4a" stroke-width="1" rx="0"/>
+<text x="40" y="138" fill="#6ccfff" font-size="13" text-anchor="start" font-weight="bold">名称</text>
+<text x="200" y="138" fill="#6ccfff" font-size="13" text-anchor="start" font-weight="bold">位号</text>
+<text x="300" y="138" fill="#6ccfff" font-size="13" text-anchor="start" font-weight="bold">引脚定义</text>
+<text x="640" y="138" fill="#6ccfff" font-size="13" text-anchor="start" font-weight="bold">接什么</text>
+<text x="900" y="138" fill="#6ccfff" font-size="13" text-anchor="start" font-weight="bold">备注</text>
+<rect x="30" y="148" width="1440" height="44" fill="#16181d" stroke="#2a2f3a" stroke-width="1" rx="0"/>
+<rect x="30" y="148" width="5" height="44" fill="#ff6b6b" stroke="none" stroke-width="1" rx="0"/>
+<text x="40" y="166" fill="#e6e9ef" font-size="13" text-anchor="start" font-weight="bold">USB 供电</text>
+<text x="200" y="166" fill="#ffd166" font-size="13" text-anchor="start" font-weight="bold">J1</text>
+<text x="300" y="166" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="normal">A4/A1</text>
+<text x="640" y="166" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="normal">USB-C 5V/1A 适配器</text>
+<text x="900" y="166" fill="#8b9bb4" font-size="11" text-anchor="start" font-weight="normal">必须数据线才能烧录；纯充电线只能供电</text>
+<rect x="30" y="192" width="1440" height="44" fill="#16181d" stroke="#2a2f3a" stroke-width="1" rx="0"/>
+<rect x="30" y="192" width="5" height="44" fill="#4a9eff" stroke="none" stroke-width="1" rx="0"/>
+<text x="40" y="210" fill="#e6e9ef" font-size="13" text-anchor="start" font-weight="bold">OLED 模块</text>
+<text x="200" y="210" fill="#ffd166" font-size="13" text-anchor="start" font-weight="bold">J2</text>
+<text x="300" y="210" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="normal">1=3V3 2=SCL 3=SDA 4=GND</text>
+<text x="640" y="210" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="normal">0.96&quot; SSD1306（弯针）</text>
+<text x="900" y="210" fill="#8b9bb4" font-size="11" text-anchor="start" font-weight="normal">弯针版！直针 11.5mm 会顶到 PCB</text>
+<rect x="30" y="236" width="1440" height="44" fill="#16181d" stroke="#2a2f3a" stroke-width="1" rx="0"/>
+<rect x="30" y="236" width="5" height="44" fill="#ff9f43" stroke="none" stroke-width="1" rx="0"/>
+<text x="40" y="254" fill="#e6e9ef" font-size="13" text-anchor="start" font-weight="bold">燃气/CO2 扩展板</text>
+<text x="200" y="254" fill="#ffd166" font-size="13" text-anchor="start" font-weight="bold">J3</text>
+<text x="300" y="254" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="normal">见下方 ③ 详解</text>
+<text x="640" y="254" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="normal">exp_gas / exp_co2</text>
+<text x="900" y="254" fill="#8b9bb4" font-size="11" text-anchor="start" font-weight="normal">两块板共用 J3，靠堵孔防呆</text>
+<rect x="30" y="280" width="1440" height="44" fill="#16181d" stroke="#2a2f3a" stroke-width="1" rx="0"/>
+<rect x="30" y="280" width="5" height="44" fill="#7bed9f" stroke="none" stroke-width="1" rx="0"/>
+<text x="40" y="298" fill="#e6e9ef" font-size="13" text-anchor="start" font-weight="bold">水位电极</text>
+<text x="200" y="298" fill="#ffd166" font-size="13" text-anchor="start" font-weight="bold">J4</text>
+<text x="300" y="298" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="normal">1=GND 2=GPIO0</text>
+<text x="640" y="298" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="normal">两根不锈钢丝/镀金排针</text>
+<text x="900" y="298" fill="#8b9bb4" font-size="11" text-anchor="start" font-weight="normal">间距 5-10mm；不要用铜线（会电解）</text>
+<rect x="30" y="324" width="1440" height="44" fill="#16181d" stroke="#2a2f3a" stroke-width="1" rx="0"/>
+<rect x="30" y="324" width="5" height="44" fill="#2ed573" stroke="none" stroke-width="1" rx="0"/>
+<text x="40" y="342" fill="#e6e9ef" font-size="13" text-anchor="start" font-weight="bold">SW1 翻页</text>
+<text x="200" y="342" fill="#ffd166" font-size="13" text-anchor="start" font-weight="bold">板载</text>
+<text x="300" y="342" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="normal">GPIO0 → GND</text>
+<text x="640" y="342" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="normal">板载按键</text>
+<text x="900" y="342" fill="#8b9bb4" font-size="11" text-anchor="start" font-weight="normal">短按翻页</text>
+<rect x="30" y="368" width="1440" height="44" fill="#16181d" stroke="#2a2f3a" stroke-width="1" rx="0"/>
+<rect x="30" y="368" width="5" height="44" fill="#2ed573" stroke="none" stroke-width="1" rx="0"/>
+<text x="40" y="386" fill="#e6e9ef" font-size="13" text-anchor="start" font-weight="bold">SW2 配网</text>
+<text x="200" y="386" fill="#ffd166" font-size="13" text-anchor="start" font-weight="bold">板载</text>
+<text x="300" y="386" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="normal">GPIO1 → GND</text>
+<text x="640" y="386" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="normal">板载按键</text>
+<text x="900" y="386" fill="#8b9bb4" font-size="11" text-anchor="start" font-weight="normal">长按 5s 清 WiFi 重新配网</text>
+<text x="30" y="442" fill="#ffd166" font-size="17" text-anchor="start" font-weight="bold">② J2（OLED 排母）引脚顺序 —— 最容易插反</text>
+<rect x="60" y="464" width="420" height="90" fill="#0d3b2a" stroke="#2f8f5f" stroke-width="1.5" rx="4"/>
+<text x="270" y="484" fill="#e6e9ef" font-size="12" text-anchor="middle" font-weight="normal">J2  PZ254V-12-4P（俯视，Pin1 在左）</text>
+<rect x="78" y="504" width="44" height="34" fill="#2a2f3a" stroke="#ff9f43" stroke-width="1.5" rx="3"/>
+<text x="100" y="519" fill="#8b9bb4" font-size="10" text-anchor="middle" font-weight="normal">1</text>
+<text x="100" y="534" fill="#ff9f43" font-size="12" text-anchor="middle" font-weight="bold">3V3</text>
+<rect x="173" y="504" width="44" height="34" fill="#2a2f3a" stroke="#5fd3ff" stroke-width="1.5" rx="3"/>
+<text x="195" y="519" fill="#8b9bb4" font-size="10" text-anchor="middle" font-weight="normal">2</text>
+<text x="195" y="534" fill="#5fd3ff" font-size="12" text-anchor="middle" font-weight="bold">SCL</text>
+<rect x="268" y="504" width="44" height="34" fill="#2a2f3a" stroke="#4a9eff" stroke-width="1.5" rx="3"/>
+<text x="290" y="519" fill="#8b9bb4" font-size="10" text-anchor="middle" font-weight="normal">3</text>
+<text x="290" y="534" fill="#4a9eff" font-size="12" text-anchor="middle" font-weight="bold">SDA</text>
+<rect x="363" y="504" width="44" height="34" fill="#2a2f3a" stroke="#8b9bb4" stroke-width="1.5" rx="3"/>
+<text x="385" y="519" fill="#8b9bb4" font-size="10" text-anchor="middle" font-weight="normal">4</text>
+<text x="385" y="534" fill="#8b9bb4" font-size="12" text-anchor="middle" font-weight="bold">GND</text>
+<rect x="76" y="498" width="6" height="6" fill="#ffd166" stroke="none" stroke-width="1" rx="0"/>
+<text x="76" y="494" fill="#ffd166" font-size="9" text-anchor="middle" font-weight="normal">Pin1</text>
+<rect x="510" y="464" width="500" height="90" fill="#1a1d24" stroke="#ff6b6b" stroke-width="1.5" rx="6"/>
+<text x="526" y="488" fill="#ff6b6b" font-size="12" text-anchor="start" font-weight="normal">模块上的丝印顺序也是 1=GND 2=VCC 3=SCL 4=SDA</text>
+<text x="526" y="510" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="normal">注意：我们的板子是 1=3V3 2=SCL 3=SDA 4=GND</text>
+<text x="526" y="532" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="normal">所以模块和排母的 Pin1 要对齐，不能按丝印直插</text>
+<text x="30" y="584" fill="#ffd166" font-size="17" text-anchor="start" font-weight="bold">③ J3（2×4P 扩展口）引脚 —— 燃气板与 CO2 板共用</text>
+<rect x="60" y="606" width="420" height="120" fill="#0d3b2a" stroke="#2f8f5f" stroke-width="1.5" rx="4"/>
+<text x="270" y="626" fill="#e6e9ef" font-size="12" text-anchor="middle" font-weight="normal">J3  2.54-2*4（俯视）</text>
+<rect x="98" y="641" width="44" height="30" fill="#2a2f3a" stroke="#ff6b6b" stroke-width="1.5" rx="3"/>
+<text x="120" y="653" fill="#8b9bb4" font-size="10" text-anchor="middle" font-weight="normal">1</text>
+<text x="120" y="667" fill="#ff6b6b" font-size="11" text-anchor="middle" font-weight="bold">VBUS</text>
+<rect x="193" y="641" width="44" height="30" fill="#2a2f3a" stroke="#ff9f43" stroke-width="1.5" rx="3"/>
+<text x="215" y="653" fill="#8b9bb4" font-size="10" text-anchor="middle" font-weight="normal">2</text>
+<text x="215" y="667" fill="#ff9f43" font-size="11" text-anchor="middle" font-weight="bold">3V3</text>
+<rect x="288" y="641" width="44" height="30" fill="#2a2f3a" stroke="#8b9bb4" stroke-width="1.5" rx="3"/>
+<text x="310" y="653" fill="#8b9bb4" font-size="10" text-anchor="middle" font-weight="normal">3</text>
+<text x="310" y="667" fill="#8b9bb4" font-size="11" text-anchor="middle" font-weight="bold">GND</text>
+<rect x="383" y="641" width="44" height="30" fill="#2a2f3a" stroke="#8b9bb4" stroke-width="1.5" rx="3"/>
+<text x="405" y="653" fill="#8b9bb4" font-size="10" text-anchor="middle" font-weight="normal">4</text>
+<text x="405" y="667" fill="#8b9bb4" font-size="11" text-anchor="middle" font-weight="bold">GND</text>
+<rect x="98" y="683" width="44" height="30" fill="#2a2f3a" stroke="#7bed9f" stroke-width="1.5" rx="3"/>
+<text x="120" y="695" fill="#8b9bb4" font-size="10" text-anchor="middle" font-weight="normal">5</text>
+<text x="120" y="709" fill="#7bed9f" font-size="11" text-anchor="middle" font-weight="bold">GPIO0</text>
+<rect x="193" y="683" width="44" height="30" fill="#2a2f3a" stroke="#2ed573" stroke-width="1.5" rx="3"/>
+<text x="215" y="695" fill="#8b9bb4" font-size="10" text-anchor="middle" font-weight="normal">6</text>
+<text x="215" y="709" fill="#2ed573" font-size="11" text-anchor="middle" font-weight="bold">GPIO1</text>
+<rect x="288" y="683" width="44" height="30" fill="#2a2f3a" stroke="#4a9eff" stroke-width="1.5" rx="3"/>
+<text x="310" y="695" fill="#8b9bb4" font-size="10" text-anchor="middle" font-weight="normal">7</text>
+<text x="310" y="709" fill="#4a9eff" font-size="11" text-anchor="middle" font-weight="bold">SDA</text>
+<rect x="383" y="683" width="44" height="30" fill="#2a2f3a" stroke="#5fd3ff" stroke-width="1.5" rx="3"/>
+<text x="405" y="695" fill="#8b9bb4" font-size="10" text-anchor="middle" font-weight="normal">8</text>
+<text x="405" y="709" fill="#5fd3ff" font-size="11" text-anchor="middle" font-weight="bold">SCL</text>
+<text x="80" y="648" fill="#ffd166" font-size="9" text-anchor="start" font-weight="normal">Pin1</text>
+<rect x="510" y="606" width="500" height="120" fill="#1a1d24" stroke="#ff6b6b" stroke-width="1.5" rx="6"/>
+<text x="526" y="634" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="bold">燃气板 GAS 用：</text>
+<text x="640" y="634" fill="#ff9f43" font-size="12" text-anchor="start" font-weight="normal">Pin1(VBUS)  Pin5(ADC)  Pin6(MOS)</text>
+<text x="526" y="659" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="bold">CO2 板 用：</text>
+<text x="640" y="659" fill="#5fd3ff" font-size="12" text-anchor="start" font-weight="normal">Pin2(3V3)  Pin7(SDA)  Pin8(SCL)</text>
+<text x="526" y="684" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="bold">防呆：</text>
+<text x="640" y="684" fill="#ff6b6b" font-size="12" text-anchor="start" font-weight="normal">燃气板堵 Pin7；CO2 板堵 Pin1/5/6</text>
+<text x="526" y="709" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="bold">插错不会烧：</text>
+<text x="640" y="709" fill="#8b9bb4" font-size="12" text-anchor="start" font-weight="normal">都是 5V/3.3V 相邻，但读数不对</text>
+<text x="30" y="756" fill="#ffd166" font-size="17" text-anchor="start" font-weight="bold">④ 外壳开孔对照（打好的外壳上的孔）</text>
+<rect x="30" y="778" width="1440" height="30" fill="#1a1d24" stroke="#3a3f4a" stroke-width="1" rx="0"/>
+<text x="40" y="798" fill="#6ccfff" font-size="13" text-anchor="start" font-weight="bold">开孔</text>
+<text x="240" y="798" fill="#6ccfff" font-size="13" text-anchor="start" font-weight="bold">位置</text>
+<text x="560" y="798" fill="#6ccfff" font-size="13" text-anchor="start" font-weight="bold">尺寸</text>
+<text x="820" y="798" fill="#6ccfff" font-size="13" text-anchor="start" font-weight="bold">对应元件</text>
+<rect x="30" y="808" width="1440" height="32" fill="#16181d" stroke="#2a2f3a" stroke-width="1" rx="0"/>
+<text x="40" y="829" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="bold">USB-C</text>
+<text x="240" y="829" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="normal">底壳右侧面靠后</text>
+<text x="560" y="829" fill="#ffd166" font-size="12" text-anchor="start" font-weight="normal">9.6 × 3.8 mm</text>
+<text x="820" y="829" fill="#8b9bb4" font-size="12" text-anchor="start" font-weight="normal">J1 位置</text>
+<rect x="30" y="840" width="1440" height="32" fill="#16181d" stroke="#2a2f3a" stroke-width="1" rx="0"/>
+<text x="40" y="861" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="bold">按键孔</text>
+<text x="240" y="861" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="normal">底壳右侧面</text>
+<text x="560" y="861" fill="#ffd166" font-size="12" text-anchor="start" font-weight="normal">Ø3.6 × 2 个</text>
+<text x="820" y="861" fill="#8b9bb4" font-size="12" text-anchor="start" font-weight="normal">SW1/SW2 位置，间距 4mm</text>
+<rect x="30" y="872" width="1440" height="32" fill="#16181d" stroke="#2a2f3a" stroke-width="1" rx="0"/>
+<text x="40" y="893" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="bold">屏幕窗</text>
+<text x="240" y="893" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="normal">顶盖中央</text>
+<text x="560" y="893" fill="#ffd166" font-size="12" text-anchor="start" font-weight="normal">26.0 × 19.0 mm</text>
+<text x="820" y="893" fill="#8b9bb4" font-size="12" text-anchor="start" font-weight="normal">OLED 玻璃尺寸</text>
+<rect x="30" y="904" width="1440" height="32" fill="#16181d" stroke="#2a2f3a" stroke-width="1" rx="0"/>
+<text x="40" y="925" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="bold">进气孔</text>
+<text x="240" y="925" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="normal">顶盖右侧</text>
+<text x="560" y="925" fill="#ffd166" font-size="12" text-anchor="start" font-weight="normal">Ø2 × 10 个</text>
+<text x="820" y="925" fill="#8b9bb4" font-size="12" text-anchor="start" font-weight="normal">正对 U2/U3</text>
+<rect x="30" y="936" width="1440" height="32" fill="#16181d" stroke="#2a2f3a" stroke-width="1" rx="0"/>
+<text x="40" y="957" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="bold">对流狭缝</text>
+<text x="240" y="957" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="normal">底壳后侧</text>
+<text x="560" y="957" fill="#ffd166" font-size="12" text-anchor="start" font-weight="normal">16 × 2.4 mm × 2 条</text>
+<text x="820" y="957" fill="#8b9bb4" font-size="12" text-anchor="start" font-weight="normal">与进气孔形成穿堂风</text>
+<rect x="30" y="968" width="1440" height="32" fill="#16181d" stroke="#2a2f3a" stroke-width="1" rx="0"/>
+<text x="40" y="989" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="bold">磁铁槽</text>
+<text x="240" y="989" fill="#e6e9ef" font-size="12" text-anchor="start" font-weight="normal">底壳背面</text>
+<text x="560" y="989" fill="#ffd166" font-size="12" text-anchor="start" font-weight="normal">Ø6.2 × 2.2 × 4 个</text>
+<text x="820" y="989" fill="#8b9bb4" font-size="12" text-anchor="start" font-weight="normal">Ø6×2 钕磁铁</text>
+<rect x="30" y="1024" width="1440" height="96" fill="#1a1d24" stroke="#ff6b6b" stroke-width="1.5" rx="6"/>
+<text x="46" y="1048" fill="#ff6b6b" font-size="14" text-anchor="start" font-weight="bold">⑤ 装配顺序（5 分钟）</text>
+<text x="46" y="1070" fill="#e6e9ef" font-size="11" text-anchor="start" font-weight="normal">1. PCB 落入底壳 4 个螺柱，螺丝从背面沉头孔拧入（正面看不到螺丝）</text>
+<text x="46" y="1087" fill="#e6e9ef" font-size="11" text-anchor="start" font-weight="normal">2. OLED 模块插 J2（弯针朝侧面），Pin1 对齐丝印方点</text>
+<text x="46" y="1104" fill="#e6e9ef" font-size="11" text-anchor="start" font-weight="normal">3. 顶盖凸缘对准底壳台阶压下，屏幕窗对齐 OLED</text>
+<text x="46" y="1121" fill="#e6e9ef" font-size="11" text-anchor="start" font-weight="normal">4. 4 个磁铁压进背面槽；墙上贴金属片或直接吸铁质表面</text>
+</svg>

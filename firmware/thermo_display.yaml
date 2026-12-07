@@ -1,0 +1,210 @@
+# ============================================================================
+#  Thermo · 带屏温湿度计（独立产品）
+#
+#  与 EnvMon 的区别：
+#    · 只测温湿度（没有 VOC）
+#    · 板框更小 50x32mm（EnvMon 是 61x55）
+#    · 成本更低 ¥21.13/套（EnvMon ¥31.22/套）
+#
+#  传感器：SHT40（±0.2C / ±1.8%RH）
+#  显示  ：0.96" OLED 128x64
+#  云端  ：巴法云 → 米家（004 温湿度）
+#
+#  编译： esphome run firmware/thermo_display.yaml
+# ============================================================================
+
+substitutions:
+  device_name: thermo-d
+  friendly_name: "Thermo 带屏版"
+  bemfa_topic_env: "envmon004"
+  bemfa_topic_voc: "thermo"
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+    version: recommended
+
+logger:
+  level: INFO
+  hardware_uart: USB_SERIAL_JTAG
+
+ota:
+  - platform: esphome
+
+api:
+  encryption:
+    key: !secret api_key
+
+web_server:
+  port: 80
+  version: 3
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "EnvMon-Setup"
+    password: "envmon123"
+  power_save_mode: light
+
+captive_portal:
+
+i2c:
+  sda: GPIO4
+  scl: GPIO5
+  frequency: 100kHz
+  scan: true
+
+# 无屏版不显示时间，但 SNTP 要跑（云端数据时间戳需要）
+time:
+  - platform: sntp
+    id: sntp_time
+    timezone: Asia/Shanghai
+    servers:
+      - ntp.aliyun.com
+      - cn.pool.ntp.org
+      - 0.pool.ntp.org
+
+sensor:
+  - platform: sht4x
+    temperature:
+      name: "T 温度"
+      id: temp
+      accuracy_decimals: 2
+      filters:
+        - sliding_window_moving_average:
+            window_size: 5
+            send_every: 1
+    humidity:
+      name: "H 湿度"
+      id: humi
+      accuracy_decimals: 1
+      filters:
+        - sliding_window_moving_average:
+            window_size: 5
+            send_every: 1
+    precision: High
+    update_interval: 10s
+
+  - platform: wifi_signal
+    name: "WiFi Signal"
+    update_interval: 60s
+  - platform: uptime
+    name: "Uptime"
+    update_interval: 60s
+
+
+font:
+  - file: "gfonts://Roboto"
+    id: font_time
+    size: 22
+  - file: "gfonts://Roboto"
+    id: font_label
+    size: 10
+  - file: "gfonts://Roboto"
+    id: font_big
+    size: 28
+
+display:
+  - platform: ssd1306_i2c
+    model: "SSD1306 128x64"
+    address: 0x3C
+    update_interval: 1s
+    lambda: |-
+      char buf[24];
+      auto now = id(sntp_time).now();
+      if (now.is_valid()) {
+        snprintf(buf, sizeof(buf), "%02d:%02d:%02d",
+                 now.hour, now.minute, now.second);
+      } else {
+        snprintf(buf, sizeof(buf), "--:--:--");
+      }
+      it.printf(0, 0, id(font_time), "%s", buf);
+      if (now.is_valid()) {
+        snprintf(buf, sizeof(buf), "%02d/%02d", now.month, now.day_of_month);
+      } else {
+        snprintf(buf, sizeof(buf), "--/--");
+      }
+      it.printf(92, 2, id(font_label), "%s", buf);
+      it.line(0, 24, 127, 24);
+
+      // 大字温度
+      if (id(temp).has_state()) {
+        it.printf(0, 28, id(font_big), "%.1f", id(temp).state);
+        it.printf(70, 40, id(font_label), "C");
+      } else {
+        it.printf(0, 28, id(font_big), "--.-");
+      }
+      // 湿度
+      if (id(humi).has_state()) {
+        it.printf(86, 28, id(font_label), "%.0f%%RH", id(humi).state);
+        int w = (int)(id(humi).state * 0.4f);
+        if (w < 0) w = 0;
+        if (w > 40) w = 40;
+        it.rectangle(86, 40, 42, 6);
+        it.filled_rectangle(87, 41, w, 4);
+      }
+      it.printf(0, 56, id(font_label), "%s",
+                id(sntp_time).now().is_valid() ? "WiFi OK" : "WiFi ...");
+
+mqtt:
+  broker: bemfa.com
+  port: 9501
+  client_id: !secret bemfa_uid
+  username: ""
+  password: ""
+  discovery: false
+  topic_prefix: "${device_name}"
+  on_connect:
+    - logger.log: "Bemfa MQTT connected"
+
+interval:
+  - interval: 60s
+    then:
+      - if:
+          condition:
+            lambda: return id(temp).has_state() && id(humi).has_state();
+          then:
+            - mqtt.publish:
+                topic: "${bemfa_topic_env}/up"
+                payload: !lambda |-
+                  char buf[32];
+                  snprintf(buf, sizeof(buf), "#%.1f#%.0f",
+                           id(temp).state, id(humi).state);
+                  return std::string(buf);
+                qos: 0
+                retain: false
+
+
+status_led:
+  pin:
+    number: GPIO6
+    inverted: false
+
+binary_sensor:
+  - platform: gpio
+    pin:
+      number: GPIO1
+      mode: INPUT_PULLUP
+      inverted: true
+    name: "配网按键"
+    filters:
+      - delayed_on: 50ms
+    on_multi_click:
+      - timing:
+          - ON for at least 5s
+        then:
+          - logger.log: "Factory reset"
+          - button.press: factory_reset_btn
+
+button:
+  - platform: factory_reset
+    id: factory_reset_btn
+    name: "恢复出厂"
+  - platform: restart
+    name: "重启"

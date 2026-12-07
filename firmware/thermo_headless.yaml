@@ -1,0 +1,151 @@
+# ============================================================================
+#  Thermo · 无屏温湿度计（独立产品）
+#
+#  最便宜的版本：只测温湿度，靠 LED + 网页 + 米家看数据。
+#  板框 30x26mm（比带屏版 50x32 更小，因为不焊 OLED）。
+#  成本约 ¥21.13/套（与带屏版同板，区别只是不焊 J2 和 OLED）。
+#
+#  编译： esphome run firmware/thermo_headless.yaml
+# ============================================================================
+
+substitutions:
+  device_name: thermo-h
+  friendly_name: "Thermo 无屏版"
+  bemfa_topic_env: "envmon004"
+  bemfa_topic_voc: "thermo"
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+    version: recommended
+
+logger:
+  level: INFO
+  hardware_uart: USB_SERIAL_JTAG
+
+ota:
+  - platform: esphome
+
+api:
+  encryption:
+    key: !secret api_key
+
+web_server:
+  port: 80
+  version: 3
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "EnvMon-Setup"
+    password: "envmon123"
+  power_save_mode: light
+
+captive_portal:
+
+i2c:
+  sda: GPIO4
+  scl: GPIO5
+  frequency: 100kHz
+  scan: true
+
+# 无屏版不显示时间，但 SNTP 要跑（云端数据时间戳需要）
+time:
+  - platform: sntp
+    id: sntp_time
+    timezone: Asia/Shanghai
+    servers:
+      - ntp.aliyun.com
+      - cn.pool.ntp.org
+      - 0.pool.ntp.org
+
+sensor:
+  - platform: sht4x
+    temperature:
+      name: "T 温度"
+      id: temp
+      accuracy_decimals: 2
+      filters:
+        - sliding_window_moving_average:
+            window_size: 5
+            send_every: 1
+    humidity:
+      name: "H 湿度"
+      id: humi
+      accuracy_decimals: 1
+      filters:
+        - sliding_window_moving_average:
+            window_size: 5
+            send_every: 1
+    precision: High
+    update_interval: 10s
+
+  - platform: wifi_signal
+    name: "WiFi Signal"
+    update_interval: 60s
+  - platform: uptime
+    name: "Uptime"
+    update_interval: 60s
+
+mqtt:
+  broker: bemfa.com
+  port: 9501
+  client_id: !secret bemfa_uid
+  username: ""
+  password: ""
+  discovery: false
+  topic_prefix: "${device_name}"
+  on_connect:
+    - logger.log: "Bemfa MQTT connected"
+
+interval:
+  - interval: 60s
+    then:
+      - if:
+          condition:
+            lambda: return id(temp).has_state() && id(humi).has_state();
+          then:
+            - mqtt.publish:
+                topic: "${bemfa_topic_env}/up"
+                payload: !lambda |-
+                  char buf[32];
+                  snprintf(buf, sizeof(buf), "#%.1f#%.0f",
+                           id(temp).state, id(humi).state);
+                  return std::string(buf);
+                qos: 0
+                retain: false
+
+
+status_led:
+  pin:
+    number: GPIO6
+    inverted: false
+
+binary_sensor:
+  - platform: gpio
+    pin:
+      number: GPIO1
+      mode: INPUT_PULLUP
+      inverted: true
+    name: "配网按键"
+    filters:
+      - delayed_on: 50ms
+    on_multi_click:
+      - timing:
+          - ON for at least 5s
+        then:
+          - logger.log: "Factory reset"
+          - button.press: factory_reset_btn
+
+button:
+  - platform: factory_reset
+    id: factory_reset_btn
+    name: "恢复出厂"
+  - platform: restart
+    name: "重启"

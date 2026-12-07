@@ -84,7 +84,7 @@ def check_bom_online():
            "smtGood/selectSmtComponentList")
     # 四档 BOM 全部核对，合并去重编号
     rows = []
-    tiers = ["base", "gas", "co2", "water"]
+    tiers = ["base", "gas", "co2", "thermo", "water"]
     for tk in tiers:
         csv_path = os.path.join(BOM, f"BOM_JLC_{tk}.csv")
         if not os.path.exists(csv_path):
@@ -155,7 +155,9 @@ def check_pins():
     pinmap = open(os.path.join(ROOT, "hardware", "pinmap.md"),
                   encoding="utf-8").read()
     used = {}
-    for y in ("display.yaml", "headless.yaml", "gas.yaml", "water.yaml", "co2.yaml"):
+    FW_LIST = ("display.yaml", "headless.yaml", "gas.yaml", "water.yaml",
+           "co2.yaml", "thermo_display.yaml", "thermo_headless.yaml")
+    for y in FW_LIST:
         t = open(os.path.join(FW, y), encoding="utf-8").read()
         for m in re.finditer(r"(sda|scl|number):\s*GPIO(\d+)", t):
             used.setdefault(m.group(2), set()).add(y)
@@ -183,7 +185,9 @@ def check_pins():
 
     # bootstrapping 引脚不能在 YAML 里用作普通 IO
     for bad_pin in ("8", "9"):
-        for y in ("display.yaml", "headless.yaml", "gas.yaml", "water.yaml", "co2.yaml"):
+        FW_LIST = ("display.yaml", "headless.yaml", "gas.yaml", "water.yaml",
+           "co2.yaml", "thermo_display.yaml", "thermo_headless.yaml")
+    for y in FW_LIST:
             t = open(os.path.join(FW, y), encoding="utf-8").read()
             if f"GPIO{bad_pin}" in t:
                 bad(f"{y} 用了 strapping 引脚 GPIO{bad_pin}，会导致启动异常")
@@ -260,7 +264,9 @@ def check_docs():
     if os.path.isdir(build):
         ok("找到本地构建目录")
     # firmware 四个版本
-    for y in ("display.yaml", "headless.yaml", "gas.yaml", "water.yaml", "co2.yaml"):
+    FW_LIST = ("display.yaml", "headless.yaml", "gas.yaml", "water.yaml",
+           "co2.yaml", "thermo_display.yaml", "thermo_headless.yaml")
+    for y in FW_LIST:
         if not os.path.exists(os.path.join(FW, y)):
             bad(f"缺少固件 {y}")
         else:

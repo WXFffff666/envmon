@@ -15,11 +15,11 @@
       "file": "A_cover_oled.stl",
       "bbox_mm": [
         65.7,
-        45.7,
+        59.7,
         3.8
       ],
-      "volume_mm3": 4730.6,
-      "est_material_g": 2.1,
+      "volume_mm3": 6588.1,
+      "est_material_g": 2.9,
       "watertight": true,
       "overhang_mm2": 306.0,
       "orientation": "外表面（光滑面）贴热床",
@@ -31,13 +31,13 @@
       "file": "A_shell_bottom.stl",
       "bbox_mm": [
         65.7,
-        45.7,
+        59.7,
         19.0
       ],
-      "volume_mm3": 12635.8,
-      "est_material_g": 5.6,
+      "volume_mm3": 15407.8,
+      "est_material_g": 6.8,
       "watertight": true,
-      "overhang_mm2": 278.1,
+      "overhang_mm2": 284.9,
       "orientation": "底面贴热床",
       "rotate": "无需旋转",
       "supports": "需要（USB 与按键开孔处悬空）",
@@ -47,11 +47,11 @@
       "file": "B_cover_grille.stl",
       "bbox_mm": [
         65.7,
-        45.7,
+        59.7,
         2.75
       ],
-      "volume_mm3": 5805.8,
-      "est_material_g": 2.6,
+      "volume_mm3": 7663.2,
+      "est_material_g": 3.4,
       "watertight": true,
       "overhang_mm2": 0.0,
       "orientation": "外表面贴热床",
@@ -63,11 +63,11 @@
       "file": "B_shell_bottom.stl",
       "bbox_mm": [
         65.7,
-        45.7,
+        59.7,
         19.0
       ],
-      "volume_mm3": 12694.4,
-      "est_material_g": 5.6,
+      "volume_mm3": 15475.9,
+      "est_material_g": 6.9,
       "watertight": true,
       "overhang_mm2": 271.3,
       "orientation": "底面贴热床",
@@ -79,7 +79,7 @@
       "file": "feet_x4.stl",
       "bbox_mm": [
         60.7,
-        40.7,
+        54.7,
         1.2
       ],
       "volume_mm3": 135.5,
@@ -95,17 +95,81 @@
       "file": "panel_acrylic.stl",
       "bbox_mm": [
         65.1,
-        45.1,
+        59.1,
         1.0
       ],
-      "volume_mm3": 2276.6,
-      "est_material_g": 1.0,
+      "volume_mm3": 3188.0,
+      "est_material_g": 1.4,
       "watertight": true,
       "overhang_mm2": 0.0,
       "orientation": "背面贴热床",
       "rotate": "无需旋转",
       "supports": "不需要",
       "notes": "这个件是给嘉立创面板定制做参考用的，不是 3D 打印件。真实下单请上传 DXF/AI 图纸到 szlcmb.com，¥20 起"
+    },
+    {
+      "file": "thermo_d_cover.stl",
+      "bbox_mm": [
+        54.7,
+        36.7,
+        3.8
+      ],
+      "volume_mm3": 2741.4,
+      "est_material_g": 1.2,
+      "watertight": true,
+      "overhang_mm2": 306.0,
+      "orientation": "外表面贴热床",
+      "rotate": "已翻面，无需再转",
+      "supports": "不需要（凸缘朝上）",
+      "notes": "26x19 屏幕窗，OLED 从背面压入卡位柱"
+    },
+    {
+      "file": "thermo_d_shell.stl",
+      "bbox_mm": [
+        54.7,
+        36.7,
+        19.0
+      ],
+      "volume_mm3": 9356.3,
+      "est_material_g": 4.2,
+      "watertight": true,
+      "overhang_mm2": 269.0,
+      "orientation": "底面贴热床",
+      "rotate": "无需旋转",
+      "supports": "需要（USB/按键孔 + 磁铁凸台）",
+      "notes": "板框 50x32，磁铁槽在腔内要清支撑"
+    },
+    {
+      "file": "thermo_h_cover.stl",
+      "bbox_mm": [
+        34.7,
+        30.7,
+        2.75
+      ],
+      "volume_mm3": 1871.2,
+      "est_material_g": 0.8,
+      "watertight": true,
+      "overhang_mm2": 0.0,
+      "orientation": "外表面贴热床",
+      "rotate": "已翻面，无需再转",
+      "supports": "不需要",
+      "notes": "进气格栅，无屏幕"
+    },
+    {
+      "file": "thermo_h_shell.stl",
+      "bbox_mm": [
+        42.2,
+        30.7,
+        19.0
+      ],
+      "volume_mm3": 5761.1,
+      "est_material_g": 2.6,
+      "watertight": true,
+      "overhang_mm2": 370.0,
+      "orientation": "底面贴热床",
+      "rotate": "无需旋转",
+      "supports": "需要（USB/按键孔 + 磁铁凸台）",
+      "notes": "板框 30x26，最小的一款"
     }
   ],
   "bundles": [
@@ -125,6 +189,18 @@
       "file": "envmon_B_headless.zip",
       "plan": "B_headless",
       "title": "无屏版整套（底壳 + 格栅顶盖 + 脚垫）",
+      "count": 3
+    },
+    {
+      "file": "envmon_thermo_display.zip",
+      "plan": "thermo_display",
+      "title": "温湿度计带屏版（底壳 + OLED 顶盖 + 脚垫）",
+      "count": 3
+    },
+    {
+      "file": "envmon_thermo_headless.zip",
+      "plan": "thermo_headless",
+      "title": "温湿度计无屏版（底壳 + 格栅顶盖 + 脚垫）",
       "count": 3
     },
     {

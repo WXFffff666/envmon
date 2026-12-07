@@ -18,10 +18,32 @@ if os.path.isdir(DEPS) and DEPS not in sys.path:
 import ezdxf
 from ezdxf.enums import TextEntityAlignment
 
-W, H, R = 61.0, 41.0, 2.0
-HOLES = [(2.5, 2.5), (58.5, 2.5), (2.5, 38.5), (58.5, 38.5)]
+# 板框定义：EnvMon（61x55）+ Thermo 带屏（50x32）+ Thermo 无屏（30x26）
+# 尺寸依据见 hardware/make_pcb.py 的布局自检：
+#   EnvMon 61x55 —— OLED 模块 27.3mm + U1 16.6mm 必须能并排放
+#   Thermo 50x32 —— OLED 27.3 + U1 16.6 + 边距 3 = 46.9 < 50
+#   Thermo 无屏 30x26 —— 不焊 OLED，只需 U1 + SHT40 + USB-C
+BOARDS = {
+    "board_outline.dxf": {
+        "w": 61.0, "h": 55.0, "r": 2.0,
+        "holes": [(2.5, 2.5), (58.5, 2.5), (2.5, 52.5), (58.5, 52.5)],
+        "keepout": [(0.0, 7.0), (5.0, 7.0), (5.0, 21.0), (0.0, 21.0)],
+        "label": "EnvMon 61 x 55 mm",
+    },
+    "thermo_display_outline.dxf": {
+        "w": 50.0, "h": 32.0, "r": 2.0,
+        "holes": [(2.5, 2.5), (47.5, 2.5), (2.5, 29.5), (47.5, 29.5)],
+        "keepout": [(0.0, 3.0), (5.0, 3.0), (5.0, 17.0), (0.0, 17.0)],
+        "label": "Thermo 50 x 32 mm (with OLED)",
+    },
+    "thermo_headless_outline.dxf": {
+        "w": 30.0, "h": 26.0, "r": 2.0,
+        "holes": [(2.5, 2.5), (27.5, 2.5), (2.5, 23.5), (27.5, 23.5)],
+        "keepout": [(0.0, 3.0), (5.0, 3.0), (5.0, 17.0), (0.0, 17.0)],
+        "label": "Thermo 30 x 26 mm (no OLED)",
+    },
+}
 HOLE_R = 1.6
-KEEP_OUT = [(9.0, 33.5), (36.0, 33.5), (36.0, 41.0), (9.0, 41.0)]
 
 
 def rounded_outline(w, h, r, seg=20):
@@ -59,29 +81,32 @@ def new_doc():
     return doc
 
 
-def build_outline(path):
+def build_outline(path, spec):
+    w, h, r = spec["w"], spec["h"], spec["r"]
+    holes, keepout = spec["holes"], spec["keepout"]
     doc = new_doc()
     msp = doc.modelspace()
-    pts = rounded_outline(W, H, R)
+    pts = rounded_outline(w, h, r)
     msp.add_lwpolyline(pts, close=True, dxfattribs={"layer": "BOARD"})
 
-    for cx, cy in HOLES:
+    for cx, cy in holes:
         msp.add_circle((cx, cy), HOLE_R, dxfattribs={"layer": "DRILL"})
         msp.add_line((cx - 0.9, cy), (cx + 0.9, cy), dxfattribs={"layer": "DRILL"})
         msp.add_line((cx, cy - 0.9), (cx, cy + 0.9), dxfattribs={"layer": "DRILL"})
 
-    msp.add_lwpolyline(KEEP_OUT, close=True, dxfattribs={"layer": "KEEPOUT"})
-    msp.add_text("ANTENNA KEEP-OUT: no copper, no parts, 5mm clearance",
-                 height=1.2, dxfattribs={"layer": "NOTE"}).set_placement((9.5, 35.0))
+    msp.add_lwpolyline(keepout, close=True, dxfattribs={"layer": "KEEPOUT"})
+    kx = min(p[0] for p in keepout)
+    ky = sum(p[1] for p in keepout) / len(keepout)
+    msp.add_text("ANTENNA KEEP-OUT 5mm", height=1.0,
+                 dxfattribs={"layer": "NOTE"}).set_placement((kx + 0.3, ky))
 
-    msp.add_text("EnvMon 61 x 41 mm  R2 corners  1.6mm  2-layer",
-                 height=1.2, dxfattribs={"layer": "NOTE"}).set_placement((3.0, 20.0))
+    msp.add_text(spec["label"] + "  R2 corners  1.6mm  2-layer",
+                 height=1.2, dxfattribs={"layer": "NOTE"}).set_placement((3.0, h / 2))
     msp.add_text("Mount holes 4x D3.2, inset 2.5mm",
-                 height=1.2, dxfattribs={"layer": "NOTE"}).set_placement((3.0, 17.5))
+                 height=1.2, dxfattribs={"layer": "NOTE"}).set_placement((3.0, h / 2 - 2.5))
 
     doc.saveas(path)
-    print("  %-22s entities=%d  bbox=%.1fx%.1f"
-          % (os.path.basename(path), len(msp), W, H))
+    return w, h, len(holes)
 
 
 def build_panel(path):
@@ -114,13 +139,13 @@ def verify(path):
 
 
 def main():
-    p1 = os.path.join(HERE, "board_outline.dxf")
-    p2 = os.path.join(HERE, "board_panel.dxf")
     print("building DXF (R2000, mm)")
-    build_outline(p1)
-    build_panel(p2)
-    verify(p1)
-    verify(p2)
+    for fname, spec in BOARDS.items():
+        p = os.path.join(HERE, fname)
+        w, h, nh = build_outline(p, spec)
+        d = ezdxf.readfile(p)
+        n = len(list(d.modelspace()))
+        print(f"  {fname:32s} {w:.0f}x{h:.0f} mm  {nh} holes  {n} entities  OK")
     print("done")
 
 

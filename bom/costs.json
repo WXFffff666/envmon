@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-07 14:12:04",
+  "generated": "2026-12-07 15:24:53",
   "price_source": "jlcpcb SMT component API (live)",
   "smt": {
     "engineering_fee": 50.0,
@@ -27,6 +27,13 @@
       "pcba_5": 126.05,
       "per_unit": 25.21,
       "note": "可选扩展：真 CO2 ppm（STCC4），米家 019 可显示"
+    },
+    "thermo": {
+      "per_board": 5.23,
+      "points": 130,
+      "pcba_5": 105.66,
+      "per_unit": 21.13,
+      "note": "独立产品：只测温湿度，板框 50x32（带屏）/30x26（无屏）"
     },
     "water": {
       "per_board": 0.03,

@@ -55,6 +55,14 @@ REQUIREMENTS = [
      "必须有 co2.yaml + STCC4 BOM + CO2 扩展板 DXF/STL + 成本数据"),
     ("R17", "样板图单独打出来",
      "必须有零件样板图 >= 8 张 + 版本样板图 >= 4 张，且进 zip"),
+    ("R18", "单纯设计一个带屏幕的温湿度计和一个没有带屏幕的温湿度计",
+     "必须有 thermo_display.yaml + thermo_headless.yaml + 两套板框 DXF + 两套外壳 STL"),
+    ("R19", "线路图、电路板图全部画出来，图文结合",
+     "必须有 schematic + pcb_layout + wiring 的 SVG 和 PNG，且含网络表/坐标表"),
+    ("R20", "重新核验成本，单台 + 批量",
+     "COST.md 必须有单台成本表和批量成本表（5/10/20/50/100 片）"),
+    ("R21", "对比大金 BRY88AB151K",
+     "必须有 COMPETITOR.md，含功能对比和买/做建议"),
 ]
 
 results = []
@@ -70,8 +78,9 @@ def read(p):
 
 
 def main():
-    fw = {n: read(os.path.join(FW, n))
-          for n in ("display.yaml", "headless.yaml", "gas.yaml", "water.yaml")
+    FW_ALL = ("display.yaml", "headless.yaml", "gas.yaml", "water.yaml",
+              "co2.yaml", "thermo_display.yaml", "thermo_headless.yaml")
+    fw = {n: read(os.path.join(FW, n)) for n in FW_ALL
           if os.path.exists(os.path.join(FW, n))}
     bom_base = read(os.path.join(BOM, "BOM_JLC_base.csv"))
     bom_gas = read(os.path.join(BOM, "BOM_JLC_gas.csv"))
@@ -81,25 +90,33 @@ def main():
     # R1 温湿度
     has_sht40_bom = "SHT40" in bom_base
     sht_all = all("platform: sht4x" in v for v in fw.values())
-    record("R1", has_sht40_bom and sht_all and len(fw) == 4,
-           f"BOM含SHT40={has_sht40_bom} 四份固件都有sht4x={sht_all} 固件数={len(fw)}")
+    record("R1", has_sht40_bom and sht_all and len(fw) == 7,
+           f"BOM含SHT40={has_sht40_bom} 七份固件都有sht4x={sht_all} 固件数={len(fw)}")
 
     # R2 时钟
     sntp_all = all("platform: sntp" in v for v in fw.values())
-    record("R2", sntp_all, f"四份固件都有 SNTP={sntp_all}")
+    record("R2", sntp_all, f"七份固件都有 SNTP={sntp_all}")
 
     # R3 空气质量
     has_sgp40 = "SGP40" in bom_base
-    sgp_all = all("platform: sgp4x" in v for v in fw.values())
-    record("R3", has_sgp40 and sgp_all, f"BOM含SGP40={has_sgp40} 四份都有sgp4x={sgp_all}")
+    # 温湿度计故意不含 sgp4x（只测温湿度），其余 5 份必须有
+    env_fw = [v for k, v in fw.items() if not k.startswith("thermo")]
+    sgp_all = all("platform: sgp4x" in v for v in env_fw)
+    record("R3", has_sgp40 and sgp_all,
+           f"BOM含SGP40={has_sgp40} EnvMon系5份都有sgp4x={sgp_all}")
 
     # R4 两个版本
     record("R4", "display.yaml" in fw and "headless.yaml" in fw,
            f"display={('display.yaml' in fw)} headless={('headless.yaml' in fw)}")
 
     # R5 无屏不显示时间
-    no_display = "display:" not in fw.get("headless.yaml", "display:")
-    record("R5", no_display, f"headless 无 display 段={no_display}")
+    # 判据：不能有 ssd1306 显示组件。注释里的 "display" 字样不算。
+    def has_display(yaml_text):
+        return "platform: ssd1306_i2c" in yaml_text
+    no_disp = (not has_display(fw.get("headless.yaml", "platform: ssd1306_i2c"))
+               and not has_display(fw.get("thermo_headless.yaml",
+                                          "platform: ssd1306_i2c")))
+    record("R5", no_disp, f"两个无屏版都无 ssd1306 显示组件={no_disp}")
 
     # R6 燃气可选
     base_no_mics = "MICS" not in bom_base.upper()
@@ -183,6 +200,44 @@ def main():
                      any("preview/variants/" in n for n in names)
     record("R17", n_parts >= 8 and n_var >= 4 and in_zip,
            f"零件样板图={n_parts} 版本样板图={n_var} 已进zip={in_zip}")
+
+    # R18 温湿度计
+    th_fw = ("thermo_display.yaml" in fw and "thermo_headless.yaml" in fw
+             and "platform: sht4x" in fw["thermo_display.yaml"])
+    th_dxf = (os.path.exists(os.path.join(ROOT, "hardware",
+                                          "thermo_display_outline.dxf"))
+              and os.path.exists(os.path.join(ROOT, "hardware",
+                                              "thermo_headless_outline.dxf")))
+    th_stl = (os.path.exists(os.path.join(OUT, "thermo_d_shell.stl"))
+              and os.path.exists(os.path.join(OUT, "thermo_h_shell.stl")))
+    record("R18", th_fw and th_dxf and th_stl,
+           f"固件={th_fw} 板框DXF={th_dxf} 外壳STL={th_stl}")
+
+    # R19 图纸
+    hw = os.path.join(ROOT, "hardware", "out")
+    need = ["schematic.svg", "schematic.png", "pcb_layout.svg",
+            "pcb_layout.png", "wiring.svg", "wiring.png",
+            "netlist.json", "placement.csv"]
+    miss = [f for f in need if not os.path.exists(os.path.join(hw, f))]
+    record("R19", not miss,
+           f"图纸齐全={not miss}" + (f" 缺 {miss}" if miss else "（8 个文件）"))
+
+    # R20 成本
+    cost_md = read(os.path.join(ROOT, "docs", "COST.md"))
+    has_single = "单台成本" in cost_md
+    has_batch = "批量成本" in cost_md and "100 片" in cost_md
+    record("R20", has_single and has_batch,
+           f"单台表={has_single} 批量表={has_batch}")
+
+    # R21 竞品
+    comp = os.path.exists(os.path.join(ROOT, "docs", "COMPETITOR.md"))
+    if comp:
+        ct = read(os.path.join(ROOT, "docs", "COMPETITOR.md"))
+        has_cmp = "BRY88AB151K" in ct and "PM2.5" in ct
+    else:
+        has_cmp = False
+    record("R21", comp and has_cmp,
+           f"COMPETITOR.md={comp} 含BRY88AB151K与PM2.5对比={has_cmp}")
 
     # R15 审核
     fits = json.load(open(os.path.join(OUT, "fits.json"), encoding="utf-8"))

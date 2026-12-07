@@ -11,6 +11,24 @@
 
 ---
 
+## 图纸（画板照这个）
+
+| 原理图 | PCB 布局图 |
+|---|---|
+| ![原理图](hardware/out/schematic.png) | ![PCB](hardware/out/pcb_layout.png) |
+
+![接线图](hardware/out/wiring.png)
+
+- **原理图**：22 个网络，含"画板必查 5 项"
+- **PCB 布局图**：31 个元件坐标、41 条走线、天线 Keep-Out、OLED 占位
+- **接线图**：J2/J3 引脚顺序、外壳开孔对照、装配顺序
+- 配套数据：`netlist.json`（网络表）、`placement.csv`（嘉立创 SMT 坐标格式）
+
+> ⚠️ 板框是 **61×55mm**，不是 61×41。0.96" OLED 模块 27.3mm 加上 U1 16.6mm
+> 在 41mm 高的板上放不下（上一版漏算水平重叠，OLED 会压住 U1）。
+
+---
+
 ## 成品效果
 
 | 带屏版 | 上墙效果 |
@@ -42,7 +60,7 @@
 
 ---
 
-## 五个固件版本
+## 七个固件版本
 
 | 文件 | 传感器 | 显示 | GPIO0/1 用途 |
 |---|---|---|---|
@@ -51,9 +69,30 @@
 | `gas.yaml` | + MiCS-5524 | ❌ | **ADC / MOS** |
 | `water.yaml` | + 水位电极 | ❌ | **水位输入** |
 | **`co2.yaml`** | **+ STCC4** | ❌ | 按键（同基础版） |
+| `thermo_display.yaml` | 只 SHT40 | ✅ OLED | 按键 |
+| `thermo_headless.yaml` | 只 SHT40 | ❌ | 按键 |
 
 > ⚠️ **GPIO0/GPIO1 在三个版本里用途不同，固件不能混刷。**
 > 混刷会导致按键失效或燃气/水位不工作。
+
+---
+
+## 温湿度计（独立产品）
+
+只测温湿度，比 EnvMon 便宜 ¥10：
+
+| 项 | 温湿度计 | EnvMon |
+|---|---|---|
+| 传感器 | SHT40 | SHT40 + SGP40 |
+| 板框 | 50×32（带屏）/ 30×26（无屏） | 61×55 |
+| 外壳 | 54.7×36.7 / 34.7×30.7 | 65.7×59.7 |
+| **单套 PCBA** | **¥21.13** | ¥31.22 |
+| VOC | ❌ | ✅ |
+| 扩展口 | ❌ | ✅ |
+
+固件：`thermo_display.yaml` / `thermo_headless.yaml`
+板框：`hardware/thermo_display_outline.dxf` / `thermo_headless_outline.dxf`
+外壳：`enclosure/out/thermo_d_*.stl` / `thermo_h_*.stl`
 
 ---
 
@@ -125,6 +164,16 @@ iot-env-monitor/
 │  ├─ board_outline.dxf      主板框 61×41
 │  ├─ exp_gas.dxf            燃气扩展板框 30×25
 │  ├─ exp_co2.dxf            ★ CO2 扩展板框 20×16
+│  ├─ thermo_display_outline.dxf   温湿度计带屏板框 50×32
+│  ├─ thermo_headless_outline.dxf  温湿度计无屏板框 30×26
+│  ├─ make_schematic.py      ★ 原理图生成（SVG+PNG+网络表）
+│  ├─ make_pcb.py            ★ PCB 布局图生成（SVG+PNG+坐标表）
+│  ├─ make_wiring.py         ★ 接线图生成
+│  ├─ out/schematic.*        原理图
+│  ├─ out/pcb_layout.*       PCB 布局图
+│  ├─ out/wiring.*           接线图
+│  ├─ out/netlist.json       网络表
+│  └─ out/placement.csv      嘉立创 SMT 坐标格式
 │  ├─ out/exp_gas.stl        燃气板 3D 模型
 │  ├─ out/exp_co2.stl        ★ CO2 板 3D 模型
 │  ├─ make_dxf.py / make_expansion_dxf.py
@@ -151,6 +200,7 @@ iot-env-monitor/
 │  ├─ verify_payload.py      米家报文验证
 │  └─ push_via_api.py        校园网走 API 推送
 ├─ docs/
+│  ├─ COMPETITOR.md          ★ 大金 BRY88AB151K 对比 + 买还是做的建议
 │  ├─ ORDER_SOP.md           ★ 一键下单流程
 │  ├─ COST.md                ★ 成本核验 + 被否决方案
 │  ├─ PRINTING.md            3D 打印说明
@@ -249,10 +299,10 @@ ESP32 --MQTT--> bemfa.com:9501 --同步--> 米家「我的 → 其他平台设�
 
 | 检查 | 结果 |
 |---|---|
-| 五份固件 config | ✅ 全过 |
-| 五份固件 compile | ✅ 全过（RAM ≤ 34.1%，Flash ≤ 59.7%） |
+| 七份固件 config | ✅ 全过 |
+| 七份固件 compile | ✅ 全过（RAM ≤ 34.1%，Flash ≤ 59.7%） |
 | 机电配合 | ✅ 15 项全过 |
-| 可打印性 | ✅ 6 个零件全部水密，0 开放边 0 非流形边 |
+| 可打印性 | ✅ 10 个零件全部水密，0 开放边 0 非流形边 |
 | BOM 在线核价 | ✅ 25 个 LCSC 编号全部有库存 |
 | 交付前总检查 | ✅ 26 项全过，0 警告 |
 | **需求评审** | ✅ **17 条需求全部满足** |

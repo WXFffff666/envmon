@@ -29,7 +29,7 @@ OUT = os.path.join(HERE, "out")
 DXF = os.path.join(ROOT, "hardware", "board_outline.dxf")
 
 # 从 STL 生成脚本同步过来的设计参数（单一可信源在 make_case.py）
-PCB_W, PCB_H, PCB_T = 61.0, 41.0, 1.6
+PCB_W, PCB_H, PCB_T = 61.0, 55.0, 1.6
 FIT = 0.35
 WALL = 2.0
 IW, ID_ = PCB_W + 2 * FIT, PCB_H + 2 * FIT
