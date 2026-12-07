@@ -1,0 +1,90 @@
+{
+  "generated": "2026-12-07 09:42:59",
+  "currency": "CNY",
+  "price_source": "jlcpcb SMT component API",
+  "smt_economy": {
+    "engineering_fee": 50.0,
+    "solder_per_point": 0.01,
+    "boards": 5
+  },
+  "tiers": [
+    {
+      "key": "standard",
+      "title": "标准版 · 温湿度 + VOC",
+      "desc": "最便宜的完整方案。温度/湿度/VOC + OLED + 米家",
+      "per_board": 12.81,
+      "points": 150,
+      "pcba_5": 155.55,
+      "per_unit": 31.11,
+      "gas": false,
+      "co2": false
+    },
+    {
+      "key": "gas",
+      "title": "燃气版 · 温湿度 + VOC + 可燃气体",
+      "desc": "加 MiCS-5524，能测 CO / 氢气 / 乙醇 / 可燃气体",
+      "per_board": 19.29,
+      "points": 163,
+      "pcba_5": 188.61,
+      "per_unit": 37.72,
+      "gas": true,
+      "co2": false
+    },
+    {
+      "key": "co2",
+      "title": "CO₂ 版 · 温湿度 + 真 CO2",
+      "desc": "STCC4 NDIR 真 CO₂（ppm），可完整填米家 019 空气质量字段",
+      "per_board": 16.64,
+      "points": 164,
+      "pcba_5": 175.39,
+      "per_unit": 35.08,
+      "gas": false,
+      "co2": true
+    },
+    {
+      "key": "full",
+      "title": "全能版 · 温湿度 + VOC + CO2 + 可燃气体",
+      "desc": "四合一。SHT45 ±0.1℃ + SGP40 VOC + STCC4 CO₂ + MiCS-5524 气体",
+      "per_board": 34.69,
+      "points": 183,
+      "pcba_5": 266.59,
+      "per_unit": 53.32,
+      "gas": true,
+      "co2": true
+    }
+  ],
+  "outbuy": [
+    {
+      "item": "0.96\" SSD1306 OLED I2C 模块（弯针 4P）",
+      "price": 7.0,
+      "note": "带屏版必配"
+    },
+    {
+      "item": "USB-C 5V/1A 电源适配器",
+      "price": 12.0,
+      "note": "整机供电"
+    },
+    {
+      "item": "USB-C 数据线 0.5m",
+      "price": 6.0,
+      "note": "烧录+供电"
+    },
+    {
+      "item": "3D 打印外壳 PETG（每套）",
+      "price": 15.0,
+      "note": "见 enclosure/out/bundles"
+    },
+    {
+      "item": "M2x5 自攻螺丝 4 颗",
+      "price": 3.0,
+      "note": "50 颗一包"
+    }
+  ],
+  "outbuy_total": 43.0,
+  "unavailable": {
+    "MQ-2": "0 库存 (C99296)",
+    "MQ-5": "0 库存 (C99297)",
+    "MQ-135": "0 库存 (C9900192117)",
+    "note": "MQ 系列全部缺货且需 24h 老化手工标定，改用 MiCS-5524"
+  }
+}

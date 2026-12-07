@@ -1,0 +1,170 @@
+# ============================================================================
+#  EnvMon · 无屏版（B 版）
+#
+#  与带屏版共用同一块 PCB，只是不焊 J2 排针座和 OLED 模块。
+#  这份 YAML 去掉 display / font 段，其余完全一致 —— 这样两块板能跑同一套
+#  传感器代码，维护成本最低。
+#
+#  编译：  esphome run firmware/headless.yaml
+# ============================================================================
+
+substitutions:
+  device_name: envmon-co2
+  friendly_name: "EnvMon CO2版"
+  bemfa_topic_env: "envmon004"
+  bemfa_topic_air: "envair019"   # 019 = 空气质量传感器，米家认 co2 字段
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+    version: recommended
+
+logger:
+  level: INFO
+  hardware_uart: USB_SERIAL_JTAG
+
+ota:
+  - platform: esphome
+
+api:
+  encryption:
+    key: !secret api_key
+
+web_server:
+  port: 80
+  version: 3
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "EnvMon-Setup"
+    password: "envmon123"
+  power_save_mode: light
+
+captive_portal:
+
+i2c:
+  sda: GPIO4
+  scl: GPIO5
+  frequency: 100kHz
+  scan: true
+
+time:
+  - platform: sntp
+    id: sntp_time
+    timezone: Asia/Shanghai
+    servers:
+      - ntp.aliyun.com
+      - cn.pool.ntp.org
+      - 0.pool.ntp.org
+
+sensor:
+  - platform: sht4x
+    temperature:
+      name: "T 温度"
+      id: temp
+      accuracy_decimals: 2
+      filters:
+        - sliding_window_moving_average:
+            window_size: 5
+            send_every: 1
+    humidity:
+      name: "H 湿度"
+      id: humi
+      accuracy_decimals: 1
+      filters:
+        - sliding_window_moving_average:
+            window_size: 5
+            send_every: 1
+    precision: High
+    update_interval: 10s
+
+  # --- 真 CO2：STCC4（需扩展板），用主板 SHT40 做温湿度补偿
+  - platform: stcc4
+    co2:
+      name: "CO2"
+      id: co2
+      accuracy_decimals: 0
+    temperature_source: temp
+    humidity_source: humi
+    # 注意：STCC4 连续测量模式不允许设 update_interval，
+    # 传感器自己按固定节奏推数据（约 1Hz）
+
+  - platform: wifi_signal
+    name: "WiFi Signal"
+    update_interval: 60s
+  - platform: uptime
+    name: "Uptime"
+    update_interval: 60s
+
+mqtt:
+  broker: bemfa.com
+  port: 9501
+  client_id: !secret bemfa_uid
+  username: ""
+  password: ""
+  discovery: false
+  # topic_prefix 只作用于 birth/will 这类内置消息，不影响 mqtt.publish 的 topic。
+  # 保持默认（设备名）即可，巴法云不会因此收不到我们的数据。
+  topic_prefix: "${device_name}"
+  on_connect:
+    - logger.log: "Bemfa MQTT connected"
+
+interval:
+  - interval: 60s
+    then:
+      - if:
+          condition:
+            lambda: return id(temp).has_state() && id(humi).has_state();
+          then:
+            - mqtt.publish:
+                topic: "${bemfa_topic_env}/up"
+                payload: !lambda |-
+                  char buf[32];
+                  snprintf(buf, sizeof(buf), "#%.1f#%.0f",
+                           id(temp).state, id(humi).state);
+                  return std::string(buf);
+            # CO2 走巴法云 019 空气质量品类，米家可直接显示 ppm
+            - mqtt.publish:
+                topic: "${bemfa_topic_air}/up"
+                payload: !lambda |-
+                  char buf[96];
+                  snprintf(buf, sizeof(buf),
+                           "{\"on\":true,\"co2\":%d}",
+                           id(co2).has_state() ? (int)id(co2).state : 0);
+                  return std::string(buf);
+
+# 绿=电源常亮（硬件直连），蓝=状态
+status_led:
+  pin:
+    number: GPIO6
+    inverted: false
+
+binary_sensor:
+  - platform: gpio
+    pin:
+      number: GPIO1
+      mode: INPUT_PULLUP
+      inverted: true
+    name: "配网按键"
+    filters:
+      - delayed_on: 50ms
+    on_multi_click:
+      - timing:
+          - ON for at least 5s
+        then:
+          - logger.log: "Factory reset: clearing WiFi"
+          - button.press: factory_reset_btn
+
+button:
+  - platform: factory_reset
+    id: factory_reset_btn
+    name: "恢复出厂"
+  - platform: restart
+    name: "重启"

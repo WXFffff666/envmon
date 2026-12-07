@@ -23,6 +23,16 @@
 | 米家 | 巴法云 MQTT → 米家 App / 小爱同学 | 同 |
 | 本地 | Web 界面 + `/api` | 同 |
 | 外壳 | 65.3 × 45.3 × 19.8 mm | 同尺寸，顶盖换格栅 |
+| **可选扩展** | **燃气板（MiCS-5524）/ CO₂ 板（STCC4）** | 同 |
+
+### 四个固件版本
+
+| 文件 | 传感器 | 适用 |
+|---|---|---|
+| `display.yaml` | SHT40 + SGP40 | 带屏 + VOC |
+| `headless.yaml` | SHT40 + SGP40 | 无屏 + VOC |
+| `gas.yaml` | SHT40 + SGP40 + **MiCS-5524** | 加可燃气体（CO/H₂） |
+| `co2.yaml` | SHT40 + **STCC4** | 真 CO₂ ppm |
 
 **固件不是手写的。** 全部用 ESPHome 组件拼装：
 `sht4x` / `sgp4x`（内置 Sensirion 官方算法）/ `ssd1306_i2c` / `sntp` / `mqtt` / `web_server` / `ota`。
@@ -61,19 +71,28 @@ python -m esphome run headless.yaml     # 无屏版
 ```
 iot-env-monitor/
 ├─ firmware/                 ★ ESPHome 配置（核心）
-│  ├─ display.yaml           带屏版
-│  ├─ headless.yaml          无屏版
+│  ├─ display.yaml           带屏版（SHT40+SGP40）
+│  ├─ headless.yaml          无屏版（SHT40+SGP40）
+│  ├─ gas.yaml               燃气版（+MiCS-5524）
+│  ├─ co2.yaml               真CO₂版（+STCC4）
 │  └─ secrets.yaml.example
 ├─ bom/
 │  ├─ BOM_JLC_standard.csv   ★ 直接上传嘉立创 SMT（18 个 LCSC 编号已在线核实有库存）
-│  ├─ BOM_JLC_cheap.csv      极限降本（AHT20，无 VOC）
-│  ├─ BOM_JLC_premium.csv    增强版（SHT45 + SCD40 真 CO2）
+│  ├─ BOM_JLC_gas.csv        燃气版（+MiCS-5524）
+│  ├─ BOM_JLC_co2.csv        真CO₂版（+STCC4）
+│  ├─ BOM_JLC_full.csv       全能版（四合一）
+│  ├─ costs.json             实时成本数据
+│  ├─ make_bom_tiers.py      ★ 四档 BOM 生成 + 价格核验
 │  ├─ BOM_EnvMonitor.xlsx    三档 BOM + 成本核算表
 │  └─ make_bom*.py           生成脚本
 ├─ hardware/
-│  ├─ pinmap.md              ★ 引脚表 + 网络表 + 布局坐标 + EDA 步骤
-│  ├─ board_outline.dxf      板框 61×41 R2（R2000, mm）
-│  └─ make_dxf.py            DXF 生成（ezdxf）
+│  ├─ pinmap.md              ★ 引脚表 + 网络表 + 布局 + J3 扩展接口
+│  ├─ EXPANSION.md           ★ 燃气板/CO₂ 板电路与尺寸
+│  ├─ board_outline.dxf      主板框 61×41（R2000, mm）
+│  ├─ exp_gas.dxf            燃气扩展板框 30×25
+│  ├─ exp_co2.dxf            CO₂ 扩展板框 25×20
+│  ├─ make_dxf.py            主板 DXF 生成
+│  └─ make_expansion_dxf.py  扩展板 DXF 生成
 ├─ enclosure/
 │  ├─ make_case.py           ★ 参数化建模（manifold3d）
 │  ├─ check_print.py         可打印性检查（水密/悬垂/壁厚/重量）
@@ -93,6 +112,7 @@ iot-env-monitor/
 │  ├─ SETUP_WINDOWS.md       ★ 环境搭建（工具链全在 D 盘）
 │  ├─ ORDER_SOP.md           ★ 下单逐步 + 翻车点
 │  ├─ PRINTING.md            ★ 3D 打印（含翻面原因与支撑建议）
+│  ├─ COST.md                ★ 成本核验报告（含被否决方案）
 │  ├─ ASSEMBLY.md            组装 + 烧录 + 配网 + 故障表
 │  └─ ACCEPTANCE.md          7 组验收清单
 ├─ plan/
@@ -120,6 +140,23 @@ ESP32 待机 45mA 全变热，密闭腔里会把空气烤高 2–3℃、湿度�
 ### 3. 一块板出两个版本
 
 B 版只是不焊 J2 和 OLED。5 片板能出 2 台带屏 + 3 台无屏，或任意组合。
+
+---
+
+## 成本
+
+| 档位 | 组成 | 5 片 PCBA | 单套 |
+|---|---|---|---|
+| **standard** 标准 | SHT40 + SGP40 | **¥155.55** | ¥31.11 |
+| **gas** 燃气 | + MiCS-5524 | **¥188.61** | ¥37.72 |
+| **co2** 真CO₂ | + STCC4 | **¥175.39** | ¥35.08 |
+| **full** 全能 | SHT45+SGP40+STCC4+MiCS | **¥266.59** | ¥53.32 |
+
+- PCB 免费券 **¥0**，运费包邮
+- 外购件（OLED/电源/线/外壳/螺丝）**¥43**
+- 全部价格走嘉立创实时接口，`python bom\make_bom_tiers.py --refresh` 可复核
+
+完整核验过程和被否决的方案（MQ 系列为何不能用）见 **[docs/COST.md](docs/COST.md)**。
 
 ---
 

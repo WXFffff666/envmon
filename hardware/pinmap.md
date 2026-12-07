@@ -29,10 +29,10 @@ ESP32-C3-MINI-1-N4 共 53 pin，其中 GPIO 只有 15 个（GPIO0–10, 18–21�
 |---|---|---|---|---|---|
 | 5 | GPIO4 | I2C_SDA | OD | U2/U3/J2 SDA | 4.7k 上拉到 3V3（R3） |
 | 6 | GPIO5 | I2C_SCL | OD | U2/U3/J2 SCL | 4.7k 上拉（R4） |
-| 3 | GPIO0 | KEY_PAGE | IN | SW1 → GND | 内部上拉；**同时是 BOOT**，长按进下载 |
-| 4 | GPIO1 | KEY_WIFI | IN | SW2 → GND | 内部上拉；长按 5s 清配网 |
+| 3 | GPIO0 | KEY_PAGE / **ADC1** | IN | SW1 → GND（基础版）<br>MiCS AO（燃气版） | 内部上拉；**同时是 BOOT**，燃气版改作 ADC 输入 |
+| 4 | GPIO1 | KEY_WIFI / **MOS** | IN/OUT | SW2 → GND（基础版）<br>Q1 栅极（燃气版） | 内部上拉；长按 5s 清配网。燃气版改作输出 |
 | 7 | GPIO2 | NC | — | 悬空 | strapping，不接任何东西 |
-| 8 | GPIO3 | KEY_SPARE | IN | SW3 → GND | 预留 |
+| 8 | GPIO3 | KEY_SPARE / **KEY_WIFI** | IN | SW3 → GND（基础版）<br>SW2 → GND（燃气版） | 预留；燃气版把配网键挪到这里 |
 | 12 | GPIO6 | LED_STATUS | OUT | D1 → R5 → 3V3 | 蓝灯，心跳 |
 | 13 | GPIO7 | LED_PWR | OUT | D2 → R6 → 3V3 | 绿灯，电源 |
 | 18 | GPIO18 | USB_DM | IO | J1 D− 经 R1(22Ω) | 原生 USB |
@@ -159,3 +159,52 @@ Comment,Designator,Footprint,LCSC Part #
 - [ ] SHT40 与 SGP40 的地址不冲突（0x44 / 0x59）
 - [ ] 丝印标了 A/B 版本、按键功能、USB 方向
 - [ ] DRC 0 错误；铺铜已重新灌注
+
+---
+
+## 9. 扩展板接口（J3）与引脚复用
+
+主板留一个 **2×4P 2.54 排针 J3**，插燃气板或 CO₂ 板。
+**代价是两个引脚被复用**，不同固件版本的分配不同。
+
+| 引脚 | 基础版（standard/display） | 燃气版（gas） | CO₂ 版（co2） |
+|---|---|---|---|
+| GPIO0 | KEY_PAGE 按键 | **ADC1_CH0 ← MiCS AO** | KEY_PAGE 按键 |
+| GPIO1 | KEY_WIFI 按键 | **MOS 栅极（MiCS 使能）** | KEY_WIFI 按键 |
+| GPIO3 | KEY_SPARE | **配网按键（从 GPIO1 挪来）** | KEY_SPARE |
+| GPIO4 | I2C SDA | 同 | **I2C SDA → STCC4** |
+| GPIO5 | I2C SCL | 同 | **I2C SCL → STCC4** |
+
+> ⚠️ 这意味着 **燃气版和基础版的固件不能混刷**：
+> 刷错会导致按键失效（基础版固件把 GPIO0/1 当输入，燃气板却拿它做 ADC/输出）。
+> 三个固件文件名已带版本：`display.yaml` / `gas.yaml` / `co2.yaml`。
+
+### J3 引脚定义
+
+```
+     ┌───────────────────┐
+  1  │ VBUS 5V   3V3 │  2      ← 燃气板用 1, CO₂ 板用 2
+  3  │ GND       GND │  4
+  5  │ GPIO0/ADC  GPIO1│  6      ← 燃气板：AO / MOS
+  7  │ GPIO4/SDA GPIO5/SCL│ 8    ← CO₂ 板：SDA / SCL
+     └───────────────────┘
+         （俯视，Pin1 在左上，方焊盘）
+```
+
+### 防插错
+
+两种扩展板都用 2×4P，物理上都能插。**必须做键位区分**：
+
+- 燃气板：把 J3 的 **Pin7（SDA）** 孔堵住
+- CO₂ 板：把 J3 的 **Pin1（VBUS）** 孔堵住
+
+这样插错插不进去，比丝印标字可靠。
+
+### 为什么不在主板上一次画全
+
+1. 基础版用户不需要为 ¥6.45 的燃气传感器付钱
+2. MiCS-5524 要 5V + 分压电路，塞进 61×41 会很挤
+3. STCC4 是 20 pin 大封装，和 SGP40 抢位置
+4. 分开做，坏了只换扩展板
+
+详细电路见 `hardware/EXPANSION.md`。

@@ -1,0 +1,205 @@
+# ============================================================================
+#  EnvMon · 无屏版（B 版）
+#
+#  与带屏版共用同一块 PCB，只是不焊 J2 排针座和 OLED 模块。
+#  这份 YAML 去掉 display / font 段，其余完全一致 —— 这样两块板能跑同一套
+#  传感器代码，维护成本最低。
+#
+#  编译：  esphome run firmware/headless.yaml
+# ============================================================================
+
+substitutions:
+  device_name: envmon-gas
+  friendly_name: "EnvMon 燃气版"
+  bemfa_topic_env: "envmon004"
+  bemfa_topic_voc: "envvoc"
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+    version: recommended
+
+logger:
+  level: INFO
+  hardware_uart: USB_SERIAL_JTAG
+
+ota:
+  - platform: esphome
+
+api:
+  encryption:
+    key: !secret api_key
+
+web_server:
+  port: 80
+  version: 3
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "EnvMon-Setup"
+    password: "envmon123"
+  power_save_mode: light
+
+captive_portal:
+
+i2c:
+  sda: GPIO4
+  scl: GPIO5
+  frequency: 100kHz
+  scan: true
+
+time:
+  - platform: sntp
+    id: sntp_time
+    timezone: Asia/Shanghai
+    servers:
+      - ntp.aliyun.com
+      - cn.pool.ntp.org
+      - 0.pool.ntp.org
+
+sensor:
+  - platform: sht4x
+    temperature:
+      name: "T 温度"
+      id: temp
+      accuracy_decimals: 2
+      filters:
+        - sliding_window_moving_average:
+            window_size: 5
+            send_every: 1
+    humidity:
+      name: "H 湿度"
+      id: humi
+      accuracy_decimals: 1
+      filters:
+        - sliding_window_moving_average:
+            window_size: 5
+            send_every: 1
+    precision: High
+    update_interval: 10s
+
+  - platform: sgp4x
+    voc_index:
+      name: "VOC"
+      id: voc
+      accuracy_decimals: 0
+    update_interval: 10s
+
+  - platform: wifi_signal
+    name: "WiFi Signal"
+    update_interval: 60s
+  - platform: uptime
+    name: "Uptime"
+    update_interval: 60s
+
+  # --- 燃气：MiCS-5524（需扩展板，5V 供电）
+  # 分压 20k/(10k+20k)=2/3，voltage_multiplier=1.5 抵消
+  - platform: adc
+    id: mics_ao
+    pin: GPIO0
+    attenuation: 12db
+    update_interval: 5s
+    filters:
+      - sliding_window_moving_average:
+          window_size: 6
+          send_every: 6
+
+  - platform: mics_5524
+    voltage: mics_ao
+    voltage_multiplier: 1.5
+    calibration:
+      delay: 3min
+    carbon_monoxide:
+      name: "CO"
+      id: co
+      accuracy_decimals: 1
+    hydrogen:
+      name: "H2"
+      id: h2
+      accuracy_decimals: 1
+
+mqtt:
+  broker: bemfa.com
+  port: 9501
+  client_id: !secret bemfa_uid
+  username: ""
+  password: ""
+  discovery: false
+  # topic_prefix 只作用于 birth/will 这类内置消息，不影响 mqtt.publish 的 topic。
+  # 保持默认（设备名）即可，巴法云不会因此收不到我们的数据。
+  topic_prefix: "${device_name}"
+  on_connect:
+    - logger.log: "Bemfa MQTT connected"
+
+interval:
+  - interval: 60s
+    then:
+      - if:
+          condition:
+            lambda: return id(temp).has_state() && id(humi).has_state();
+          then:
+            - mqtt.publish:
+                topic: "${bemfa_topic_env}/up"
+                payload: !lambda |-
+                  char buf[32];
+                  snprintf(buf, sizeof(buf), "#%.1f#%.0f",
+                           id(temp).state, id(humi).state);
+                  return std::string(buf);
+            - mqtt.publish:
+                topic: "${bemfa_topic_voc}/up"
+                payload: !lambda |-
+                  char buf[160];
+                  snprintf(buf, sizeof(buf),
+                           "{\"t\":%.1f,\"h\":%.0f,\"voc\":%d,"
+                           "\"co\":%.2f,\"h2\":%.2f}",
+                           id(temp).state, id(humi).state,
+                           id(voc).has_state() ? (int)id(voc).state : 0,
+                           id(co).has_state() ? id(co).state : -1.0f,
+                           id(h2).has_state() ? id(h2).state : -1.0f);
+                  return std::string(buf);
+
+# 绿=电源常亮（硬件直连），蓝=状态
+
+switch:
+  # MiCS-5524 加热使能（EN 低有效，用 N-MOS 拉低）
+  - platform: gpio
+    id: mics_en
+    pin: GPIO1
+    name: "MiCS Heater"
+    restore_mode: ALWAYS_ON
+
+status_led:
+  pin:
+    number: GPIO6
+    inverted: false
+
+binary_sensor:
+  # GPIO1 已被 MiCS 加热使能占用，按键改到 GPIO3
+  - platform: gpio
+    pin:
+      number: GPIO3
+      mode: INPUT_PULLUP
+      inverted: true
+    name: "配网按键"
+    filters:
+      - delayed_on: 50ms
+    on_multi_click:
+      - timing:
+          - ON for at least 5s
+        then:
+          - logger.log: "Factory reset: clearing WiFi"
+          - button.press: factory_reset_btn
+
+button:
+  - platform: factory_reset
+    id: factory_reset_btn
+    name: "恢复出厂"
+  - platform: restart
+    name: "重启"

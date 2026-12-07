@@ -82,12 +82,18 @@ def check_bom_online():
     import csv as _csv
     url = ("https://jlcpcb.com/api/overseas-pcb-order/v1/shoppingCart/"
            "smtGood/selectSmtComponentList")
-    csv_path = os.path.join(BOM, "BOM_JLC_standard.csv")
+    # 四档 BOM 全部核对，合并去重编号
     rows = []
-    with open(csv_path, encoding="utf-8-sig") as f:
-        reader = _csv.DictReader(f)
-        for row in reader:
-            rows.append(row)
+    tiers = ["standard", "gas", "co2", "full"]
+    for tk in tiers:
+        csv_path = os.path.join(BOM, f"BOM_JLC_{tk}.csv")
+        if not os.path.exists(csv_path):
+            bad(f"缺少 BOM_JLC_{tk}.csv")
+            continue
+        with open(csv_path, encoding="utf-8-sig") as f:
+            for row in _csv.DictReader(f):
+                rows.append(row)
+    ok(f"四档 BOM 共 {len(rows)} 行（{', '.join(tiers)}）")
 
     # 只认 "C" + 至少 4 位数字 的真 LCSC 编号
     # （C0603 是封装名，C1,C4,C5 是位号，都要排除）
@@ -95,10 +101,11 @@ def check_bom_online():
     for row in rows:
         code = (row.get("LCSC Part #") or "").strip()
         if re.fullmatch(r"C\d{4,}", code):
-            codes.append(code)
+            if code not in codes:
+                codes.append(code)
         elif code and not re.fullmatch(r"C\d{1,3}", code):
             warn(f"可疑 LCSC 编号 {code!r}（型号 {row.get('Comment')}）")
-    ok(f"BOM 标准版 {len(rows)} 行，{len(codes)} 个有效 LCSC 编号")
+    ok(f"去重后 {len(codes)} 个唯一 LCSC 编号")
 
     if not codes:
         bad("BOM 里没有有效 LCSC 编号")
@@ -148,10 +155,17 @@ def check_pins():
     pinmap = open(os.path.join(ROOT, "hardware", "pinmap.md"),
                   encoding="utf-8").read()
     used = {}
-    for y in ("display.yaml", "headless.yaml"):
+    for y in ("display.yaml", "headless.yaml", "gas.yaml", "co2.yaml"):
         t = open(os.path.join(FW, y), encoding="utf-8").read()
         for m in re.finditer(r"(sda|scl|number):\s*GPIO(\d+)", t):
             used.setdefault(m.group(2), set()).add(y)
+        # 同一文件内每个 GPIO 只能出现一次（ESPHome 会报 Pin used in multiple places）
+        pins = re.findall(r"(?:sda|scl|number):\s*GPIO(\d+)", t)
+        dup = [p for p in set(pins) if pins.count(p) > 1]
+        if dup:
+            bad(f"{y} 内部引脚重复: GPIO{dup}")
+        else:
+            ok(f"{y} 内部无引脚冲突（{len(pins)} 处 GPIO）")
 
     # pinmap 里的关键引脚
     expect = {"4": "I2C_SDA", "5": "I2C_SCL", "1": "KEY_WIFI", "6": "LED"}
@@ -169,7 +183,7 @@ def check_pins():
 
     # bootstrapping 引脚不能在 YAML 里用作普通 IO
     for bad_pin in ("8", "9"):
-        for y in ("display.yaml", "headless.yaml"):
+        for y in ("display.yaml", "headless.yaml", "gas.yaml", "co2.yaml"):
             t = open(os.path.join(FW, y), encoding="utf-8").read()
             if f"GPIO{bad_pin}" in t:
                 bad(f"{y} 用了 strapping 引脚 GPIO{bad_pin}，会导致启动异常")
@@ -233,8 +247,8 @@ def check_docs():
     build = os.path.join(ROOT, "..", ".esphome")
     if os.path.isdir(build):
         ok("找到本地构建目录")
-    # firmware 两个版本
-    for y in ("display.yaml", "headless.yaml"):
+    # firmware 四个版本
+    for y in ("display.yaml", "headless.yaml", "gas.yaml", "co2.yaml"):
         if not os.path.exists(os.path.join(FW, y)):
             bad(f"缺少固件 {y}")
         else:
