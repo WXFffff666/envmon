@@ -8,19 +8,28 @@ on:
 
 jobs:
   validate:
-    name: esphome config ${{ matrix.config }}
+    name: config ${{ matrix.config }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        config: [display.yaml, headless.yaml, gas.yaml, water.yaml, co2.yaml,
-                 thermo_display.yaml, thermo_headless.yaml,
-                 variants/envmon_display.yaml, variants/envmon_headless.yaml,
-                 variants/envmon_display_wifi6.yaml,
-                 variants/envmon_headless_wifi6.yaml,
-                 variants/envmon_gas.yaml, variants/envmon_water.yaml,
-                 variants/envmon_co2.yaml, variants/thermo_display.yaml,
-                 variants/thermo_headless.yaml]
+        config:
+          - display.yaml
+          - headless.yaml
+          - gas.yaml
+          - water.yaml
+          - co2.yaml
+          - thermo_display.yaml
+          - thermo_headless.yaml
+          - variants/envmon_display.yaml
+          - variants/envmon_headless.yaml
+          - variants/envmon_display_wifi6.yaml
+          - variants/envmon_headless_wifi6.yaml
+          - variants/envmon_gas.yaml
+          - variants/envmon_water.yaml
+          - variants/envmon_co2.yaml
+          - variants/thermo_display.yaml
+          - variants/thermo_headless.yaml
 
     steps:
       - uses: actions/checkout@v4
@@ -39,45 +48,66 @@ jobs:
       - name: Install ESPHome
         run: pip install esphome
 
-      - name: Generate secrets for CI
-        # CI 只校验配置结构，不连真设备，所以用占位值
+      - name: Prepare secrets
+        # secrets 模板在仓库里，复制到 ESPHome 会查找的三个位置。
         # ESPHome 的 !secret 从 package 所在目录向上找，
-        # 所以 packages/ 和 variants/ 也要各放一份
+        # 所以 packages/ 和 variants/ 也要各放一份。
         run: |
           cd firmware
-          printf '%s
-' \
-            'wifi_ssid: "ci-placeholder-ssid"' \
-            'wifi_password: "ci-placeholder-pass"' \
-            'api_key: "Y2ktcGxhY2Vob2xkZXIta2V5LTMyLWJ5dGVzLTAwMDA="' \
-            'bemfa_uid: "ci-placeholder-bemfa-uid-0000000000"' \
-            > secrets.yaml
-          # ESPHome 的 !secret 从 package 所在目录向上找，
-          # 所以 packages/ 和 variants/ 也要各放一份
+          cp secrets.ci.yaml secrets.yaml
           mkdir -p packages variants
-          cp secrets.yaml packages/secrets.yaml
-          cp secrets.yaml variants/secrets.yaml
+          cp secrets.ci.yaml packages/secrets.yaml
+          cp secrets.ci.yaml variants/secrets.yaml
 
       - name: Validate ${{ matrix.config }}
         env:
           ESPHOME_DATA_DIR: ${{ github.workspace }}/.esphome
         run: |
           cd firmware
-          printf '%s
-' \
-            'wifi_ssid: "ci-placeholder-ssid"' \
-            'wifi_password: "ci-placeholder-pass"' \
-            'api_key: "Y2ktcGxhY2Vob2xkZXIta2V5LTMyLWJ5dGVzLTAwMDA="' \
-            'bemfa_uid: "ci-placeholder-bemfa-uid-0000000000"' \
-            > secrets.yaml
-          # ESPHome 的 !secret 从 package 所在目录向上找，
-          # 所以 packages/ 和 variants/ 也要各放一份
+          esphome config ${{ matrix.config }}
+
+  compile:
+    name: compile ${{ matrix.config }}
+    runs-on: ubuntu-latest
+    needs: validate
+    strategy:
+      fail-fast: false
+      matrix:
+        # 编有代表性的：带屏、水位、CO2、温湿度计、WiFi6 模块化版
+        config:
+          - display.yaml
+          - water.yaml
+          - co2.yaml
+          - thermo_display.yaml
+          - variants/envmon_display_wifi6.yaml
+          - variants/thermo_display.yaml
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache ESPHome / ESP-IDF toolchain
+        uses: actions/cache@v4
+        with:
+          path: ~/.esphome
+          key: ${{ runner.os }}-esphome-idf-5.5.6
+
+      - name: Install ESPHome
+        run: pip install esphome
+
+      - name: Prepare secrets
+        run: |
+          cd firmware
+          cp secrets.ci.yaml secrets.yaml
           mkdir -p packages variants
-          cp secrets.yaml packages/secrets.yaml
-          cp secrets.yaml variants/secrets.yaml
+          cp secrets.ci.yaml packages/secrets.yaml
+          cp secrets.ci.yaml variants/secrets.yaml
 
       - name: Compile ${{ matrix.config }}
-        # 显式指定构建目录，否则默认在 firmware/.esphome（配置文件的旁边）
         env:
           ESPHOME_DATA_DIR: ${{ github.workspace }}/.esphome
         run: |
@@ -87,10 +117,8 @@ jobs:
       - name: Upload firmware artifact
         uses: actions/upload-artifact@v4
         with:
-          name: firmware-${{ matrix.config }}
-          # 与上面 ESPHOME_DATA_DIR 一致
+          name: firmware-${{ replace(matrix.config, '/', '-') }}
           path: |
             .esphome/build/*/build/firmware.factory.bin
             .esphome/build/*/build/firmware.ota.bin
-            .esphome/build/*/build/firmware.elf
           if-no-files-found: error
