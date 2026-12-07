@@ -195,20 +195,33 @@ def main() -> int:
 
     print("[7/7] 保存 + DRC + 截图")
     run([{"op": "save"}], "save")
+    drc_ok = True
+    drc_n = 0
     if not a.skip_drc:
         res = run([{"op": "drc", "verbose": True}], "drc", timeout_ms=600000)
         v = res[0]["value"]
-        print(f"  DRC 详细结果类型：{type(v).__name__}")
-        if isinstance(v, list):
-            print(f"  顶层 {len(v)} 组（分组树，不是错误总数）")
-            for item in v[:10]:
-                print("   ", json.dumps(item, ensure_ascii=False)[:260])
+        if isinstance(v, dict):
+            drc_n = int(v.get("totalCount") or 0)
+            drc_ok = (v.get("state") != "failed") and drc_n == 0
+            print(f"  DRC state={v.get('state')} totalCount={drc_n}")
+            from collections import Counter
+            for k, n in Counter(x.get("errorType") for x in (v.get("violations") or [])).most_common():
+                print(f"    {k:<18} {n}")
+            with open(os.path.join(HERE, "drc_last.json"), "w", encoding="utf-8") as f:
+                json.dump(v, f, ensure_ascii=False, indent=1)
         else:
-            print("   ", json.dumps(v, ensure_ascii=False)[:1200])
+            drc_ok = False
+            print("  DRC 返回形状异常:", json.dumps(v, ensure_ascii=False)[:400])
 
     run([{"op": "snapshot", "tag": "canvas",
           "uri": "D:/Works/envmon_pcb_canvas.png"}], "snapshot")
-    print("\n✓ PCB 构建完成")
+    if not drc_ok:
+        # 以前这里无论 DRC 怎样都 print("✓ 构建完成") 并 return 0，
+        # 于是"PCB 构建成功"和"DRC failed / 132 条违规"能同时出现，下游会当真。
+        print(f"\n✗ PCB 构建完成但 DRC 未通过（{drc_n} 条违规），不能视为可用")
+        print("  加 --skip-drc 只跳过检查，不会把这块板变成可下单状态")
+        return 1
+    print("\n✓ PCB 构建完成，DRC 通过")
     return 0
 
 

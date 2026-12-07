@@ -1,6 +1,7 @@
 # 项目状态 · 审核结果 · 已知问题
 
 > 最近审核：2026-12-07 · 提交见 `git log`
+> **⚠️ 先读 [`DEFECTS.md`](DEFECTS.md)：5 位独立评审员查出的致命问题在那里，本文件只记状态。**
 > 这份文件的用途：把"哪些已经验证过可以用"和"哪些还没做完"分开写清楚，
 > 避免别人拿到仓库后误以为可以直接下单。
 
@@ -14,7 +15,7 @@
 | 原理图逐脚对账 | `python tools/lceda/verify_sch.py --fetch` | **通过** — 从 EDA 反向读网表，156 引脚全部与设计定义一致 |
 | 文档/仓库审核 | `python tools/audit.py` | **通过** — 32 项 OK，0 建议，0 必须修 |
 | 交付前自检 | `python tools/preflight.py` | **通过** — 49 项 OK，0 警告，0 失败 |
-| PCB 间距 DRC | `python tools/lceda/pcb_drc_report.py` | **通过** — Safe Spacing **0 条** |
+| PCB 间距 DRC | `python tools/lceda/pcb_drc_report.py` | ❌ **62 条 Safe Spacing（46 条铜贴铜）** |
 
 ---
 
@@ -53,7 +54,8 @@ USB 开孔与按键孔的位置**改为从 `placement.csv` 反推**——原来�
 
 ### 3.1 PCB 自动布线未布通（阻塞下单）
 
-> DRC 仍有 **136 条 No Connection**。板子做出来是没有连线的，**不能下单**。
+> 实测 DRC：**No Connection 69 + Safe Spacing 62（46 条铜贴铜）**。
+> 板子做出来是没连线、还带短路的，**不能下单**。数字以 	ools/lceda/drc_last.json 为准。
 
 实测：
 

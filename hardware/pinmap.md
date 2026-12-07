@@ -23,29 +23,28 @@
 
 ## 2. 引脚分配表
 
-ESP32-C3-MINI-1-N4 共 53 pin，其中 GPIO 只有 15 个（GPIO0–10, 18–21）。下列分配已避开 strapping 冲突。
+> 本表由 `hardware/design.py` 的 `DEVICES`/`NETS` 生成，**不要手改**。
+> 焊盘号是 ESP32-C3-MINI-1-N4 模组的**真实焊盘编号**（对应数据手册 §3.1）。
+> 历史上这张表整体错位过（把 pad2 写成 3V3、pad11 写成 EN），照它接线会 3V3 短地。
 
-| 模组 Pin | GPIO | 网络名 | 方向 | 接到 | 备注 |
-|---|---|---|---|---|---|
-| 5 | GPIO4 | I2C_SDA | OD | U2/U3/J2 SDA | 4.7k 上拉到 3V3（R3） |
-| 6 | GPIO5 | I2C_SCL | OD | U2/U3/J2 SCL | 4.7k 上拉（R4） |
-| 3 | GPIO0 | KEY_PAGE / **ADC1** | IN | SW1 → GND（基础版）<br>MiCS AO（燃气版） | 内部上拉；**同时是 BOOT**，燃气版改作 ADC 输入 |
-| 4 | GPIO1 | KEY_WIFI / **MOS** | IN/OUT | SW2 → GND（基础版）<br>Q1 栅极（燃气版） | 内部上拉；长按 5s 清配网。燃气版改作输出 |
-| 7 | GPIO2 | NC | — | 悬空 | strapping，不接任何东西 |
-| 8 | GPIO3 | KEY_SPARE / **KEY_WIFI** | IN | SW3 → GND（基础版）<br>SW2 → GND（燃气版） | 预留；燃气版把配网键挪到这里 |
-| 12 | GPIO6 | LED_STATUS | OUT | D1 → R5 → 3V3 | 蓝灯，心跳 |
-| 13 | GPIO7 | LED_PWR | OUT | D2 → R6 → 3V3 | 绿灯，电源 |
-| 18 | GPIO18 | USB_DM | IO | J1 D− 经 R1(22Ω) | 原生 USB |
-| 19 | GPIO19 | USB_DP | IO | J1 D+ 经 R2(22Ω) | |
-| 20 | GPIO20 | UART_RX | IN | 调试排针 TP1 | 可选，不焊排针也行 |
-| 21 | GPIO21 | UART_TX | OUT | 调试排针 TP2 | |
-| 2 | 3V3 | 3V3 | PWR | U4 OUT / 传感器 / OLED | |
-| 1 | GND | GND | PWR | 全板地 | |
-| 11/14 | EN | EN | IN | 10k 上拉 + 100nF 到地 + 复位按键位 | 可不接按键 |
+| 网络 | 模组焊盘 | 焊盘名 | 接到 | 备注 |
+|---|---|---|---|---|
+| `3V3` | 3 | 3V3 | U4.5, C3.1, C5.1, C6.1, C7.1, C8.1, U2.3, U3.1, U3.5, J2.1, J3.2, R3.1, R4.1, R9.1 | LDO 输出，去耦 C3/C5/C6/C7/C8 |
+| `GND` | 1, 2, 11, 14, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53 | GND | J1.A1, J1.A12, J1.B1, J1.B12, J1.1, J1.2, J1.3, J1.4, U5.2, U4.2, C1.2, C2.2, C3.2, C4.2, C5.2, C6.2, C7.2, C8.2, U2.4, U2.5, U3.2, U3.7, D1.1, D2.1, SW1.2, SW1.4, SW2.2, SW2.4, R7.2, R8.2, J2.4, J3.3, J3.4, J4.1 | 全板地 |
+| `EN` | 8 | EN | R9.2, C4.1 | 10k 上拉 + 100nF 到地（R9/C4） |
+| `I2C_SDA` | 18 | IO4 | U2.1, U3.3, J2.3, J3.7, R3.2 | U2/U3/J2/J3 的 SDA，4.7k 上拉到 3V3（R3） |
+| `I2C_SCL` | 19 | IO5 | U2.2, U3.6, J2.2, J3.8, R4.2 | U2/U3/J2/J3 的 SCL，4.7k 上拉（R4） |
+| `GPIO0` | 12 | IO0 | SW1.1, SW1.3, J3.5, J4.2 | SW1 翻页键 / J3.5 扩展 / J4.2 水位电极（内部上拉） |
+| `GPIO1` | 13 | IO1 | SW2.1, SW2.3, J3.6 | SW2 配网键 / J3.6 扩展（内部上拉） |
+| `GPIO3` | 6 | IO3 | （仅 MCU 自身） | **预留，板上只有 U1.6 一个点，没有接任何开关** |
+| `LED_STATUS` | 20 | IO6 | R5.1 | GPIO6 → R5(1k) → D1 蓝灯阳极 |
+| `LED_PWR` | 21 | IO7 | R6.1 | GPIO7 → R6(1k) → D2 绿灯阳极 |
+| `USB_DM` | 26 | IO18 | R1.1 | IO18 → R1(22R) → J1 D−，并挂 U5 的 I/O1 |
+| `USB_DP` | 27 | IO19 | R2.1 | IO19 → R2(22R) → J1 D+，并挂 U5 的 I/O2 |
+| `UART_RX` | 30 | RXD0 | （仅 MCU 自身） | RXD0/IO20 测试点，本期不焊排针 |
+| `UART_TX` | 31 | TXD0 | （仅 MCU 自身） | TXD0/IO21 测试点，本期不焊排针 |
 
-**必须避开的脚**：GPIO8（strapping，上电电平影响启动模式）、GPIO9（同上）、GPIO10（部分模组版本与 SPI flash 复用）。本设计一个都没用。
-
----
+**必须避开的脚**：GPIO2(pad5)、GPIO8(pad22)、GPIO9(pad23) 是 strapping，本设计一个都没接；GPIO10(pad16) 未用。
 
 ## 3. 网络表
 

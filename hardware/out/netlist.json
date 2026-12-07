@@ -18,59 +18,211 @@
         },
         {
           "num": "2",
-          "name": "3V3"
+          "name": "GND"
         },
         {
           "num": "3",
-          "name": "GPIO0"
+          "name": "3V3"
         },
         {
           "num": "4",
-          "name": "GPIO1"
+          "name": "NC"
         },
         {
           "num": "5",
-          "name": "GPIO4"
+          "name": "IO2"
         },
         {
           "num": "6",
-          "name": "GPIO5"
+          "name": "IO3"
         },
         {
           "num": "7",
-          "name": "GPIO2"
+          "name": "NC"
         },
         {
           "num": "8",
-          "name": "GPIO3"
-        },
-        {
-          "num": "11",
           "name": "EN"
         },
         {
+          "num": "9",
+          "name": "NC"
+        },
+        {
+          "num": "10",
+          "name": "NC"
+        },
+        {
+          "num": "11",
+          "name": "GND"
+        },
+        {
           "num": "12",
-          "name": "GPIO6"
+          "name": "IO0"
         },
         {
           "num": "13",
-          "name": "GPIO7"
+          "name": "IO1"
+        },
+        {
+          "num": "14",
+          "name": "GND"
+        },
+        {
+          "num": "15",
+          "name": "NC"
+        },
+        {
+          "num": "16",
+          "name": "IO10"
+        },
+        {
+          "num": "17",
+          "name": "NC"
         },
         {
           "num": "18",
-          "name": "GPIO18"
+          "name": "IO4"
         },
         {
           "num": "19",
-          "name": "GPIO19"
+          "name": "IO5"
         },
         {
           "num": "20",
-          "name": "GPIO20"
+          "name": "IO6"
         },
         {
           "num": "21",
-          "name": "GPIO21"
+          "name": "IO7"
+        },
+        {
+          "num": "22",
+          "name": "IO8"
+        },
+        {
+          "num": "23",
+          "name": "IO9"
+        },
+        {
+          "num": "24",
+          "name": "NC"
+        },
+        {
+          "num": "25",
+          "name": "NC"
+        },
+        {
+          "num": "26",
+          "name": "IO18"
+        },
+        {
+          "num": "27",
+          "name": "IO19"
+        },
+        {
+          "num": "28",
+          "name": "NC"
+        },
+        {
+          "num": "29",
+          "name": "NC"
+        },
+        {
+          "num": "30",
+          "name": "RXD0"
+        },
+        {
+          "num": "31",
+          "name": "TXD0"
+        },
+        {
+          "num": "32",
+          "name": "NC"
+        },
+        {
+          "num": "33",
+          "name": "NC"
+        },
+        {
+          "num": "34",
+          "name": "NC"
+        },
+        {
+          "num": "35",
+          "name": "NC"
+        },
+        {
+          "num": "36",
+          "name": "GND"
+        },
+        {
+          "num": "37",
+          "name": "GND"
+        },
+        {
+          "num": "38",
+          "name": "GND"
+        },
+        {
+          "num": "39",
+          "name": "GND"
+        },
+        {
+          "num": "40",
+          "name": "GND"
+        },
+        {
+          "num": "41",
+          "name": "GND"
+        },
+        {
+          "num": "42",
+          "name": "GND"
+        },
+        {
+          "num": "43",
+          "name": "GND"
+        },
+        {
+          "num": "44",
+          "name": "GND"
+        },
+        {
+          "num": "45",
+          "name": "GND"
+        },
+        {
+          "num": "46",
+          "name": "GND"
+        },
+        {
+          "num": "47",
+          "name": "GND"
+        },
+        {
+          "num": "48",
+          "name": "GND"
+        },
+        {
+          "num": "49",
+          "name": "GND"
+        },
+        {
+          "num": "50",
+          "name": "GND"
+        },
+        {
+          "num": "51",
+          "name": "GND"
+        },
+        {
+          "num": "52",
+          "name": "GND"
+        },
+        {
+          "num": "53",
+          "name": "GND"
         }
       ]
     },
@@ -94,7 +246,11 @@
         },
         {
           "num": "4",
-          "name": "GND"
+          "name": "VSS"
+        },
+        {
+          "num": "5",
+          "name": "EP"
         }
       ]
     },
@@ -106,27 +262,31 @@
       "pins": [
         {
           "num": "1",
-          "name": "SDA"
-        },
-        {
-          "num": "2",
-          "name": "SCL"
-        },
-        {
-          "num": "3",
           "name": "VDD"
         },
         {
+          "num": "2",
+          "name": "VSS"
+        },
+        {
+          "num": "3",
+          "name": "SDA"
+        },
+        {
           "num": "4",
-          "name": "GND"
+          "name": "n/a"
         },
         {
           "num": "5",
-          "name": "NC"
+          "name": "VDDH"
         },
         {
           "num": "6",
-          "name": "NC"
+          "name": "SCL"
+        },
+        {
+          "num": "7",
+          "name": "GND"
         }
       ]
     },
@@ -142,11 +302,11 @@
         },
         {
           "num": "2",
-          "name": "GND"
+          "name": "VSS"
         },
         {
           "num": "3",
-          "name": "EN"
+          "name": "CE"
         },
         {
           "num": "4",
@@ -166,7 +326,7 @@
       "pins": [
         {
           "num": "1",
-          "name": "VBUS"
+          "name": "I/O1"
         },
         {
           "num": "2",
@@ -174,19 +334,19 @@
         },
         {
           "num": "3",
-          "name": "D-"
+          "name": "I/O2"
         },
         {
           "num": "4",
-          "name": "D+"
+          "name": "I/O3"
         },
         {
           "num": "5",
-          "name": "NC"
+          "name": "VCC"
         },
         {
           "num": "6",
-          "name": "NC"
+          "name": "I/O4"
         }
       ]
     },
@@ -197,28 +357,84 @@
       "package": "USB-C SMD",
       "pins": [
         {
-          "num": "A4",
-          "name": "VBUS"
-        },
-        {
           "num": "A1",
           "name": "GND"
         },
         {
-          "num": "A6",
-          "name": "D+"
-        },
-        {
-          "num": "A7",
-          "name": "D-"
+          "num": "A4",
+          "name": "VBUS"
         },
         {
           "num": "A5",
           "name": "CC1"
         },
         {
+          "num": "A6",
+          "name": "DP1"
+        },
+        {
+          "num": "A7",
+          "name": "DN1"
+        },
+        {
+          "num": "A8",
+          "name": "SBU1"
+        },
+        {
+          "num": "A9",
+          "name": "VBUS"
+        },
+        {
+          "num": "A12",
+          "name": "GND"
+        },
+        {
+          "num": "B1",
+          "name": "GND"
+        },
+        {
+          "num": "B4",
+          "name": "VBUS"
+        },
+        {
           "num": "B5",
           "name": "CC2"
+        },
+        {
+          "num": "B6",
+          "name": "DP2"
+        },
+        {
+          "num": "B7",
+          "name": "DN2"
+        },
+        {
+          "num": "B8",
+          "name": "SBU2"
+        },
+        {
+          "num": "B9",
+          "name": "VBUS"
+        },
+        {
+          "num": "B12",
+          "name": "GND"
+        },
+        {
+          "num": "1",
+          "name": "EP"
+        },
+        {
+          "num": "2",
+          "name": "EP"
+        },
+        {
+          "num": "3",
+          "name": "EP"
+        },
+        {
+          "num": "4",
+          "name": "EP"
         }
       ]
     },
@@ -230,19 +446,19 @@
       "pins": [
         {
           "num": "1",
-          "name": "3V3"
+          "name": "1"
         },
         {
           "num": "2",
-          "name": "SCL"
+          "name": "2"
         },
         {
           "num": "3",
-          "name": "SDA"
+          "name": "3"
         },
         {
           "num": "4",
-          "name": "GND"
+          "name": "4"
         }
       ]
     },
@@ -254,51 +470,35 @@
       "pins": [
         {
           "num": "1",
-          "name": "VBUS"
+          "name": "1"
         },
         {
           "num": "2",
-          "name": "3V3"
+          "name": "2"
         },
         {
           "num": "3",
-          "name": "GND"
+          "name": "3"
         },
         {
           "num": "4",
-          "name": "GND"
+          "name": "4"
         },
         {
           "num": "5",
-          "name": "GPIO0"
+          "name": "5"
         },
         {
           "num": "6",
-          "name": "GPIO1"
+          "name": "6"
         },
         {
           "num": "7",
-          "name": "SDA"
+          "name": "7"
         },
         {
           "num": "8",
-          "name": "SCL"
-        }
-      ]
-    },
-    {
-      "ref": "J4",
-      "model": "PZ254V-11-02P",
-      "lcsc": "C492401",
-      "package": "HDR 1x2 P2.54",
-      "pins": [
-        {
-          "num": "1",
-          "name": "GND"
-        },
-        {
-          "num": "2",
-          "name": "GPIO0"
+          "name": "8"
         }
       ]
     },
@@ -310,19 +510,19 @@
       "pins": [
         {
           "num": "1",
-          "name": "GPIO0"
+          "name": "1"
         },
         {
           "num": "2",
-          "name": "GND"
+          "name": "2"
         },
         {
           "num": "3",
-          "name": "GPIO0"
+          "name": "3"
         },
         {
           "num": "4",
-          "name": "GND"
+          "name": "4"
         }
       ]
     },
@@ -334,64 +534,62 @@
       "pins": [
         {
           "num": "1",
-          "name": "GPIO1"
+          "name": "1"
         },
         {
           "num": "2",
-          "name": "GND"
+          "name": "2"
         },
         {
           "num": "3",
-          "name": "GPIO1"
+          "name": "3"
         },
         {
           "num": "4",
-          "name": "GND"
-        }
-      ]
-    },
-    {
-      "ref": "D1",
-      "model": "KT-0603B",
-      "lcsc": "C2288",
-      "package": "LED 0603",
-      "pins": [
-        {
-          "num": "1",
-          "name": "A"
-        },
-        {
-          "num": "2",
-          "name": "K"
-        }
-      ]
-    },
-    {
-      "ref": "D2",
-      "model": "KT-0603G",
-      "lcsc": "C12624",
-      "package": "LED 0603",
-      "pins": [
-        {
-          "num": "1",
-          "name": "A"
-        },
-        {
-          "num": "2",
-          "name": "K"
+          "name": "4"
         }
       ]
     }
   ],
   "passives": [
     {
+      "ref": "J4",
+      "value": "1x2 P2.54",
+      "package": "HDR",
+      "lcsc": "C492401",
+      "connect": [
+        "GND",
+        "GPIO0"
+      ]
+    },
+    {
+      "ref": "D1",
+      "value": "0603 蓝",
+      "package": "LED",
+      "lcsc": "C2288",
+      "connect": [
+        "GND",
+        "D1_A"
+      ]
+    },
+    {
+      "ref": "D2",
+      "value": "0603 绿",
+      "package": "LED",
+      "lcsc": "C12624",
+      "connect": [
+        "GND",
+        "D2_A"
+      ]
+    },
+    {
       "ref": "R1",
       "value": "22R",
       "package": "0603",
       "lcsc": "C23345",
       "connect": [
-        "U1.18",
-        "J1.A7"
+        "USB_DM",
+        "USB_DM_C"
       ]
     },
     {
@@ -400,8 +598,8 @@
       "package": "0603",
       "lcsc": "C23345",
       "connect": [
-        "U1.19",
-        "J1.A6"
+        "USB_DP",
+        "USB_DP_C"
       ]
     },
     {
@@ -430,8 +628,8 @@
       "package": "0603",
       "lcsc": "C21190",
       "connect": [
-        "U1.12",
-        "D1.A"
+        "LED_STATUS",
+        "D1_A"
       ]
     },
     {
@@ -440,8 +638,8 @@
       "package": "0603",
       "lcsc": "C21190",
       "connect": [
-        "U1.13",
-        "D2.A"
+        "LED_PWR",
+        "D2_A"
       ]
     },
     {
@@ -450,7 +648,7 @@
       "package": "0603",
       "lcsc": "C23186",
       "connect": [
-        "J1.A5",
+        "CC1",
         "GND"
       ]
     },
@@ -460,7 +658,7 @@
       "package": "0603",
       "lcsc": "C23186",
       "connect": [
-        "J1.B5",
+        "CC2",
         "GND"
       ]
     },
@@ -471,7 +669,7 @@
       "lcsc": "C25804",
       "connect": [
         "3V3",
-        "U1.11"
+        "EN"
       ]
     },
     {
@@ -510,7 +708,7 @@
       "package": "0603",
       "lcsc": "C14663",
       "connect": [
-        "U1.11",
+        "EN",
         "GND"
       ]
     },
@@ -567,9 +765,10 @@
       "R3.1",
       "R4.1",
       "R9.1",
-      "U1.2",
+      "U1.3",
       "U2.3",
-      "U3.3",
+      "U3.1",
+      "U3.5",
       "U4.5"
     ],
     "CC1": [
@@ -580,16 +779,18 @@
       "J1.B5",
       "R8.1"
     ],
-    "D1.A": [
+    "D1_A": [
+      "D1.2",
       "R5.2"
     ],
-    "D2.A": [
+    "D2_A": [
+      "D2.2",
       "R6.2"
     ],
     "EN": [
       "C4.1",
       "R9.2",
-      "U1.11"
+      "U1.8"
     ],
     "GND": [
       "C1.2",
@@ -600,9 +801,16 @@
       "C6.2",
       "C7.2",
       "C8.2",
-      "D1.2",
-      "D2.2",
+      "D1.1",
+      "D2.1",
+      "J1.1",
+      "J1.2",
+      "J1.3",
+      "J1.4",
       "J1.A1",
+      "J1.A12",
+      "J1.B1",
+      "J1.B12",
       "J2.4",
       "J3.3",
       "J3.4",
@@ -610,10 +818,35 @@
       "R7.2",
       "R8.2",
       "SW1.2",
+      "SW1.4",
       "SW2.2",
+      "SW2.4",
       "U1.1",
+      "U1.11",
+      "U1.14",
+      "U1.2",
+      "U1.36",
+      "U1.37",
+      "U1.38",
+      "U1.39",
+      "U1.40",
+      "U1.41",
+      "U1.42",
+      "U1.43",
+      "U1.44",
+      "U1.45",
+      "U1.46",
+      "U1.47",
+      "U1.48",
+      "U1.49",
+      "U1.50",
+      "U1.51",
+      "U1.52",
+      "U1.53",
       "U2.4",
-      "U3.4",
+      "U2.5",
+      "U3.2",
+      "U3.7",
       "U4.2",
       "U5.2"
     ],
@@ -621,88 +854,92 @@
       "J3.5",
       "J4.2",
       "SW1.1",
-      "U1.3"
+      "SW1.3",
+      "U1.12"
     ],
     "GPIO1": [
       "J3.6",
       "SW2.1",
-      "U1.4"
+      "SW2.3",
+      "U1.13"
     ],
     "GPIO3": [
-      "U1.8"
+      "U1.6"
     ],
     "I2C_SCL": [
       "J2.2",
       "J3.8",
       "R4.2",
-      "U1.6",
+      "U1.19",
       "U2.2",
-      "U3.2"
+      "U3.6"
     ],
     "I2C_SDA": [
       "J2.3",
       "J3.7",
       "R3.2",
-      "U1.5",
+      "U1.18",
       "U2.1",
-      "U3.1"
-    ],
-    "J1.A6": [
-      "R2.2"
-    ],
-    "J1.A7": [
-      "R1.2"
+      "U3.3"
     ],
     "LED_PWR": [
-      "D2.1",
       "R6.1",
-      "U1.13"
-    ],
-    "LED_STATUS": [
-      "D1.1",
-      "R5.1",
-      "U1.12"
-    ],
-    "NC": [
-      "U1.7"
-    ],
-    "UART_RX": [
-      "U1.20"
-    ],
-    "UART_TX": [
       "U1.21"
     ],
+    "LED_STATUS": [
+      "R5.1",
+      "U1.20"
+    ],
+    "UART_RX": [
+      "U1.30"
+    ],
+    "UART_TX": [
+      "U1.31"
+    ],
     "USB_DM": [
-      "J1.A7",
       "R1.1",
-      "U1.18",
-      "U5.3"
+      "U1.26"
+    ],
+    "USB_DM_C": [
+      "J1.A7",
+      "J1.B7",
+      "R1.2",
+      "U5.1"
     ],
     "USB_DP": [
-      "J1.A6",
       "R2.1",
-      "U1.19",
-      "U5.4"
+      "U1.27"
+    ],
+    "USB_DP_C": [
+      "J1.A6",
+      "J1.B6",
+      "R2.2",
+      "U5.3"
     ],
     "VBUS": [
       "C1.1",
       "C2.1",
       "J1.A4",
+      "J1.A9",
+      "J1.B4",
+      "J1.B9",
       "J3.1",
       "U4.1",
       "U4.3",
-      "U5.1"
+      "U5.5"
     ]
   },
   "trace_width": {
-    "VBUS": "0.6mm（峰值 300mA）",
-    "3V3": "0.5mm",
+    "VBUS": "0.6（峰值 300mA）",
+    "3V3": "0.5",
     "GND": "铺铜 + 多打过孔",
-    "USB_DP": "0.2mm 差分，与 D- 等长 ±2mm",
-    "USB_DM": "0.2mm 差分，与 D+ 等长 ±2mm",
-    "I2C_SDA": "0.2mm",
-    "I2C_SCL": "0.2mm",
-    "EN": "0.2mm"
+    "USB_DP": "0.2 差分",
+    "USB_DM": "0.2 差分",
+    "USB_DP_C": "0.2 差分",
+    "USB_DM_C": "0.2 差分",
+    "I2C_SDA": "0.2",
+    "I2C_SCL": "0.2",
+    "EN": "0.2"
   },
   "i2c_addresses": {
     "SHT40": "0x44",

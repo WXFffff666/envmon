@@ -173,6 +173,11 @@ WATER_PASSIVES = [
 
 CACHE = os.path.join(BASE, "_price_cache.json")
 
+# 价格查询失败清单。断网时接口全部 miss，以前会把失败项写成 price=0.0、
+# 照常写出 costs.json（base 单套价 ¥31.19 → ¥18.30），并以退出码 0 收场，
+# 等于"网络故障 = 成本变便宜"。现在失败即中止。
+PRICE_FAILURES = []
+
 # 与主板共用同一块 PCB 的档位 —— 只有这两档需要对账位号
 SAME_PCB = ("base", "base_wifi6")
 
@@ -245,9 +250,18 @@ def load_prices(codes, force=False):
                       "err": True}
     cache.update(out)
     cache["_ts"] = time.time()
-    json.dump(cache, open(CACHE, "w", encoding="utf-8"),
+    # 只把查成功的写进缓存。以前把 err:true 也写进去，断网跑一次会污染后续 6 小时。
+    ok_cache = {k: v for k, v in out.items() if not v.get("err")}
+    ok_cache["_ts"] = cache["_ts"]
+    json.dump(ok_cache, open(CACHE, "w", encoding="utf-8"),
               ensure_ascii=False, indent=1)
-    print(f"价格核验: 缓存 {hit}, 新查 {miss}")
+    failed = [c for c in codes if out.get(c, {}).get("err")]
+    PRICE_FAILURES.extend(failed)
+    print(f"价格核验: 缓存 {hit}, 新查 {miss}, 失败 {len(failed)}")
+    if failed:
+        print(f"  ⚠ 这些编号没查到价格（网络/接口问题）：{', '.join(failed[:8])}"
+              f"{' …' if len(failed) > 8 else ''}")
+        print("  ⚠ 失败项按 0 元计入会让成本偏低，本次不写成本报告")
     return out
 
 
@@ -311,6 +325,11 @@ def main():
 
     force = "--refresh" in sys.argv
     prices = load_prices(sorted(codes), force)
+    if PRICE_FAILURES:
+        print(f"\n✗ {len(PRICE_FAILURES)} 个立创编号取不到价格，成本数字不可信，已中止。", file=sys.stderr)
+        print("  排查网络/接口后重跑；或先确认这几个编号是否仍然有效：", file=sys.stderr)
+        print("  " + ", ".join(PRICE_FAILURES), file=sys.stderr)
+        return 2
 
     bad = [c for c, v in prices.items()
            if c != "_ts" and (v.get("err") or v.get("stock", 0) <= 0)]

@@ -44,3 +44,6 @@ tools/lceda/apidoc/
 .lceda_netlist*.txt
 tools/lceda/drc_last.json
 tools/lceda/route_job.json
+
+__pycache__/
+*.pyc

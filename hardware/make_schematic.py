@@ -27,168 +27,55 @@ os.makedirs(OUT, exist_ok=True)
 # 结果图上和网表里都留着 41——tools/audit.py 现在会查这一项。
 BOARD_MM = (61.0, 55.0)
 
-# ---------------------------------------------------------------- 元件库
-# (位号, 型号, LCSC, 封装, 符号类型, 引脚列表)
-COMPONENTS = [
-    ("U1", "ESP32-C3-MINI-1-N4", "C2838502", "SMD 16.6x13.2", "mcu", [
-        ("1", "GND"), ("2", "3V3"), ("3", "GPIO0"), ("4", "GPIO1"),
-        ("5", "GPIO4"), ("6", "GPIO5"), ("7", "GPIO2"), ("8", "GPIO3"),
-        ("11", "EN"), ("12", "GPIO6"), ("13", "GPIO7"),
-        ("18", "GPIO18"), ("19", "GPIO19"), ("20", "GPIO20"), ("21", "GPIO21"),
-    ]),
-    ("U2", "SHT40-AD1B-R2", "C2909890", "DFN-4 1.5x1.5", "sensor", [
-        ("1", "SDA"), ("2", "SCL"), ("3", "VDD"), ("4", "GND"),
-    ]),
-    ("U3", "SGP40-D-R4", "C2874215", "DFN-6 2.4x2.4", "sensor", [
-        ("1", "SDA"), ("2", "SCL"), ("3", "VDD"), ("4", "GND"), ("5", "NC"),
-        ("6", "NC"),
-    ]),
-    ("U4", "ME6211C33M5G-N", "C82942", "SOT-23-5", "ldo", [
-        ("1", "VIN"), ("2", "GND"), ("3", "EN"), ("4", "NC"), ("5", "VOUT"),
-    ]),
-    ("U5", "SRV05-4.TCT", "C13612", "SOT-23-6", "esd", [
-        ("1", "VBUS"), ("2", "GND"), ("3", "D-"), ("4", "D+"), ("5", "NC"),
-        ("6", "NC"),
-    ]),
-    ("J1", "KH-TYPE-C-16P", "C709357", "USB-C SMD", "conn", [
-        ("A4", "VBUS"), ("A1", "GND"), ("A6", "D+"), ("A7", "D-"),
-        ("A5", "CC1"), ("B5", "CC2"),
-    ]),
-    ("J2", "PZ254V-12-4P", "C492419", "HDR 1x4 P2.54", "conn", [
-        ("1", "3V3"), ("2", "SCL"), ("3", "SDA"), ("4", "GND"),
-    ]),
-    ("J3", "2.54-2*4", "C2977588", "HDR 2x4 P2.54", "conn", [
-        ("1", "VBUS"), ("2", "3V3"), ("3", "GND"), ("4", "GND"),
-        ("5", "GPIO0"), ("6", "GPIO1"), ("7", "SDA"), ("8", "SCL"),
-    ]),
-    ("J4", "PZ254V-11-02P", "C492401", "HDR 1x2 P2.54", "conn", [
-        ("1", "GND"), ("2", "GPIO0"),
-    ]),
-    ("SW1", "TS-1187B-C", "C405945", "SW SMD 4.8x4.8", "switch", [
-        ("1", "GPIO0"), ("2", "GND"), ("3", "GPIO0"), ("4", "GND"),
-    ]),
-    ("SW2", "TS-1187B-C", "C405945", "SW SMD 4.8x4.8", "switch", [
-        ("1", "GPIO1"), ("2", "GND"), ("3", "GPIO1"), ("4", "GND"),
-    ]),
-    ("D1", "KT-0603B", "C2288", "LED 0603", "led", [
-        ("1", "A"), ("2", "K"),
-    ]),
-    ("D2", "KT-0603G", "C12624", "LED 0603", "led", [
-        ("1", "A"), ("2", "K"),
-    ]),
-]
+# ---------------------------------------------------------------- 元件库 / 网络表
+# ⚠️ 这里**不再自带一份器件表和连接表**。
+# 过去这里手写了一套 COMPONENTS / PASSIVES / mcu_map，与 hardware/design.py 各说各话：
+# 离线产物 netlist.json 只有 93 个焊盘，而 design.py 是 132 个，26 个网络名不一致
+# （U1.3 一边 3V3 一边 GPIO0；U5.1 一边 USB_DM_C 一边 VBUS —— 正是"5V 灌进数据脚"那个错；
+#  D1.2 一边 GND 一边 D1_A —— 正是"R5 被短路"那个错）。
+# audit / BOM / PDF 全都在核对这份错网表，等于给自己的错误盖章。
+# 现在全部从 design 派生，单一权威源才真正成立。
+import design as _design
 
-# 无源元件 (位号, 值, 封装, LCSC, 连接)
-PASSIVES = [
-    ("R1", "22R", "0603", "C23345", ("U1.18", "J1.A7")),      # USB D-
-    ("R2", "22R", "0603", "C23345", ("U1.19", "J1.A6")),      # USB D+
-    ("R3", "4.7k", "0603", "C23162", ("3V3", "I2C_SDA")),     # SDA 上拉
-    ("R4", "4.7k", "0603", "C23162", ("3V3", "I2C_SCL")),     # SCL 上拉
-    ("R5", "1k", "0603", "C21190", ("U1.12", "D1.A")),        # LED 限流
-    ("R6", "1k", "0603", "C21190", ("U1.13", "D2.A")),        # LED 限流
-    ("R7", "5.1k", "0603", "C23186", ("J1.A5", "GND")),       # CC1
-    ("R8", "5.1k", "0603", "C23186", ("J1.B5", "GND")),       # CC2
-    ("R9", "10k", "0603", "C25804", ("3V3", "U1.11")),        # EN 上拉
-    ("C1", "100nF", "0603", "C14663", ("VBUS", "GND")),
-    ("C2", "1uF", "0603", "C15849", ("VBUS", "GND")),
-    ("C3", "10uF", "0603", "C19702", ("3V3", "GND")),
-    ("C4", "100nF", "0603", "C14663", ("U1.11", "GND")),      # EN 延时
-    ("C5", "100nF", "0603", "C14663", ("3V3", "GND")),
-    ("C6", "1uF", "0603", "C15849", ("3V3", "GND")),
-    ("C7", "100nF", "0603", "C14663", ("3V3", "GND")),
-    ("C8", "10uF", "0603", "C19702", ("3V3", "GND")),
-]
+_KIND = {"U1": "mcu", "U2": "sensor", "U3": "sensor", "U4": "ldo", "U5": "esd"}
+
+
+def _kind(ref):
+    if ref in _KIND:
+        return _KIND[ref]
+    if ref.startswith("J"):
+        return "conn"
+    if ref.startswith("SW"):
+        return "switch"
+    if ref.startswith("D"):
+        return "led"
+    return "passive"
+
+
+def _value_of(pkg):
+    """"0603 22R" → "22R"；没有空格就原样返回。"""
+    return pkg.split(" ", 1)[1] if " " in pkg else pkg
+
+
+COMPONENTS = []      # (位号, 型号, 立创编号, 封装, 图元类型, [(焊盘号, 焊盘名), ...])
+PASSIVES = []        # (位号, 值, 封装, 立创编号, (网点A, 网点B))
+for _ref in _design.refs_sorted():
+    _model, _lcsc, _pkg, _pads = _design.DEVICES[_ref]
+    if len(_pads) <= 2:
+        _nets = tuple((_design.net_of("%s.%s" % (_ref, _p)) or "-") for _p in _pads)
+        PASSIVES.append((_ref, _value_of(_pkg), _pkg.split(" ")[0], _lcsc, _nets))
+    else:
+        COMPONENTS.append((_ref, _model, _lcsc, _pkg, _kind(_ref), list(_pads.items())))
+
 
 # ---------------------------------------------------------------- 网络表
-# 从上面的连接关系推导
 def build_netlist():
-    nets = {}
-
-    def add(net, pin):
-        nets.setdefault(net, []).append(pin)
-
-    # 主控引脚 -> 网络名（按 pinmap.md）
-    mcu_map = {
-        "1": "GND", "2": "3V3", "3": "GPIO0", "4": "GPIO1",
-        "5": "I2C_SDA", "6": "I2C_SCL", "7": "NC", "8": "GPIO3",
-        "11": "EN", "12": "LED_STATUS", "13": "LED_PWR",
-        "18": "USB_DM", "19": "USB_DP", "20": "UART_RX", "21": "UART_TX",
-    }
-    for pin, net in mcu_map.items():
-        add(net, f"U1.{pin}")
-
-    # J1 USB-C
-    add("VBUS", "J1.A4"); add("GND", "J1.A1")
-    add("USB_DP", "J1.A6"); add("USB_DM", "J1.A7")
-    add("CC1", "J1.A5"); add("CC2", "J1.B5")
-
-    # U4 LDO
-    add("VBUS", "U4.1"); add("GND", "U4.2"); add("VBUS", "U4.3")
-    add("3V3", "U4.5")
-
-    # U5 ESD
-    add("VBUS", "U5.1"); add("GND", "U5.2")
-    add("USB_DM", "U5.3"); add("USB_DP", "U5.4")
-
-    # U2 SHT40
-    add("I2C_SDA", "U2.1"); add("I2C_SCL", "U2.2")
-    add("3V3", "U2.3"); add("GND", "U2.4")
-
-    # U3 SGP40
-    add("I2C_SDA", "U3.1"); add("I2C_SCL", "U3.2")
-    add("3V3", "U3.3"); add("GND", "U3.4")
-
-    # J2 OLED
-    add("3V3", "J2.1"); add("I2C_SCL", "J2.2")
-    add("I2C_SDA", "J2.3"); add("GND", "J2.4")
-
-    # J3 扩展口
-    add("VBUS", "J3.1"); add("3V3", "J3.2")
-    add("GND", "J3.3"); add("GND", "J3.4")
-    add("GPIO0", "J3.5"); add("GPIO1", "J3.6")
-    add("I2C_SDA", "J3.7"); add("I2C_SCL", "J3.8")
-
-    # J4 水位
-    add("GND", "J4.1"); add("GPIO0", "J4.2")
-
-    # 按键
-    add("GPIO0", "SW1.1"); add("GND", "SW1.2")
-    add("GPIO1", "SW2.1"); add("GND", "SW2.2")
-
-    # LED
-    add("LED_STATUS", "D1.1"); add("GND", "D1.2")
-    add("LED_PWR", "D2.1"); add("GND", "D2.2")
-
-    # 无源元件
-    add("USB_DM", "R1.1"); add("J1.A7", "R1.2")
-    add("USB_DP", "R2.1"); add("J1.A6", "R2.2")
-    add("3V3", "R3.1"); add("I2C_SDA", "R3.2")
-    add("3V3", "R4.1"); add("I2C_SCL", "R4.2")
-    add("LED_STATUS", "R5.1"); add("D1.A", "R5.2")
-    add("LED_PWR", "R6.1"); add("D2.A", "R6.2")
-    add("CC1", "R7.1"); add("GND", "R7.2")
-    add("CC2", "R8.1"); add("GND", "R8.2")
-    add("3V3", "R9.1"); add("EN", "R9.2")
-    for c in ("C1", "C2"):
-        add("VBUS", f"{c}.1"); add("GND", f"{c}.2")
-    add("EN", "C4.1"); add("GND", "C4.2")
-    for c in ("C3", "C5", "C6", "C7", "C8"):
-        add("3V3", f"{c}.1"); add("GND", f"{c}.2")
-
-    return nets
+    """直接取 design.NETS，不再自己推导一遍。"""
+    return {net: list(pins) for net, pins in _design.NETS.items()}
 
 
 # 线宽要求（PCB 走线用）
-TRACE_WIDTH = {
-    "VBUS": "0.6mm（峰值 300mA）",
-    "3V3": "0.5mm",
-    "GND": "铺铜 + 多打过孔",
-    "USB_DP": "0.2mm 差分，与 D- 等长 ±2mm",
-    "USB_DM": "0.2mm 差分，与 D+ 等长 ±2mm",
-    "I2C_SDA": "0.2mm",
-    "I2C_SCL": "0.2mm",
-    "EN": "0.2mm",
-}
+TRACE_WIDTH = dict(_design.TRACE_WIDTH)
 
 # ---------------------------------------------------------------- SVG 绘制
 COL = {
@@ -349,7 +236,14 @@ class SVG:
 
 
 def draw_ic(svg, x, y, w, h, ref, model, pins, pkg):
-    """画一个 IC 符号：左侧引脚 + 右侧引脚"""
+    """画一个 IC 符号：左侧引脚 + 右侧引脚。
+
+    pins 支持 2 元组 (号, 名) 或 3 元组 (key, 显示号, 名)。
+    3 元组是为了修一个要命的问题：这张手绘图上的脚号曾与 design.py 整体错位
+    （把 pad2 印成 3V3、pad11 印成 EN），照图接线会 3V3 短地、EN 接地。
+    但图里的走线坐标是按 key 存的，改 key 会把手工调的几何全打散，
+    所以这里把「字典 key」与「印出来的脚号」分开：key 保持不动，显示号改成真值。
+    """
     svg.rect(x, y, w, h, fill=COL["ic"], stroke=COL["ic_edge"], sw=1.5, rx=4)
     svg.text(x + w / 2, y - 8, f"{ref}  {model}", fill=COL["title"],
              size=13, anchor="middle", weight="bold")
@@ -361,19 +255,27 @@ def draw_ic(svg, x, y, w, h, ref, model, pins, pkg):
     step_l = h / (len(left) + 1)
     step_r = h / (len(right) + 1)
     coords = {}
-    for i, (num, name) in enumerate(left):
+
+    def _split(p):
+        if len(p) >= 3:
+            return p[0], p[1], p[2]
+        return p[0], p[0], p[1]
+
+    for i, p in enumerate(left):
+        key, disp, name = _split(p)
         py = y + step_l * (i + 1)
         svg.line(x - 22, py, x, py, COL["pin"], 1.5)
         svg.text(x - 26, py + 4, name, fill=COL["text"], size=11, anchor="end")
-        svg.text(x + 6, py + 4, num, fill=COL["dim"], size=10)
-        coords[f"{ref}.{num}"] = (x - 22, py)
-    for i, (num, name) in enumerate(right):
+        svg.text(x + 6, py + 4, disp, fill=COL["dim"], size=10)
+        coords[f"{ref}.{key}"] = (x - 22, py)
+    for i, p in enumerate(right):
+        key, disp, name = _split(p)
         py = y + step_r * (i + 1)
         svg.line(x + w, py, x + w + 22, py, COL["pin"], 1.5)
         svg.text(x + w + 26, py + 4, name, fill=COL["text"], size=11)
-        svg.text(x + w - 6, py + 4, num, fill=COL["dim"], size=10,
+        svg.text(x + w - 6, py + 4, disp, fill=COL["dim"], size=10,
                  anchor="end")
-        coords[f"{ref}.{num}"] = (x + w + 22, py)
+        coords[f"{ref}.{key}"] = (x + w + 22, py)
     return coords
 
 
@@ -433,7 +335,9 @@ def main():
     svg.text(275, 176, "VBUS 5V  线宽 0.6mm", fill=COL["power"], size=11)
 
     u5 = draw_ic(svg, 300, 210, 130, 110, "U5", "SRV05-4",
-                 [("1", "VBUS"), ("2", "GND"), ("3", "D-"), ("4", "D+")],
+                 # 真实：1/3/4/6 = I/O，2 = GND，5 = VCC
+                 [("1", "5", "VBUS"), ("2", "2", "GND"), ("3", "1", "D-"),
+                  ("4", "3", "D+")],
                  "SOT-23-6 ESD")
     svg.path(f"M 260 200 L 260 250 L 278 250", COL["power"], 2.2)
 
@@ -476,10 +380,15 @@ def main():
     svg.text(30, 520, "② 主控：ESP32-C3（Wi-Fi + BLE5 + 原生 USB）",
              fill=COL["note"], size=16, weight="bold")
     u1 = draw_ic(svg, 300, 570, 260, 400, "U1", "ESP32-C3-MINI-1-N4",
-                 [("2", "3V3"), ("5", "SDA"), ("6", "SCL"), ("3", "GPIO0"),
-                  ("4", "GPIO1"), ("8", "GPIO3"), ("12", "LED_ST"),
-                  ("13", "LED_PWR"), ("18", "USB_D-"), ("19", "USB_D+"),
-                  ("11", "EN"), ("1", "GND")],
+                 # (key, 真实脚号, 名称)。key 沿用原值以保住手工调的走线几何，
+                 # 显示号必须是 design.py 的真实焊盘号 —— 原来这里印的是编的号，
+                 # 照图接线会把 3V3 接到 pad2(GND)、EN 接到 pad11(GND)，直接短地上不了电。
+                 [("2", "3", "3V3"), ("5", "18", "SDA"), ("6", "19", "SCL"),
+                  ("3", "12", "GPIO0"),
+                  ("4", "13", "GPIO1"), ("8", "6", "GPIO3"), ("12", "20", "LED_ST"),
+                  ("13", "21", "LED_PWR"), ("18", "26", "USB D-"),
+                  ("19", "27", "USB D+"),
+                  ("11", "8", "EN"), ("1", "1", "GND")],
                  "SMD 16.6×13.2（4MB Flash）")
     # 3V3 供电
     svg.path(f"M {u1['U1.2'][0]} {u1['U1.2'][1]} L {u1['U1.2'][0]-40} "
@@ -512,7 +421,12 @@ def main():
                  [("1", "SDA"), ("2", "SCL"), ("3", "VDD"), ("4", "GND")],
                  "DFN-4 1.5×1.5 · ±0.2℃ / ±1.8%RH")
     u3 = draw_ic(svg, 960, 360, 170, 130, "U3", "SGP40",
-                 [("1", "SDA"), ("2", "SCL"), ("3", "VDD"), ("4", "GND")],
+                 # 真实 6 脚：1=VDD 2=VSS 3=SDA 4=n/a 5=VDDH 6=SCL（die pad 接 GND）。
+                 # 原来照 SHT40 抄成 4 脚 1=SDA/3=VDD，照它焊会把 3V3 灌到 SDA 上、
+                 # 而且 VDDH 悬空 —— SGP40 不工作还拖死一条 I²C。
+                 # key 保持 1..4 不变以保住走线几何，显示号写真实脚号。
+                 [("1", "3", "SDA"), ("2", "6", "SCL"),
+                  ("3", "1", "VDD"), ("4", "2", "GND")],
                  "DFN-6 2.4×2.4 · VOC Index")
     # I²C 上拉
     a, b = draw_passive(svg, 1270, 200, "R3", "4.7k")

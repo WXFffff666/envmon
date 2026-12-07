@@ -312,6 +312,7 @@ def main():
 
     # ---------------- 自检：关键间距
     print("PCB 布局自检")
+    problems = []          # 收集所有 FAIL，最后统一定退出码
     u1 = next(r for r in rows if r["designator"] == "U1")
     for tgt, need in (("U2", 20.0), ("U3", 20.0)):
         t = next(r for r in rows if r["designator"] == tgt)
@@ -319,6 +320,8 @@ def main():
              + (u1["mid_y"] - t["mid_y"]) ** 2) ** 0.5
         st = "OK" if d >= need else "FAIL"
         print(f"  U1-{tgt} 中心距 {d:.1f}mm（要求 ≥{need}） {st}")
+        if d < need:
+            problems.append(f"U1-{tgt} 中心距只有 {d:.1f}mm")
     # 板内检查
     for r in rows:
         pw, ph = [float(v) for v in r["size_mm"].split("x")]
@@ -343,19 +346,35 @@ def main():
             ov.append(r["designator"])
     if ov:
         print(f"  FAIL OLED 模块与这些元件重叠: {ov}")
+        problems.append(f"OLED 与 {ov} 重叠")
     else:
         print(f"  OLED 模块（{ow}x{oh}mm）不与任何贴片元件重叠  OK")
     # 天线净空检查
     u1r = next(r for r in rows if r["designator"] == "U1")
-    print(f"  U1 左侧净空 {u1r['mid_x'] - 8.3:.1f}mm（要求 ≥5） "
-          f"{'OK' if u1r['mid_x'] - 8.3 >= 5 else 'FAIL'}")
-    print(f"  元件 {len(rows)} 个，全部在板内" if all(
-        0 <= r["mid_x"] <= PCB_W and 0 <= r["mid_y"] <= PCB_H for r in rows)
-        else "  有元件超出板框")
+    clear = u1r["mid_x"] - 8.3
+    print(f"  U1 左侧净空 {clear:.1f}mm（要求 ≥5） {'OK' if clear >= 5 else 'FAIL'}")
+    if clear < 5:
+        problems.append(f"U1 左侧净空只有 {clear:.1f}mm")
+    out_of_board = [r["designator"] for r in rows
+                    if not (0 <= r["mid_x"] <= PCB_W and 0 <= r["mid_y"] <= PCB_H)]
+    if out_of_board:
+        print(f"  FAIL 有元件超出板框: {out_of_board}")
+        problems.append(f"超出板框: {out_of_board}")
+    else:
+        print(f"  元件 {len(rows)} 个，全部在板内")
     print(f"  走线 {len(TRACES)} 条")
     print(f"  pcb_layout.svg + .png  {W}x{H}")
     print(f"  placement.json / .csv  {len(rows)} 个元件")
 
+    # 自检必须能拦住人：以前只 print FAIL、照样写 placement.csv 并返回 0，
+    # 越界的坐标会被下游（外壳开孔、SMT 坐标）照单全收。
+    if problems:
+        print(f"\n✗ 布局自检未通过（{len(problems)} 项），已写出的坐标不可直接使用：")
+        for p in problems:
+            print("   ·", p)
+        return 1
+    return 0
+
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

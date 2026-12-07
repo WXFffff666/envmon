@@ -183,15 +183,23 @@ def check_pins():
                     continue
             warn(f"GPIO{pin} ({role}) 未在 YAML 中出现")
 
-    # bootstrapping 引脚不能在 YAML 里用作普通 IO
-    for bad_pin in ("8", "9"):
-        FW_LIST = ("display.yaml", "headless.yaml", "gas.yaml", "water.yaml",
-           "co2.yaml", "thermo_display.yaml", "thermo_headless.yaml")
+    # strapping 引脚（GPIO8/GPIO9）不能在 YAML 里当普通 IO 用。
+    # 这里的缩进曾经写坏：FW_LIST 定义在内层 for 里、真正检查的循环只跑一次，
+    # 于是只查了 GPIO9，GPIO8 从来没查过；ok() 又在循环外无条件执行 —— 等于没检查。
+    FW_LIST = ("display.yaml", "headless.yaml", "gas.yaml", "water.yaml",
+               "co2.yaml", "thermo_display.yaml", "thermo_headless.yaml")
+    used_bad = []
     for y in FW_LIST:
-            t = open(os.path.join(FW, y), encoding="utf-8").read()
-            if f"GPIO{bad_pin}" in t:
-                bad(f"{y} 用了 strapping 引脚 GPIO{bad_pin}，会导致启动异常")
-    ok("未占用 strapping 引脚 GPIO8/GPIO9")
+        p = os.path.join(FW, y)
+        if not os.path.exists(p):
+            continue
+        t = open(p, encoding="utf-8").read()
+        for bp in ("8", "9"):
+            if f"GPIO{bp}" in t:
+                bad(f"{y} 用了 strapping 引脚 GPIO{bp}，会导致启动异常")
+                used_bad.append(f"{y}:GPIO{bp}")
+    if not used_bad:
+        ok("未占用 strapping 引脚 GPIO8/GPIO9（7 个固件全查过）")
 
 
 # ---------------------------------------------------------------- 4. STL 与清单一致

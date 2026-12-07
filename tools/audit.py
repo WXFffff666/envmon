@@ -41,6 +41,13 @@ def ok(m):
     oks.append(m)
 
 
+def fail(m):
+    """必须修。历史上 audit_mech() 直接调 fail() 而这里没定义，
+    结果那道"壳和板坐标一致"的检查一失败就 NameError 崩掉，
+    报告没写出、FAIL 汇总也没打印 —— 检查形同不存在。"""
+    issues.append(m)
+
+
 def read(p):
     with open(p, encoding="utf-8") as f:
         return f.read()
@@ -587,20 +594,38 @@ def audit_mech():
     elif sen:
         ok(f"U2/U3 靠 +X（x={[round(s[0],1) for s in sen]}），顶盖栅格对得上")
 
-    # 外壳源码必须读摆放表，不能又硬编码一套坐标
+    # 外壳源码必须真的去读摆放表 —— 用 AST 查 bottom_shell() 函数体内是否引用 PLACEMENT，
+    # 而不是全文搜字符串。之前用 `"PLACEMENT" in src and "placement.csv" in src`：
+    # 把两处真实读表改成硬编码常量、只在注释里留个文件名，这条检查照样报 OK（假的）。
     try:
+        import ast as _ast
         src = open(os.path.join(ROOT, "enclosure", "make_case.py"),
                    encoding="utf-8").read()
-        if "PLACEMENT" in src and "placement.csv" in src:
-            ok("外壳开孔位置来自 placement.csv（单一真相，不是另写一套常量）")
+        tree = _ast.parse(src)
+        fn = next((n for n in _ast.walk(tree)
+                   if isinstance(n, _ast.FunctionDef) and n.name == "bottom_shell"), None)
+        if fn is None:
+            fail("enclosure/make_case.py 里找不到 bottom_shell()，无法核对开孔来源")
         else:
-            fail("enclosure/make_case.py 没有从 placement.csv 读开孔位置，"
-                 "会再次出现壳和板坐标不一致")
+            uses = any(isinstance(x, _ast.Name) and x.id == "PLACEMENT"
+                       for x in _ast.walk(fn))
+            if uses:
+                ok("外壳开孔位置来自 placement.csv（bottom_shell() 里真的引用了 PLACEMENT）")
+            else:
+                fail("enclosure/make_case.py 的 bottom_shell() 没有引用 PLACEMENT，"
+                     "开孔位置是硬编码的，会和 PCB 摆放脱节")
     except Exception as e:
         warn(f"读 make_case.py 失败：{e}")
 
 
 def main():
+    # 必须先把 stdout 切到 UTF-8：脚本要打印 ¥ 等字符，
+    # 默认 GBK 控制台上会 UnicodeEncodeError 崩在最后的打印循环里，
+    # 结果 report 没写出、FAIL 清单没输出，退出码 1 和"查出问题"分不开。
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
     print("=" * 78)
     print("独立审核 · 文档一致性 / 过期内容 / 脚本可复现 / 仓库卫生")
     print("=" * 78)
