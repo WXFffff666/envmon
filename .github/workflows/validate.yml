@@ -117,7 +117,10 @@ jobs:
       - name: Upload firmware artifact
         uses: actions/upload-artifact@v4
         with:
-          name: firmware-${{ replace(matrix.config, '/', '-') }}
+          # 不用 replace() —— 它不是合法的 Actions 表达式函数。
+          # GitHub 只有 contains/startsWith/endsWith/format/join/toJSON 等。
+          # artifact name 不允许 /，所以用 matrix 索引做名字。
+          name: firmware-${{ strategy.job-index }}-${{ strategy.job-total }}
           path: |
             .esphome/build/*/build/firmware.factory.bin
             .esphome/build/*/build/firmware.ota.bin
