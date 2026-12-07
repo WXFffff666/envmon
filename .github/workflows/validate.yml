@@ -44,6 +44,8 @@ jobs:
           EOF
 
       - name: Validate ${{ matrix.config }}
+        env:
+          ESPHOME_DATA_DIR: ${{ github.workspace }}/.esphome
         run: |
           cd firmware
           esphome config ${{ matrix.config }}
@@ -85,6 +87,9 @@ jobs:
           EOF
 
       - name: Compile ${{ matrix.config }}
+        # 显式指定构建目录，否则默认在 firmware/.esphome（配置文件的旁边）
+        env:
+          ESPHOME_DATA_DIR: ${{ github.workspace }}/.esphome
         run: |
           cd firmware
           esphome compile ${{ matrix.config }}
@@ -93,10 +98,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: firmware-${{ matrix.config }}
-          # ESPHome 默认把构建产物放在 ~/.esphome/build/<name>/build/
-          # 不是仓库目录内，所以必须写绝对路径
+          # 与上面 ESPHOME_DATA_DIR 一致
           path: |
-            ~/.esphome/build/*/build/firmware.factory.bin
-            ~/.esphome/build/*/build/firmware.ota.bin
-            ~/.esphome/build/*/build/firmware.elf
+            .esphome/build/*/build/firmware.factory.bin
+            .esphome/build/*/build/firmware.ota.bin
+            .esphome/build/*/build/firmware.elf
           if-no-files-found: error
