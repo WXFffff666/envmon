@@ -1,0 +1,138 @@
+{
+  "steps": [
+    {
+      "name": "createSchematic",
+      "ok": true,
+      "value": "c2030efc33efa28f"
+    },
+    {
+      "name": "openSchPage",
+      "ok": true,
+      "value": {
+        "tabId": "62e27e7560f5fd36@1dd06fa70cc6204906fb909a20ff421e5b840c4f402c948c3946418397061741",
+        "ready": true
+      }
+    },
+    {
+      "name": "placeR1",
+      "ok": true,
+      "value": {
+        "ok": true,
+        "value": {
+          "primitiveId": "512f1d2684e60447",
+          "designator": "R1"
+        }
+      }
+    },
+    {
+      "name": "placeR2",
+      "ok": true,
+      "value": {
+        "ok": true,
+        "value": {
+          "primitiveId": "b6239ed1c8ecba94",
+          "designator": "R2"
+        }
+      }
+    },
+    {
+      "name": "geomR1",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "geomR2",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "createPcb",
+      "ok": true,
+      "value": "8b2fa3536aab512c"
+    },
+    {
+      "name": "createBoard",
+      "ok": true,
+      "value": "Board1"
+    },
+    {
+      "name": "openPcb",
+      "ok": true,
+      "value": "8b2fa3536aab512c@1dd06fa70cc6204906fb909a20ff421e5b840c4f402c948c3946418397061741"
+    },
+    {
+      "name": "waitReady",
+      "ok": true,
+      "value": true
+    },
+    {
+      "name": "activate",
+      "ok": true,
+      "value": true
+    },
+    {
+      "name": "layers",
+      "ok": true,
+      "value": true
+    },
+    {
+      "name": "outline",
+      "ok": true,
+      "value": "a239e8d172479a5b"
+    },
+    {
+      "name": "importChanges",
+      "ok": true,
+      "value": true
+    },
+    {
+      "name": "nets",
+      "ok": true,
+      "value": []
+    },
+    {
+      "name": "route",
+      "ok": true,
+      "value": {
+        "success": true,
+        "totalNetsCount": 0,
+        "successNetsCount": 0,
+        "failedNets": [],
+        "duration": 206
+      }
+    },
+    {
+      "name": "cleanup",
+      "ok": true,
+      "value": true
+    }
+  ],
+  "schematic": {
+    "name": "Schematic1",
+    "page": [
+      "P1"
+    ]
+  },
+  "placed": {
+    "r1": {
+      "ok": true,
+      "value": {
+        "primitiveId": "512f1d2684e60447",
+        "designator": "R1"
+      }
+    },
+    "r2": {
+      "ok": true,
+      "value": {
+        "primitiveId": "b6239ed1c8ecba94",
+        "designator": "R2"
+      }
+    }
+  },
+  "pins": {
+    "r1": [],
+    "r2": []
+  },
+  "boardName": "Board1",
+  "imported": true
+}

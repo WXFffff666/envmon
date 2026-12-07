@@ -103,10 +103,12 @@ for (let i = 0; i < ops.length; i++) {
       out = bb ? { minX: bb.minX, minY: bb.minY, maxX: bb.maxX, maxY: bb.maxY } : null;
 
     } else if (o.op === 'pour') {
-      const poly = eda.pcb_MathPolygon.createComplexPolygon([
-        eda.pcb_MathPolygon.createPolygon(['R', o.x || 0, o.y || 0, o.w, o.h, 0, o.r || 0]),
-      ]);
-      if (!poly) throw new Error('createComplexPolygon 返回 undefined');
+      // 文档示例是把 createPolygon 的结果**直接**传给 pour.create（参数名叫 complexPolygon，
+      // 但示例就是这么用的）。之前多包了一层 createComplexPolygon，覆铜建出来了却不灌注，
+      // 实测 61 条 GND 飞线一条都没消。
+      const poly = eda.pcb_MathPolygon.createPolygon(
+        ['R', o.x || 0, o.y || 0, o.w, o.h, 0, o.r || 0]);
+      if (!poly) throw new Error('createPolygon 返回 undefined');
       const p = await eda.pcb_PrimitivePour.create(
         o.net, o.layer, poly, 'solid', false, o.name || 'GND_Plane',
         o.priority != null ? o.priority : 0, o.lineWidth || 8, false);
@@ -114,6 +116,38 @@ for (let i = 0; i < ops.length; i++) {
 
     } else if (o.op === 'rebuildPour') {
       out = await eda.pcb_PrimitivePour.rebuildAllCopperRegions();
+
+    } else if (o.op === 'rebuildPourLayer') {
+      out = await eda.pcb_PrimitivePour.rebuildCopperRegionsByLayer(o.layer);
+
+    } else if (o.op === 'rebuildEachPour') {
+      // 用覆铜对象自身的 rebuildCopperRegion()（类型定义里有这个方法），
+      // 静态的 rebuildAllCopperRegions / rebuildCopperRegionsByLayer 实测都返回空。
+      const all = await eda.pcb_PrimitivePour.getAll();
+      const res = [];
+      for (const p of all || []) {
+        const id = val(p, 'getState_PrimitiveId');
+        const layer = val(p, 'getState_Layer');
+        try {
+          const r = (typeof p.rebuildCopperRegion === 'function')
+            ? await p.rebuildCopperRegion() : 'no-method';
+          res.push({ id, layer, ok: true, ret: (r === undefined ? 'undefined' : String(r)) });
+        } catch (e) {
+          res.push({ id, layer, ok: false, error: String(e.message || e) });
+        }
+      }
+      out = res;
+
+    } else if (o.op === 'pouredCount') {
+      out = (await eda.pcb_PrimitivePoured.getAllPrimitiveId() || []).length;
+
+    } else if (o.op === 'startRatline') {
+      // 触发一次飞线重算。飞线与 DRC 都依赖画布计算，
+      // 写完走线不重算就读，会拿到布线前的旧状态。
+      out = await eda.pcb_Document.startCalculatingRatline();
+
+    } else if (o.op === 'ratlineStatus') {
+      out = await eda.pcb_Document.getCalculatingRatlineStatus();
 
     } else if (o.op === 'drc') {
       if (o.verbose) {
@@ -142,6 +176,35 @@ for (let i = 0; i < ops.length; i++) {
       const victims = (ids || []).filter(id => val(byId[id], 'getState_Layer') === 11);
       out = { found: (ids || []).length, victims: victims.length,
               deleted: victims.length ? await eda.pcb_PrimitivePolyline.delete(victims) : true };
+
+    } else if (o.op === 'trace') {
+      // 走线：layer 1=顶层铜 2=底层铜
+      const ln = await eda.pcb_PrimitiveLine.create(
+        o.net, o.layer, o.x1, o.y1, o.x2, o.y2, o.width || 8, false);
+      out = { primitiveId: val(ln, 'getState_PrimitiveId') };
+
+    } else if (o.op === 'via') {
+      out = await eda.pcb_PrimitiveVia.create(
+        o.net, o.x, o.y, o.hole || 12, o.dia || 24, 0, null, null, false)
+        .then(v => ({ primitiveId: val(v, 'getState_PrimitiveId') }));
+
+    } else if (o.op === 'cleanTraces') {
+      // 删掉所有挂了网络的走线与过孔（GND 铺铜由 cleanPours 负责）。器件与安装孔不受影响。
+      const lineIds = await eda.pcb_PrimitiveLine.getAllPrimitiveId();
+      const lines = await eda.pcb_PrimitiveLine.getAll();
+      const byId = {};
+      for (const p of lines || []) byId[val(p, 'getState_PrimitiveId')] = p;
+      const badLines = (lineIds || []).filter(id => {
+        const n = val(byId[id], 'getState_Net');
+        return n && String(n).length > 0;
+      });
+      const viaIds = await eda.pcb_PrimitiveVia.getAllPrimitiveId();
+      out = {
+        linesFound: (lineIds || []).length,
+        linesVictim: badLines.length,
+        linesDeleted: badLines.length ? await eda.pcb_PrimitiveLine.delete(badLines) : true,
+        viasDeleted: (viaIds || []).length ? await eda.pcb_PrimitiveVia.delete(viaIds) : true,
+      };
 
     } else if (o.op === 'activateDoc') {
       // ⚠️ 参数是 **tabId**（openDocument 的返回值），不是文档 UUID。
