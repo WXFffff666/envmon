@@ -331,50 +331,50 @@ def main():
     svg.line(100, 172, 100, 172, COL["power"])
     # VBUS 走到 LDO
     vbus_x = j1["J1.A4"][0]
-    svg.path(f"M {vbus_x} 172 L 260 172 L 260 200", COL["power"], 2.2)
-    svg.text(275, 176, "VBUS 5V  线宽 0.6mm", fill=COL["power"], size=11)
+    svg.path(f"M {vbus_x} 172 L 248 172 L 248 200", COL["power"], 2.2)
+    svg.text(260, 176, "VBUS 5V  线宽 0.6mm", fill=COL["power"], size=11)
 
-    u5 = draw_ic(svg, 300, 210, 130, 110, "U5", "SRV05-4",
+    u5 = draw_ic(svg, 280, 210, 120, 110, "U5", "SRV05-4",
                  # 真实：1/3/4/6 = I/O，2 = GND，5 = VCC
                  [("1", "5", "VBUS"), ("2", "2", "GND"), ("3", "1", "D-"),
                   ("4", "3", "D+")],
                  "SOT-23-6 ESD")
-    svg.path(f"M 260 200 L 260 250 L 278 250", COL["power"], 2.2)
+    svg.path(f"M 248 200 L 248 247 L 258 247", COL["power"], 2.2)
 
-    u4 = draw_ic(svg, 500, 210, 140, 120, "U4", "ME6211C33",
+    u4 = draw_ic(svg, 550, 210, 140, 120, "U4", "ME6211C33",
                  [("1", "VIN"), ("2", "GND"), ("3", "EN"), ("5", "VOUT")],
                  "SOT-23-5 3.3V/500mA")
     # VIN 与 EN 都接 VBUS：走元件下方，不穿符号
-    svg.path("M 260 250 L 260 370 L 478 370 L 478 240", COL["power"], 2.2)
-    svg.path("M 478 300 L 440 300 L 440 370", COL["power"], 2.2)
+    svg.path("M 248 247 L 248 370 L 528 370 L 528 250", COL["power"], 2.2)
+    svg.path("M 712 250 L 732 250 L 732 370 L 528 370", COL["power"], 2.2)
     # 3V3 输出
     vout = u4["U4.5"]
-    svg.path(f"M {vout[0]} {vout[1]} L {vout[0]+60} {vout[1]} "
-             f"L {vout[0]+60} 160", COL["power"], 2.2)
-    svg.text(vout[0] + 66, 165, "3V3  线宽 0.5mm", fill=COL["power"], size=11)
+    svg.path(f"M {vout[0]} {vout[1]} L {vout[0]+46} {vout[1]} "
+             f"L {vout[0]+46} 160", COL["power"], 2.2)
+    svg.text(vout[0] + 54, 165, "3V3  线宽 0.5mm", fill=COL["power"], size=11)
     # 去耦电容
     # VBUS 去耦电容：从 J1 的 VBUS 引脚直接往下走，不经过 U5
-    vbus_drop = 250
+    vbus_drop = 248
     for i, (ref, val) in enumerate([("C1", "100nF"), ("C2", "1uF")]):
-        cx, cy = 90 + i * 100, 440
+        cx, cy = 80 + i * 96, 440
         a, b = draw_passive(svg, cx, cy, ref, val)
-        svg.line(a[0], a[1], a[0] - 16, a[1], COL["power"], 1.5)
-        svg.line(a[0] - 16, a[1], a[0] - 16, 400, COL["power"], 1.5)
-        svg.line(a[0] - 16, 400, vbus_drop, 400, COL["power"], 1.5)
+        svg.line(a[0], a[1], a[0] - 14, a[1], COL["power"], 1.5)
+        svg.line(a[0] - 14, a[1], a[0] - 14, 400, COL["power"], 1.5)
+        svg.line(a[0] - 14, 400, vbus_drop, 400, COL["power"], 1.5)
         svg.line(vbus_drop, 400, vbus_drop, 370, COL["power"], 1.5)
-        svg.line(b[0], b[1], b[0] + 16, b[1], COL["gnd"], 1.5)
-        draw_gnd(svg, b[0] + 16, b[1])
+        svg.line(b[0], b[1], b[0] + 14, b[1], COL["gnd"], 1.5)
+        draw_gnd(svg, b[0] + 14, b[1])
     for i, (ref, val) in enumerate([("C3", "10uF"), ("C5", "100nF"),
                                     ("C6", "1uF"), ("C7", "100nF"),
                                     ("C8", "10uF")]):
-        cx, cy = 660 + i * 88, 420
+        cx, cy = 380 + i * 88, 440
         a, b = draw_passive(svg, cx, cy, ref, val)
-        svg.line(a[0], a[1], a[0] - 18, a[1], COL["power"], 1.5)
-        svg.line(a[0] - 18, a[1], a[0] - 18, 380, COL["power"], 1.5)
-        svg.line(a[0] - 18, 380, vout[0] + 60, 380, COL["power"], 1.5)
-        svg.line(vout[0] + 60, 380, vout[0] + 60, 160, COL["power"], 1.5)
-        svg.line(b[0], b[1], b[0] + 16, b[1], COL["gnd"], 1.5)
-        draw_gnd(svg, b[0] + 16, b[1])
+        svg.line(a[0], a[1], a[0] - 14, a[1], COL["power"], 1.5)
+        svg.line(a[0] - 14, a[1], a[0] - 14, 400, COL["power"], 1.5)
+        svg.line(a[0] - 14, 400, vout[0] + 46, 400, COL["power"], 1.5)
+        svg.line(vout[0] + 46, 400, vout[0] + 46, 160, COL["power"], 1.5)
+        svg.line(b[0], b[1], b[0] + 14, b[1], COL["gnd"], 1.5)
+        draw_gnd(svg, b[0] + 14, b[1])
 
     # ---------------- 主控区（中）
     svg.text(30, 520, "② 主控：ESP32-C3（Wi-Fi + BLE5 + 原生 USB）",
@@ -393,7 +393,7 @@ def main():
     # 3V3 供电
     svg.path(f"M {u1['U1.2'][0]} {u1['U1.2'][1]} L {u1['U1.2'][0]-40} "
              f"{u1['U1.2'][1]} L {u1['U1.2'][0]-40} 480", COL["power"], 2.2)
-    svg.line(u1["U1.2"][0] - 40, 480, vout[0] + 60, 480, COL["power"], 2.2)
+    svg.line(u1["U1.2"][0] - 40, 480, vout[0] + 46, 480, COL["power"], 2.2)
     # GND
     svg.line(u1["U1.1"][0], u1["U1.1"][1], u1["U1.1"][0] - 30,
              u1["U1.1"][1], COL["gnd"], 1.5)
@@ -421,12 +421,8 @@ def main():
                  [("1", "SDA"), ("2", "SCL"), ("3", "VDD"), ("4", "GND")],
                  "DFN-4 1.5×1.5 · ±0.2℃ / ±1.8%RH")
     u3 = draw_ic(svg, 960, 360, 170, 130, "U3", "SGP40",
-                 # 真实 6 脚：1=VDD 2=VSS 3=SDA 4=n/a 5=VDDH 6=SCL（die pad 接 GND）。
-                 # 原来照 SHT40 抄成 4 脚 1=SDA/3=VDD，照它焊会把 3V3 灌到 SDA 上、
-                 # 而且 VDDH 悬空 —— SGP40 不工作还拖死一条 I²C。
-                 # key 保持 1..4 不变以保住走线几何，显示号写真实脚号。
                  [("1", "3", "SDA"), ("2", "6", "SCL"),
-                  ("3", "1", "VDD"), ("4", "2", "GND")],
+                  ("3", "1,5", "VDD/H"), ("4", "2,7", "GND")],
                  "DFN-6 2.4×2.4 · VOC Index")
     # I²C 上拉
     a, b = draw_passive(svg, 1270, 200, "R3", "4.7k")
@@ -454,14 +450,14 @@ def main():
              fill=COL["note"], size=12)
     svg.text(1240, 352, "上拉电阻只装一组（不要每个器件各装）",
              fill=COL["warn"], size=12)
-    # 传感器电源
+    # 传感器电源（引脚在右侧，向右延伸避免穿入 IC 本体）
     for u, name in ((u2, "U2"), (u3, "U3")):
         vdd = u[f"{name}.3"]
-        svg.line(vdd[0], vdd[1], vdd[0] - 20, vdd[1], COL["power"], 1.5)
-        draw_vcc(svg, vdd[0] - 20, vdd[1])
+        svg.line(vdd[0], vdd[1], vdd[0] + 56, vdd[1], COL["power"], 1.5)
+        draw_vcc(svg, vdd[0] + 56, vdd[1])
         gnd = u[f"{name}.4"]
-        svg.line(gnd[0], gnd[1], gnd[0] - 20, gnd[1], COL["gnd"], 1.5)
-        draw_gnd(svg, gnd[0] - 20, gnd[1])
+        svg.line(gnd[0], gnd[1], gnd[0] + 56, gnd[1], COL["gnd"], 1.5)
+        draw_gnd(svg, gnd[0] + 56, gnd[1])
 
     # ---------------- 接口区（右下）
     svg.text(900, 560, "④ 接口：OLED / 扩展口 / 水位电极",
@@ -472,7 +468,7 @@ def main():
     j3 = draw_ic(svg, 960, 800, 160, 160, "J3", "扩展口 2×4P",
                  [("1", "VBUS"), ("2", "3V3"), ("3", "GND"), ("4", "GND"),
                   ("5", "GPIO0"), ("6", "GPIO1"), ("7", "SDA"), ("8", "SCL")],
-                 "2.54-2*4 · 燃气/CO₂扩展板")
+                 "2.54-2*4 · 燃气/CO2扩展板")
     j4 = draw_ic(svg, 1300, 620, 150, 90, "J4", "水位 2P",
                  [("1", "GND"), ("2", "GPIO0")],
                  "PZ254V-11-02P · 插两根导线")

@@ -14,7 +14,7 @@
       "pins": "1=GND 2=3V3 3=SCL 4=SDA",
       "connect": "0.96\" SSD1306（1×4P）",
       "color": "#4a9eff",
-      "note": "与主流模块丝印顺序一致，插前核对丝印防反接"
+      "note": "正放直插顶沿 J2 排母，免剪脚，插前核对丝印"
     },
     {
       "name": "燃气/CO2 扩展板",
@@ -22,7 +22,7 @@
       "pins": "见下方 ③ 详解",
       "connect": "exp_gas / exp_co2",
       "color": "#ff9f43",
-      "note": "两块板共用 J3，靠堵孔防呆"
+      "note": "两块板共用 J3，务必对准左上 Pin1 方焊盘并加堵孔"
     },
     {
       "name": "水位电极",
@@ -35,15 +35,15 @@
     {
       "name": "SW1 翻页",
       "ref": "板载",
-      "pins": "Pin1,2(GPIO0) ↔ Pin3,4(GND)",
+      "pins": "Pin1,2(GPIO0) <-> Pin3,4(GND)",
       "connect": "板载按键",
       "color": "#2ed573",
-      "note": "短按翻页"
+      "note": "短按翻页（顶盖右下导孔）"
     },
     {
       "name": "SW2 配网",
       "ref": "板载",
-      "pins": "Pin1,2(GPIO1) ↔ Pin3,4(GND)",
+      "pins": "Pin1,2(GPIO1) <-> Pin3,4(GND)",
       "connect": "板载按键",
       "color": "#2ed573",
       "note": "长按 5s 清 WiFi 重新配网（含水位版）"
@@ -52,19 +52,19 @@
   "cutouts": [
     {
       "name": "USB-C",
-      "position": "底壳下侧面 (-Y 壁靠左)",
-      "size": "10.0 × 4.0 mm",
-      "element": "J1 位置"
+      "position": "底壳下侧面 (-Y 壁靠左，带外沉台)",
+      "size": "10.6 × 4.4 mm (Z=8.0..12.4)",
+      "element": "正对板上 J1 插口，粗头线可插到底"
     },
     {
-      "name": "按键孔",
-      "position": "顶盖右下方 (+Z 顶按针孔)",
-      "size": "Ø2.4 × 2 个",
-      "element": "正对 SW1/SW2 顶按开关"
+      "name": "按键导孔",
+      "position": "顶盖右下方 (+Z 顶按针孔+内导柱)",
+      "size": "Ø2.6 × 2 个 (内导柱深 6mm)",
+      "element": "正对 SW1(y=8.22)/SW2(y=16.22)"
     },
     {
       "name": "屏幕窗",
-      "position": "顶盖上半部居中",
+      "position": "顶盖上半部居中 (y=+11.5mm)",
       "size": "26.0 × 19.0 mm",
       "element": "正对 PCB 上半部 OLED 模块"
     },
@@ -72,17 +72,17 @@
       "name": "进气孔",
       "position": "顶盖右侧",
       "size": "Ø2 × 10 个",
-      "element": "正对 U2/U3"
+      "element": "正对 U2/U3 传感器"
     },
     {
       "name": "对流狭缝",
-      "position": "底壳下侧 (-Y 壁)",
+      "position": "底壳下侧 (-Y 壁板面以上)",
       "size": "16 × 2.4 mm × 2 条",
-      "element": "与进气孔形成对流"
+      "element": "与顶盖进气孔形成对流"
     },
     {
       "name": "磁铁槽",
-      "position": "底壳背面",
+      "position": "底壳背面（完整无螺丝孔）",
       "size": "Ø6.2 × 2.2 × 4 个",
       "element": "Ø6×2 钕磁铁"
     }

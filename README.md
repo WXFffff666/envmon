@@ -19,9 +19,14 @@
 > | 2 | `SW1/SW2` 四脚开关接法将 `GPIO0/1` 永久短地 | **已修复**：按 `TS-1187B-C`（`C405945`）同侧常通脚更正为 `1,2→GPIO`、`3,4→GND`；`J2` 改为 `1×4P` 直插排母 `C2718488`（`1=GND 2=3V3 3=SCL 4=SDA`）置于板顶 `(30.5, 51.0)`；`verify_sch.py --fetch` **156 脚 100% 一致**，30 个器件全部写入 `Supplier Part` |
 > | 3 | 燃气版/水位版配网键绑在悬空 `GPIO3` | **已修复**：水位版配网键改绑 `GPIO1`（`SW2`）；燃气版（`GPIO0/1` 均被占用）新增 `packages/button_soft.yaml` 提供 Web / Home Assistant 软恢复出厂与重启按钮；16 份 ESPHome 配置全部通过 `esphome config` |
 > | 4 | 米家直连协议范围与 SMT 换料费口径失真 | **已更正**：明确巴法云直连米家仅 `envmon004`（`004` 品类）同步温湿度，`envvoc`/`envleak016`/`envair019` 供巴法云曲线、HA 与 `monitor.py` 订阅；SMT 报价纳入嘉立创扩展库真实换料费（¥20/种，3 个通孔排针自焊） |
-> | 5 | 3D 外壳屏幕窗错位 11.5mm、紧凑壳孤岛与非流形边 | **已修复**：屏幕窗与 `placement.csv` `OLED` 中心对齐、增设 `SW1/SW2` 顶按针孔、内腔加高至 `18.2mm`（外形 `65.7×59.7×22.2mm`）；10 个零件全部水密（0 开放边、0 非流形边、0 悬空孤岛），15 项配合全过 |
+> | 5 | 3D 外壳屏幕窗错位、USB-C Z 轴偏低、顶盖松脱与脚垫孤岛 | **已修复**：屏幕窗与 `OLED` 中心对齐、USB-C 开孔 Z 轴精准对位 `J1` 并加粗插头护套沉台、内腔加高至 `20.2mm`（外形 `65.7×59.7×24.2mm`，**OLED 直插 8.5mm 标准排母免剪脚**）、顶盖升级四边子母卡扣 + 6mm 按键垂直导筒、脚垫井字筋连体；**10 个零件全部水密且 0 孤岛**，**16 项机电配合全过** |
+> | 6 | 原文档误称 `ESP32-C6-MINI-1` 可免改板直接换贴到 C3 主板 | **已核查拦截**：核对乐鑫官方手册确认 C6 原生 USB 在 Pad 17/18（C3 在 Pad 26/27）、Pad 21 为 NC；**当前 `eda/EnvMon-v3` 主板打板 SMT 必须用 `BOM_JLC_base.csv`（`ESP32-C3-MINI-1-N4` `C2838502`）**，切勿直接换贴 C6 |
 >
-> **注**：当前全部结论基于立创 EDA 专业版 DRC / 网表对账 / ESPHome 编译配置 / 3D 网格与配合校验；首板打样回板后仍需按 **[docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)** 完成实物上电与温升实测。
+> **📂 核心分类归档与防丢复用导航**（所有 3D 模型、样板图、制造包与采购单均已按类整理入库）：
+> - **[bom/README.md](bom/README.md)** —— **全套元器件 BOM + 按需自焊插件 + 外购组装配件（OLED/螺丝/磁铁/线材）分类采购总表**
+> - **[enclosure/out/README.md](enclosure/out/README.md)** —— **全部 3D 模型（10 个外壳 STL + 2 个扩展板 STL）+ 零件样板图 12 张 + 版本样板图 6 张 + 6 个下单直传 ZIP 包分类图鉴**
+> - **[hardware/out/README.md](hardware/out/README.md)** —— **打板直传 Gerber + 纯正 UTF-8 CSV/XLSX 贴片坐标表 + 全套原理图/布局图/接线图分类归档**
+> - **[eda/README.md](eda/README.md)** —— **嘉立创 EDA 专业版原生工程（0 飞线 / 0 DRC，可直接领免费券下单）**
 
 ---
 
@@ -140,7 +145,7 @@ esphome run firmware/variants/envmon_display_wifi6.yaml
 |---|---|---|
 | 传感器 | SHT40 | SHT40 + SGP40 |
 | 板框 | 50×32（带屏）/ 30×26（无屏） | 61×55 |
-| 外壳 | 54.7×36.7×22.2 / 34.7×30.7×22.2 | 65.7×59.7×22.2 |
+| 外壳 | 54.7×36.7×24.2 / 34.7×30.7×24.2 | 65.7×59.7×24.2 |
 | **单套 PCBA（含换料费）** | **¥49.11**（纯元件 ¥5.27） | ¥61.09（纯元件 ¥12.93） |
 | VOC | ❌ | ✅ |
 | 扩展口 | ❌ | ✅ |
@@ -151,16 +156,12 @@ esphome run firmware/variants/envmon_display_wifi6.yaml
 
 ---
 
-## WiFi 6/7 兼容性
+## WiFi 6/7 路由器连接与 C3/C6 引脚兼容性必读
 
-你家是**双频合一 WiFi 6 + WiFi 7**，ESP32-C3 可能连不上（实测你的 5GHz 网络已确认）。
+若家里是**双频合一 WiFi 6 / WiFi 7 路由器**，使用主力板 `ESP32-C3-MINI-1-N4`（`C2838502`）只需在路由器开启 2.4GHz（WPA2-PSK 或华硕/小米 IoT 专网）即可稳定连接。
 
-| 主控 | WiFi | 你的路由器 | 结果 |
-|---|---|---|---|
-| ESP32-C3 | WiFi 4 | WiFi 6/7 | ⚠️ 要改路由器设置 |
-| **ESP32-C6** | **WiFi 6 原生** | WiFi 6/7 | ✅ **免配置** |
-
-**C6 只贵 ¥0.87/套**（¥61.96 vs ¥61.09，纯元件 ¥13.80 vs ¥12.93），PCB 不用改（封装相同）。
+> ⚠️ **硬件选型重要提醒（切勿直接换贴 C6）**：
+> `ESP32-C6-MINI-1-N4`（`C5736265`，单套 ¥61.96 vs C3 ¥61.09）虽然外观同为 `16.6×13.2mm` 53 脚封装，但**内部模块焊盘功能与 C3 不兼容**（C6 原生 USB 在 Pad 17/18，而当前 `eda/EnvMon-v3` 主板按 C3 接在 Pad 26/27；I²C 与 Pad 21 亦不同）。**因此直接打现有主板请务必使用 `bom/BOM_JLC_base.csv`（`ESP32-C3-MINI-1-N4`）**，`base_wifi6` 仅作为将来单独改画 C6 版 PCB 时的固件与 BOM 储备。
 
 诊断工具：`python tools/wifi_diag.py "SSID" "密码"`
 详见 **[docs/WIFI_COMPAT.md](docs/WIFI_COMPAT.md)**
@@ -298,8 +299,8 @@ iot-env-monitor/
 │     ├─ fits.json           配合检查结果
 │     ├─ printability.json   可打印性结果
 │     ├─ mockup_*.png        ★ 成品效果图（屏幕点亮）
-│     ├─ parts_preview/      ★ 零件样板图 ×8
-│     └─ variant_preview/    ★ 版本样板图 ×4
+│     ├─ parts_preview/      ★ 零件样板图 ×12（全模型覆盖）
+│     └─ variant_preview/    ★ 版本样板图 ×6（六大版本对照）
 ├─ tools/
 │  ├─ monitor.py             ★ 本地监控看板（MQTT+SQLite+告警）
 │  ├─ wifi_diag.py           ★ WiFi 6/7 兼容性诊断
@@ -419,11 +420,11 @@ ESP32 --MQTT--> bemfa.com:9501 --同步--> 米家「我的 → 其他平台设�
 | 七份固件 + 9 个 variants config | ✅ 16 份配置全部通过 `esphome config` |
 | 嘉立创 EDA 原理图逐脚对账 | ✅ 156/156 引脚 & 30 个 LCSC 编号 100% 一致（`verify_sch.py --fetch`） |
 | 嘉立创 EDA PCB 布线 & DRC | ✅ **总飞线 0**，**DRC `passed`（0 错误）**，`.esch2`/`.epcb2` **`format validate` 0 错误** |
-| 机电配合 | ✅ 15 项全过（`65.7×59.7×22.2 mm`） |
-| 可打印性 | ✅ 10 个零件全部水密，0 开放边、0 非流形边、0 悬空孤岛 |
-| BOM 在线核价 | ✅ 6 档硬件、27 个 LCSC 编号全部有库存（含扩展库真实换料费） |
+| 机电配合 | ✅ 16 项全过（`65.7×59.7×24.2 mm`，OLED 免剪脚直插、USB-C Z 轴精准对位、四边卡扣） |
+| 可打印性 | ✅ 10 个零件全部水密，0 开放边、0 非流形边、0 悬空孤岛（含连体脚垫） |
+| BOM 在线核价 | ✅ 6 档硬件、27 个 LCSC 编号全部有库存（含扩展库真实换料费与外购件总表） |
 | 交付前总检查 & 独立审核 | ✅ `preflight.py` / `audit.py` / `review.py` 全绿通过 |
-| 样板图 | ✅ 零件样板图 8 张 + 版本样板图 4 张，已进 zip |
+| 样板图 | ✅ 零件样板图 12 张 + 版本样板图 6 张，已分类归档并进 zip |
 
 ---
 

@@ -83,7 +83,7 @@
     {
       "tag": "PASS",
       "name": "螺柱壁厚",
-      "value": 1.15,
+      "value": 1.35,
       "expect": [
         0.8,
         5.0
@@ -93,7 +93,7 @@
     {
       "tag": "PASS",
       "name": "元件净空",
-      "value": 8.3,
+      "value": 10.3,
       "expect": [
         1.0,
         99
@@ -102,21 +102,31 @@
     },
     {
       "tag": "PASS",
-      "name": "OLED 模块空间",
-      "value": 12.6,
+      "name": "OLED+J2 免剪脚直插净空",
+      "value": 1.0,
       "expect": [
-        5.0,
-        99
+        0.5,
+        5.0
       ],
       "unit": "mm"
     },
     {
       "tag": "PASS",
       "name": "USB 开孔高",
-      "value": 3.8,
+      "value": 4.4,
       "expect": [
         3.2,
         99
+      ],
+      "unit": "mm"
+    },
+    {
+      "tag": "PASS",
+      "name": "USB Z轴对位余量",
+      "value": 0.5,
+      "expect": [
+        0.3,
+        2.0
       ],
       "unit": "mm"
     },
@@ -151,7 +161,7 @@
       "unit": "mm"
     }
   ],
-  "passed": 15,
+  "passed": 16,
   "failed": 0,
   "warned": 0
 }

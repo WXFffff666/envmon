@@ -632,7 +632,7 @@ def make_cover(doc):
         d.line([(PAD_L, y), (PW - PAD_R, y)], fill=RULE, width=max(1, p(2)))
         y += p(34)
         spec = [
-            ("主控", "ESP32-C3-MINI-1-N4（可选 C6 版，Wi-Fi 6 原生）"),
+            ("主控", "ESP32-C3-MINI-1-N4（当前原生 PCB 专用；C6 焊盘号不同需改线）"),
             ("板框", "61.0 × 55.0 mm · 双面 1.6mm · 绿油 OSP · 四角 R2"),
             ("传感器", "SHT40 温湿度 · SGP40 VOC · 扩展板挂 STCC4 真 CO2 / "
                        "MiCS-5524 燃气"),

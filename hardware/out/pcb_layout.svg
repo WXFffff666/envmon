@@ -42,7 +42,7 @@
 <text x="52.0" y="394.0" fill="#8b9bb4" font-size="10" text-anchor="end" font-weight="normal">40</text>
 <text x="52.0" y="174.0" fill="#8b9bb4" font-size="10" text-anchor="end" font-weight="normal">50</text>
 <rect x="60.0" y="720.0" width="127.6" height="330.0" fill="#3a2a12" stroke="#ff6b6b" stroke-width="1.5" rx="0" stroke-dasharray="6,4"/>
-<text x="123.8" y="889.0" fill="#ff6b6b" font-size="11" text-anchor="middle" font-weight="normal">天线 Keep-Out：无铜/无件/无走线</text>
+<text x="73.2" y="712.0" fill="#ff6b6b" font-size="11" text-anchor="start" font-weight="normal">天线 Keep-Out (0..5.8mm 禁铜)</text>
 <circle cx="115.0" cy="1215.0" r="35.2" fill="#0a0a0a" stroke="#c0c0c0" stroke-width="1.5"/>
 <line x1="93.0" y1="1215.0" x2="137.0" y2="1215.0" stroke="#c0c0c0" stroke-width="1"/>
 <line x1="115.0" y1="1237.0" x2="115.0" y2="1193.0" stroke="#c0c0c0" stroke-width="1"/>
@@ -125,10 +125,10 @@
 <rect x="1217.86" y="287.92" width="60.28" height="116.16000000000001" fill="#2a2f3a" stroke="#8fa3bf" stroke-width="1.5" rx="2"/>
 <text x="1248.0" y="350.5" fill="#e6e9ef" font-size="11" text-anchor="middle" font-weight="bold">J4</text>
 <circle cx="1221.86" cy="400.08" r="2.5" fill="#ffd166" stroke="none" stroke-width="1"/>
-<rect x="1204.0" y="1021.07" width="176.0" height="123.86" fill="#3a3520" stroke="#d4c08a" stroke-width="1.5" rx="1"/>
-<text x="1292.0" y="1086.5" fill="#e6e9ef" font-size="9" text-anchor="middle" font-weight="bold">SW1</text>
-<rect x="1204.0" y="845.07" width="176.0" height="123.86" fill="#3a3520" stroke="#d4c08a" stroke-width="1.5" rx="1"/>
-<text x="1292.0" y="910.5" fill="#e6e9ef" font-size="9" text-anchor="middle" font-weight="bold">SW2</text>
+<rect x="1204.0" y="1027.23" width="176.0" height="123.86" fill="#3a3520" stroke="#d4c08a" stroke-width="1.5" rx="1"/>
+<text x="1292.0" y="1092.66" fill="#e6e9ef" font-size="9" text-anchor="middle" font-weight="bold">SW1</text>
+<rect x="1204.0" y="851.2300000000001" width="176.0" height="123.86" fill="#3a3520" stroke="#d4c08a" stroke-width="1.5" rx="1"/>
+<text x="1292.0" y="916.6600000000001" fill="#e6e9ef" font-size="9" text-anchor="middle" font-weight="bold">SW2</text>
 <rect x="1093.67" y="745.85" width="66.66" height="36.3" fill="#3a3520" stroke="#d4c08a" stroke-width="1.5" rx="1"/>
 <text x="1127.0" y="767.5" fill="#e6e9ef" font-size="9" text-anchor="middle" font-weight="bold">D1</text>
 <rect x="1093.67" y="816.2500000000001" width="66.66" height="36.3" fill="#3a3520" stroke="#d4c08a" stroke-width="1.5" rx="1"/>
@@ -189,8 +189,8 @@
 <rect x="60" y="1400.0" width="1342" height="130" fill="#1a1d24" stroke="#ff6b6b" stroke-width="1.5" rx="6"/>
 <text x="76" y="1426.0" fill="#ff6b6b" font-size="14" text-anchor="start" font-weight="bold">布局要点（照着摆）</text>
 <text x="76" y="1448.0" fill="#e6e9ef" font-size="11" text-anchor="start" font-weight="normal">1. 板框 61×55mm（不是 61×41）—— 0.96&quot; OLED 模块 27.3mm 加上 U1 放不下 41mm 高的板</text>
-<text x="76" y="1467.0" fill="#e6e9ef" font-size="11" text-anchor="start" font-weight="normal">2. OLED 模块占上半部居中，J2 排母紧贴模块下边缘</text>
-<text x="76" y="1486.0" fill="#e6e9ef" font-size="11" text-anchor="start" font-weight="normal">3. U1 在左下，天线朝左板边，左侧 5mm 净空（图中虚线框）—— 有铜会失谐</text>
-<text x="76" y="1505.0" fill="#e6e9ef" font-size="11" text-anchor="start" font-weight="normal">4. U2/U3 在右侧，离 U1 中心 42-43mm（要求 ≥20mm）—— 太近会测到被主控烤热的空气</text>
-<text x="76" y="1524.0" fill="#e6e9ef" font-size="11" text-anchor="start" font-weight="normal">5. J1 贴左下边 —— 正对底壳 USB 开孔；SW1/SW2 在右侧 —— 正对底壳按键孔</text>
+<text x="76" y="1467.0" fill="#e6e9ef" font-size="11" text-anchor="start" font-weight="normal">2. OLED 模块占上半部居中，J2（1×4P 排母 C2718488）位于模块上沿 (30.5, 51.0) 正放直插</text>
+<text x="76" y="1486.0" fill="#e6e9ef" font-size="11" text-anchor="start" font-weight="normal">3. U1 在左下 (rot=90°)，天线朝左板边，左侧 0..5.8mm 双面禁铜净空（图中虚线框）</text>
+<text x="76" y="1505.0" fill="#e6e9ef" font-size="11" text-anchor="start" font-weight="normal">4. U2/U3 在右侧，离 U1 中心 &gt;42mm（要求 ≥20mm）并配 C5/C6 就近去耦，避免主控发热干扰</text>
+<text x="76" y="1524.0" fill="#e6e9ef" font-size="11" text-anchor="start" font-weight="normal">5. J1 贴左下底边正对底壳 USB-C 沉台开孔；SW1/SW2 在右侧正对顶盖 Ø2.6mm 顶按导孔</text>
 </svg>
