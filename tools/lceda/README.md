@@ -1,7 +1,9 @@
-# 用 CLI 驱动嘉立创 EDA 专业版（本板原理图已跑通）
+# 用 CLI 驱动嘉立创 EDA 专业版（本板原理图 + PCB 全流程已跑通）
 
-这套脚本把「EnvMon 原理图」从设计定义一路画进 EDA，并且**用 EDA 自己算出的网表反向验账**。
-2026-12 实测通过：30 个器件、156 个引脚、21 个网络、24 个 No-Connect，逐脚一致。
+这套脚本把「EnvMon 原理图与 PCB」从设计定义一路画进嘉立创 EDA 专业版，并用 EDA 自身网表、飞线统计、DRC 与 `format validate` 反向闭环验账。
+2026-12-08 实测通过：
+- **原理图**：30 个器件（全含 `Supplier Part`）、156 个引脚、21 个网络、24 个 No-Connect，100% 逐脚一致；
+- **PCB**：61×55mm 双面板、U1 天线净空区、双面无死铜覆铜，**总飞线 0**，**DRC `passed`（0 错误）**，`.esch2`/`.epcb2` **`format validate` 0 error / 0 warning**。
 
 ---
 
@@ -13,8 +15,15 @@ cd <repo>/iot-env-monitor
 python hardware/design.py                 # 设计自洽性校验（改电路后先跑这个）
 python tools/lceda/reset_project.py       # 重建一套干净文档，刷新 project.json
 python tools/lceda/plan_sch.py            # 算布局 + 连线，输出 plan_sch.json（会做图框/重叠自检）
-python tools/lceda/run_plan.py            # 真正写进 EDA
+python tools/lceda/run_plan.py            # 真正写进 EDA（含 Supplier Part）
 python tools/lceda/verify_sch.py --fetch  # 反向读网表，逐脚对账
+
+# PCB 全流程（导入网表 → 板框/孔/禁布区/摆位 → 自动布线+覆铜 → 精修过孔 → 0飞线/0DRC 校验）
+python tools/lceda/pcb_build.py
+python tools/lceda/pcb_route2.py
+python tools/lceda/pcb_post_fix.py
+python tools/lceda/pcb_verify.py
+python tools/sync_eda.py                  # 同步实时工程到仓库 eda/EnvMon-v3/
 ```
 
 `reset_project.py` 不能省。原因见第 3 节第 1 条。
@@ -80,6 +89,9 @@ python tools/lceda/verify_sch.py --fetch  # 反向读网表，逐脚对账
 
 10. **Windows 命令行上限 ~32KB**，整份操作列表塞不进 `--args`，所以 `run_plan.py`
     按 JSON 长度切批（每批 ≤4000 字符）。
+
+11. **PCB 矩形多边形 `["R", x, y, width, height, rot, r]` 的 `(x, y)` 是左上角（Y 向下减 `height`）**！
+    若误传左下角 `y=0`，板框和覆铜框会落入 `y ∈ [-h, 0]` 负半平面，与正半平面器件完全脱节，导致覆铜灌不出铜、自动布线报 `sealed precheck`。在 `apply_pcb.js` 中统一传 `(o.y || 0) + o.h` 即可对齐。
 
 ---
 

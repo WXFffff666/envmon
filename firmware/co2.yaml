@@ -31,9 +31,9 @@
 substitutions:
   device_name: envmon-co2
   friendly_name: "EnvMon CO2版"
-  bemfa_topic_env: "envmon004"      # 004 = 温湿度，米家/小爱认
-  bemfa_topic_voc: "envvoc"         # 普通主题，VOC 折线图
-  bemfa_topic_air: "envair019"      # 019 = 空气质量，米家认 co2 字段
+  bemfa_topic_env: "envmon004"      # 004 = 温湿度（巴法云官方同步米家/小爱）
+  bemfa_topic_voc: "envvoc"         # 普通主题，巴法云 VOC 折线图
+  bemfa_topic_air: "envair019"      # 巴法云 MQTT 主题上报 co2 JSON（非米家直连品类，供巴法云/HA 订阅）
 
 esphome:
   name: ${device_name}

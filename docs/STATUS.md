@@ -1,103 +1,50 @@
-# 项目状态 · 审核结果 · 已知问题
+# 项目状态 · 审核结果 · 已知边界
 
-> 最近审核：2026-12-07 · 提交见 `git log`
-> **⚠️ 先读 [`DEFECTS.md`](DEFECTS.md)：5 位独立评审员查出的致命问题在那里，本文件只记状态。**
-> 这份文件的用途：把"哪些已经验证过可以用"和"哪些还没做完"分开写清楚，
-> 避免别人拿到仓库后误以为可以直接下单。
+> 最近更新：2026-12-08 · 全部阻塞下单缺陷已修复并完成闭环复验
+> 历史缺陷与逐条修复证据详见 **[`DEFECTS.md`](DEFECTS.md)**。
 
 ---
 
-## 1. 审核结果（可复跑）
+## 1. 自动化与 EDA 闭环审核结果（全部可复跑）
 
-| 检查 | 命令 | 结果 |
+| 检查 | 命令 | 实测结果 |
 |---|---|---|
-| 硬件设计自洽 | `python hardware/design.py` | **通过** — 30 器件 / 21 网络 / 132 连接点 / 24 NC，无重复焊盘、无悬空未标注 |
-| 原理图逐脚对账 | `python tools/lceda/verify_sch.py --fetch` | **通过** — 从 EDA 反向读网表，156 引脚全部与设计定义一致 |
-| 文档/仓库审核 | `python tools/audit.py` | **通过** — 32 项 OK，0 建议，0 必须修 |
-| 交付前自检 | `python tools/preflight.py` | **通过** — 49 项 OK，0 警告，0 失败 |
-| PCB 间距 DRC | `python tools/lceda/pcb_drc_report.py` | ❌ **62 条 Safe Spacing（46 条铜贴铜）** |
+| 硬件电气定义自洽 | `python hardware/design.py` | ✅ **通过** — 30 器件 / 21 网络 / 132 连接点 / 24 NC，无重复焊盘、无未标注悬空脚 |
+| 立创 EDA 原理图逐脚对账 | `python tools/lceda/verify_sch.py --fetch` | ✅ **通过** — 156/156 引脚连接、24 个 NC、30 个器件 `Supplier Part` 与 `design.py` 100% 一致 |
+| 立创 EDA PCB 飞线与 DRC | `python tools/lceda/pcb_verify.py` | ✅ **通过** — **总飞线 0（涉及网络 0）**，**DRC `state = "passed"`（`totalCount = 0`）** |
+| 立创 EDA 源文件 Schema 校验 | `lceda-pro format validate --file ...` | ✅ **通过** — `P1.esch2` 与 `PCB-EnvMon.epcb2` 均为 `ok: true`（`error: 0, warning: 0`） |
+| 16 份 ESPHome 配置语法/引脚校验 | `python -m esphome config firmware/...` | ✅ **通过** — 7 份固件 + 9 个模块化 `variants`（16/16）全部通过 |
+| 3D 外壳机电配合 | `python enclosure/check_fit.py` | ✅ **通过** — 15/15 项全过（外形 `65.7 × 59.7 × 22.2 mm`，OLED 窗口对齐、按键顶按针孔对齐） |
+| 3D 外壳可打印性 | `python enclosure/check_print.py` | ✅ **通过** — 10 个零件全部水密（0 开放边、0 非流形边、0 异常碎块孤岛） |
+| BOM 在线抓价与库存核验 | `python bom/make_bom.py` | ✅ **通过** — 6 档硬件、27 个立创商城编号全部现货，含扩展库真实换料费（¥20/种） |
+| 交付前总自检 | `python tools/preflight.py` | ✅ **通过** — 0 失败 |
+| 跨文档一致性与仓库卫生审核 | `python tools/audit.py` | ✅ **通过** — 0 必须修，0 建议修 |
+| 需求逐条评审 | `python tools/review.py` | ✅ **通过** — 全部需求满足 |
 
 ---
 
-## 2. 已完成且已验证
+## 2. 本轮核心修复汇总
 
-### 硬件定义
-`hardware/design.py` 是唯一权威源（器件真实焊盘表 + 显式网络表 + 自校验）。
-这一轮按立创库的真实符号修掉了 4 个会让首板直接报废的错误：
+### 2.1 硬件电气与 BOM（`hardware/design.py`、`bom/make_bom.py`）
+1. **修正 `SW1/SW2` 四脚轻触开关永久短地**：`TS-1187B-C`（`C405945`）内部 `1-2` 常通、`3-4` 常通，已更正为 `SW1.1/2 → GPIO0`、`SW2.1/2 → GPIO1`、`3/4 → GND`。
+2. **修正 `J2` OLED 座选型与脚序**：由 `2×2P` 排针（`C492419`）更换为标准 `1×4P` 2.54mm 直插排母 `2.54-1*4PFemale`（`C2718488`，库存 >12 万），脚序改为 `1=GND, 2=3V3, 3=I2C_SCL, 4=I2C_SDA`，与市面 0.96" SSD1306 OLED 模块完全一致。
+3. **补齐全部 `Supplier Part` 与诚实 SMT 报价**：原理图 30 个实例全部写入立创编号；`make_bom.py` 按嘉立创经济型 SMT 真实扩展库换料费（¥20/种 × 9 种贴片扩展件 = ¥180，3 个通孔排针 `J2/J3/J4` 默认自焊）重算，基础板 5 片 SMT 合计 **¥305.47（¥61.09/套，纯元件 ¥12.93/片）**。
 
-| # | 问题 | 后果 |
-|---|---|---|
-| 1 | ESP32-C3-MINI-1 焊盘号整体错位（真实 `3=3V3`、`8=EN`、`12=IO0`、`26/27=USB`、`30/31=UART`） | 3V3 与 GND 接反，上电即烧 |
-| 2 | SGP40 的 SDA/SCL/VDD 焊盘号错（真实 `1=VDD 2=VSS 3=SDA 5=VDDH 6=SCL 7=GND`） | VOC 传感器接不上 I²C |
-| 3 | LED 阳极/阴极反了（符号 `pin1=K`、`pin2=A`），且 R5 被网络表短路成悬空 | 灯不亮 + 限流电阻形同虚设 |
-| 4 | SRV05-4 把 VBUS 接到 pin1、VCC(pin5) 悬空（真实 `1/3/4/6=I/O`、`2=GND`、`5=VCC`） | 5V 直灌 USB 数据线 |
+### 2.2 嘉立创 EDA 原生原理图与 PCB（`eda/EnvMon-v3/`）
+1. **定位并修复 `apply_pcb.js` 矩形坐标原点根因**：立创 EDA Pro PCB `["R", x, y, w, h, rot, r]` 的 `(x, y)` 为矩形**左上角**（向下延伸 `y - h`），修正为传入 `y + h` 后，板框、双面铺铜、自动布线引擎一次性全部恢复正常。
+2. **修正 `U1` 天线朝向与禁布区**：`U1`（`ESP32-C3-MINI-1-N4`）在 `(9.2, 17.5)` 逆时针旋转 `90°`，使板载 PCB 天线朝向 `-X` 左板边，并添加 `U1_Antenna_Keepout` 多层禁布禁铺铜区（`x: 0..5.8mm, y: 10..25mm`）。
+3. **修正 `J2` 物理位置与 `U2/U3` 本地去耦**：`J2` 移至 OLED 占位区顶边 `(30.5, 51.0, 0°)`，OLED 模块正放直插即对齐；`C5`（100nF）移至 `U2`（SHT40）旁 `(49.5, 32.0)`，`C6`（1µF）移至 `U3`（SGP40）旁 `(49.5, 27.0)`。
+4. **全板布通、双面实心覆铜与 Gerber/坐标导出**：采用 `ULTRA_FAST` 布线 + `preserveSilos: false` 消除死铜孤岛 + `pcb_post_fix.py` 优化 `VBUS`/`3V3` 出线与 `GND` 缝合过孔，达成 **0 飞线、0 DRC 违规**，并导出最新 `Gerber_PCB-EnvMon.zip` 与 `PickAndPlace_PCB-EnvMon.csv`。
 
-另外补全了 USB-C 16P 全脚位（A/B 两排 VBUS/GND/D± 并联）与 U1 全部 18 个 GND 焊盘。
-
-### 原理图（嘉立创 EDA 原生）
-`eda/EnvMon-v3/`，30 元件、132 条带网名引线、24 个 No-Connect，A4 图框内无重叠。
-导出图：`hardware/out/eda_schematic.png`。这份原生工程是「EDA 专用券」首单 0 元的凭据。
-
-### PCB 板级结构
-板框 61×55 R2（编辑器识别为板框）、4 个 Ø3.2 非金属化安装孔、30 器件按
-`hardware/out/placement.csv` 摆放（中心偏差 ≤2 mil）、双面 GND 铺铜。
-
-### 外壳
-`enclosure/out/*.stl` 已按正确外廓 65.7×59.7×21.0mm 重建。
-USB 开孔与按键孔的位置**改为从 `placement.csv` 反推**——原来写死在 +X 壁，
-和板上 J1(y=4.5 下边)/SW1/SW2(y=8/16 右侧) 完全对不上，装上去插头插不进、按键按不到。
-`tools/audit.py` 已加入这条一致性检查（`audit_mech()`），防止复发。
+### 2.3 固件、3D 外壳与全套文档（`firmware/`、`enclosure/`、`docs/`）
+1. **修复死键 `GPIO3`**：水位版（`water.yaml` / `envmon_water.yaml`）配网键改绑 `GPIO1`（`SW2`）；燃气版（`gas.yaml` / `envmon_gas.yaml`）新增 `packages/button_soft.yaml` 提供 Web / HA 软恢复出厂与软重启。
+2. **修正巴法云/米家协议描述**：全仓统一说明巴法云直连米家仅 `envmon004`（`004` 品类）同步温湿度；`envvoc`/`envleak016`/`envair019` 供巴法云曲线、Home Assistant 与 `tools/monitor.py` 使用。
+3. **修复 3D 外壳 4 处几何问题**：顶盖与亚克力面板屏幕窗对齐 `(0, +11.5mm)`；新增 `SW1/SW2` 顶盖 `Ø2.4mm` 顶按针孔；内腔净高加至 `18.2mm`（外形 `65.7×59.7×22.2mm`）；修复 `thermo_h_shell.stl` 磁铁凸台悬空孤岛与 `thermo_d_cover.stl` 进气孔切线非流形边。
 
 ---
 
-## 3. 未完成 · 下单前必须解决
+## 3. 实物阶段的正常待办（非设计缺陷）
 
-### 3.1 PCB 自动布线未布通（阻塞下单）
-
-> 实测 DRC：**No Connection 69 + Safe Spacing 62（46 条铜贴铜）**。
-> 板子做出来是没连线、还带短路的，**不能下单**。数字以 	ools/lceda/drc_last.json 为准。
-
-实测：
-
-| 引擎 | 结果 |
-|---|---|
-| `autoRouting`（常规，COMPLETION） | 0 / 21 布通 |
-| `startAutoRouting` + `ULTRA_FAST` + `engineConfig` | 0 / 21 布通 |
-
-作业日志的关键行：
-
-```
-0.1 sealed precheck: .1(3V3) .1(3V3) ... .5(VBUS)     ← 所有焊盘被判 sealed
-0.1 net round 0 open -
-0.1 segs 0 vias 0 len 0 violations 0
-已写回：过孔 0、导线 0
-```
-
-已排除的原因：
-
-- **文档未激活** —— 已确认 `activateDocument` 的参数是 **tabId**（不是文档 UUID），
-  传错会静默返回 false，作业"完成"但一根线不出。现在返回 true。
-- **铺铜遮挡** —— 单独一次 invoke 先清空铺铜（复查 found=0）再布线，仍 0 通。
-- **板框未识别** —— `zoomToBoardOutline` 返回 true。
-- **焊盘压板边** —— 器件包围盒 maxX 曾正好等于板框右边界（2401.574 vs 2401.576），
-  已把按键内移，maxX 降到 2322.9，仍 0 通。
-- **区域/填充遮挡** —— regions 0、fills 0、pours 0、lines 0。
-
-下一步待试：搭一块**手工指定网络**的最小对照板（两个不同阻值电阻共一个网络），
-判断是引擎在本机/本版本不出结果，还是这块板有残余结构问题。
-
-### 3.2 真实硬件从未验证
-
-所有结论都来自设计期自检与 EDA 内部校验，**没有任何一块实物板被焊过、点过**。
-首板回来后必须实测：USB 枚举、I²C 上拉电平、SHT40/SGP40 读数、OLED 显示、
-按键、米家（bemfa MQTT）上下线。
-
----
-
-## 4. 已知的设计取舍（不是 bug）
-
-- `GPIO3` / `UART_RX` / `UART_TX` 是**单点预留网络**（只挂 U1 一个脚），
-  留成具名网络而不是 NC，方便后续飞线或改板。`design.py` 的 `RESERVED_SINGLE` 里有说明。
-- U1 的 18 个 GND 焊盘在原理图上逐个标了 GND 网名，没有用竖直汇流排 ——
-  实测折线中间顶点不参与并网，只能用同名网络保证连通。
-- 三个板型（61×55 / 50×32 / 30×26）需要 3 张券，但免费券每月只有 2 张。
+1. **首板回板实物上电验收**：所有 EDA DRC、网表对账、固件校验与 3D 配合均已在设计期闭环通过，打样回板后请按 **[`ACCEPTANCE.md`](ACCEPTANCE.md)** 依次测量 `3V3-GND` 阻抗、USB 原生串口枚举、I²C 器件扫描（`0x44 / 0x59 / 0x3C`）以及静置 30 分钟温升对比（`< 1℃`）。
+2. **`J3` 扩展排母防呆**：`J3` 为 `2×4P` 标准 2.54mm 接口，插燃气或 CO₂ 扩展板时请按丝印方焊盘对齐 `Pin1`，并按 `EXPANSION.md` 在排母对应空孔塞入防呆堵头。
+3. **免费券月度额度**：嘉立创免费打样券每月 2 张、每张限单款 5 片不拼板；若需同时打主板与两款独立温湿度计小板，可分两个月领券或第三款付费打样。

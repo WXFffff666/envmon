@@ -72,8 +72,8 @@ ID = PCB_H + 2 * FIT          # 55.70
 OW = IW + 2 * WALL            # 65.70
 OD = ID + 2 * WALL            # 59.70（旧板 61×41 时代是 45.70，注释曾是残留值）
 
-BODY_H = 17.0                 # 内腔净高
-TOTAL_H = BODY_H + WALL       # 19.0
+BODY_H = 18.2                 # 内腔净高（预留 8.5mm 标准排母 J2 + 2.8mm OLED 模块直插空间，无需剪脚）
+TOTAL_H = BODY_H + WALL       # 20.2
 
 LEDGE = 1.0
 LEDGE_GAP = 0.30
@@ -156,13 +156,14 @@ def screws():
 
 
 def magnet_pos():
-    """磁铁位置：长边两侧各 2 颗，避开螺丝孔。
-
-    MAG_Y 每次都用当前 OD 算，不能用模块级常量 ——
-    换版本后 OD 会变，写死会让磁铁槽跑出外壳。
-    """
-    mag_y = OD / 2 - 5.2
-    return [(sx * MAG_X, sy * mag_y) for sx in (-1, 1) for sy in (-1, 1)]
+    """磁铁位置：长边两侧，避开螺丝孔，并按当前壳体宽度动态夹紧避免小板（如 thermo_h 34.7×30.7）跑出壳外。"""
+    mag_y = min(OD / 2 - 5.2, ID / 2 - MAG_BOSS_R - 0.3)
+    max_x = ID / 2 - MAG_BOSS_R - 0.3
+    if max_x < MAG_BOSS_R + 0.5:
+        # 极紧凑小壳（如 thermo_h 内宽 30.7mm）：左右放两颗居中磁铁，既不碰四角螺柱也不穿出侧壁
+        return [(0.0, sy * mag_y) for sy in (-1, 1)]
+    mag_x = min(MAG_X, max_x)
+    return [(sx * mag_x, sy * mag_y) for sx in (-1, 1) for sy in (-1, 1)]
 
 
 # ------------------------------------------------------------------ 底壳
@@ -224,49 +225,82 @@ def _cover_flange():
                          LEDGE + 1, R_IN - 1.2, z0=-LEDGE - 0.2)
 
 
-def cover_oled():
-    """带屏顶盖：内凹屏幕 + 倒角 + 卡位柱 + 进气孔"""
-    p = _cover_plate() + _cover_flange()
+def _oled_offset():
+    """EnvMon 61×55 主板的 OLED 模块在板上半部（读 placement.csv 的 OLED 中心）；
+    紧凑版 thermo_d 50×32 主板的屏幕居中（0, 0）。"""
+    if abs(PCB_W - 61.0) < 0.5 and abs(PCB_H - 55.0) < 0.5 and "OLED" in PLACEMENT:
+        ox, oy = PLACEMENT["OLED"]
+        return ox - PCB_W / 2, oy - PCB_H / 2
+    return 0.0, 0.0
 
-    # 屏幕通窗（玻璃尺寸）
-    p = p - box(GLASS_W, GLASS_H, WALL + 4, 0, 0, WALL / 2)
-    # 内凹台阶：比玻璃大 2.4mm，深 0.8mm，形成一圈斜面视觉
-    p = p - box(GLASS_W + 2.4, GLASS_H + 2.4, RECESS + 0.4,
-                0, 0, WALL - RECESS / 2 + 0.2)
-    # 压边
-    p = p - (box(GLASS_W + 2 * BEZEL, GLASS_H + 2 * BEZEL, 0.9,
-                 0, 0, WALL - 0.45)
-             - box(GLASS_W, GLASS_H, 3.0, 0, 0, WALL - 0.45))
 
-    # 4 个卡位柱
-    off = MOD_W / 2 + CLAMP / 2 - 0.15
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            p = p + box(CLAMP, CLAMP, 1.8, sx * off, sy * off, -0.9)
-
-    # 传感器进气孔（+X 侧）
-    for cx in range(2):
-        for cy in range(-2, 3):
-            p = p - cyl(1.0, WALL + 3, 25.5 + cx * 4.2, cy * 4.2, WALL / 2, 24)
+def _top_button_holes(p, n_buttons):
+    """TS-1187B-C 为顶按式轻触开关（朝 +Z 顶盖方向按压），在顶盖正对 SW1/SW2 中心开 Ø2.4mm 按键针孔。"""
+    if abs(PCB_W - 61.0) < 0.5 and abs(PCB_H - 55.0) < 0.5:
+        pts = [(PLACEMENT[k][0] - PCB_W / 2, PLACEMENT[k][1] - PCB_H / 2)
+               for k in ("SW1", "SW2") if k in PLACEMENT]
+        for bx, by in pts[:max(1, n_buttons)]:
+            p = p - cyl(1.2, WALL + 3, bx, by, WALL / 2, 32)
     return p
 
 
-def cover_grille():
-    """无屏顶盖：整面进气格栅"""
+def cover_oled(n_buttons=2):
+    """带屏顶盖：内凹屏幕（与 PCB 上 OLED 座对齐）+ 倒角 + 卡位柱 + 进气孔 + 顶按针孔"""
+    p = _cover_plate() + _cover_flange()
+    ox, oy = _oled_offset()
+
+    # 屏幕通窗（玻璃尺寸，与 PCB 上 OLED 模块中心对齐）
+    p = p - box(GLASS_W, GLASS_H, WALL + 4, ox, oy, WALL / 2)
+    # 内凹台阶：比玻璃大 2.4mm，深 0.8mm，形成一圈斜面视觉
+    p = p - box(GLASS_W + 2.4, GLASS_H + 2.4, RECESS + 0.4,
+                ox, oy, WALL - RECESS / 2 + 0.2)
+    # 压边
+    p = p - (box(GLASS_W + 2 * BEZEL, GLASS_H + 2 * BEZEL, 0.9,
+                 ox, oy, WALL - 0.45)
+             - box(GLASS_W, GLASS_H, 3.0, ox, oy, WALL - 0.45))
+
+    # 4 个卡位柱（限制在顶盖凸缘内径之内，并伸入顶板 0.2mm 避免 z=0 共面布尔退化）
+    off_x = min(MOD_W / 2 + CLAMP / 2 - 0.15, IW / 2 - 2.4)
+    off_y = MOD_W / 2 + CLAMP / 2 - 0.15
+    max_y = ID / 2 - 2.4
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            cx_p = min(max(ox + sx * off_x, -(IW / 2 - 2.4)), IW / 2 - 2.4)
+            cy_p = min(max(oy + sy * off_y, -max_y), max_y)
+            p = p + box(CLAMP, CLAMP, 2.0, cx_p, cy_p, -0.8)
+
+    # 传感器进气孔（+X 侧，正对 U2/U3；紧凑板 thermo_d 自动内缩避开顶盖凸缘内壁避免切线非流形边）
+    if IW >= 58.0:
+        vent_xs = [21.5 + cx * 4.2 for cx in range(2)]
+        vent_ys = [cy * 4.2 for cy in range(-2, 3)]
+    else:
+        vent_xs = [IW / 2 - 5.2]
+        vent_ys = [cy * 3.8 for cy in range(-2, 3)]
+    for vx in vent_xs:
+        for vy in vent_ys:
+            p = p - cyl(1.0, WALL + 3, vx, vy, WALL / 2, 24)
+    p = _top_button_holes(p, n_buttons)
+    return p
+
+
+def cover_grille(n_buttons=2):
+    """无屏顶盖：整面进气格栅 + 顶按针孔"""
     p = _cover_plate() + _cover_flange()
     for cx in range(-3, 4):
         for cy in range(-2, 3):
             if cx * cx + cy * cy > 13 or (cx == 0 and cy == 0):
                 continue
             p = p - cyl(1.0, WALL + 3, cx * 4.6, cy * 4.6, WALL / 2, 24)
+    p = _top_button_holes(p, n_buttons)
     return p
 
 
 def acrylic_panel():
-    """亚克力面板（可选，¥20 定制）：带屏幕窗口"""
+    """亚克力面板（可选，¥20 定制）：带与顶盖对齐的屏幕窗口"""
     w, d = OW - 2 * PANEL_GAP, OD - 2 * PANEL_GAP
+    ox, oy = _oled_offset()
     p = rplate(w, d, 1.0, R_OUT - PANEL_GAP)
-    p = p - box(GLASS_W + 2.4, GLASS_H + 2.4, 3.0, 0, 0, 0.5)
+    p = p - box(GLASS_W + 2.4, GLASS_H + 2.4, 3.0, ox, oy, 0.5)
     return p
 
 
@@ -299,10 +333,10 @@ def build_variant(key):
     out = []
     if v["screen"]:
         out.append((bottom_shell(v["buttons"]), f"{key}_shell.stl", False))
-        out.append((cover_oled(), f"{key}_cover.stl", True))
+        out.append((cover_oled(v["buttons"]), f"{key}_cover.stl", True))
     else:
         out.append((bottom_shell(v["buttons"]), f"{key}_shell.stl", False))
-        out.append((cover_grille(), f"{key}_cover.stl", True))
+        out.append((cover_grille(v["buttons"]), f"{key}_cover.stl", True))
     return out
 
 
@@ -329,11 +363,14 @@ def main():
     ID = PCB_H + 2 * FIT
     OW = IW + 2 * WALL
     OD = ID + 2 * WALL
+    # 每次运行 main 时重新读取最新 placement.csv（避免先跑 make_pcb 后旧全局缓存未刷新）
+    global PLACEMENT
+    PLACEMENT = _load_placement()
     uniq += [
-        (bottom_shell(3), "A_shell_bottom.stl", False),
-        (cover_oled(),    "A_cover_oled.stl",   True),
-        (bottom_shell(1), "B_shell_bottom.stl", False),
-        (cover_grille(),  "B_cover_grille.stl", True),
+        (bottom_shell(2), "A_shell_bottom.stl", False),
+        (cover_oled(2),   "A_cover_oled.stl",   True),
+        (bottom_shell(2), "B_shell_bottom.stl", False),
+        (cover_grille(2), "B_cover_grille.stl", True),
         (acrylic_panel(), "panel_acrylic.stl",  False),
         (feet(),          "feet_x4.stl",        False),
     ]
@@ -370,9 +407,9 @@ def main():
         "A_display": {
             "window": [GLASS_W, GLASS_H],
             "recess": RECESS,
-            "sensor_vents": 10, "buttons": 3,
+            "sensor_vents": 10, "buttons": 2,
         },
-        "B_noscreen": {"grille_holes": 23, "buttons": 1},
+        "B_noscreen": {"grille_holes": 23, "buttons": 2},
         "mounting": {
             "method": "磁吸",
             "magnets": "4 × Ø6×2 钕磁铁（槽 Ø6.2×2.2）",

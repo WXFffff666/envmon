@@ -66,38 +66,42 @@ SIGNAL_DX = 50     # U1 信号脚引线长度
 # 之前把传感器列放在 x=1300（整列出框）、把人机件放在 y=10..60（压标题栏），
 # 都是先画后看才发现的。现在这两条写进 check_frame()，排版阶段就报出来。
 PLACE: dict[str, tuple[float, float, int]] = {
-    # --- Z1 左区（x 20..450）：电源输入 + 人机
-    "J1": (110, 520, 0),
-    "R7": (110, 420, 0),
-    "R8": (110, 370, 0),
-    "R1": (110, 290, 0),
-    "R2": (110, 240, 0),
-    "J4": (110, 150, 0),
-    "R3": (250, 520, 0),
-    "R4": (250, 470, 0),
-    "SW1": (250, 380, 0),
-    "SW2": (250, 330, 0),
-    "R5": (250, 260, 0),
-    "R6": (250, 210, 0),
-    # --- Z2 主区（x 470..1160，y > 200）：电源变换 / 去耦 / 主控 / 传感器
-    "U5": (560, 700, 0),
-    "U4": (560, 560, 0),
-    "C1": (560, 440, 0),
-    "C2": (560, 390, 0),
-    "C3": (700, 700, 0),
-    "R9": (700, 560, 0),
-    "C4": (700, 500, 0),
-    "D1": (620, 260, 0),
-    "D2": (620, 225, 0),
-    "U1": (900, 400, 0),
-    "J2": (1100, 720, 0),
-    "C6": (1100, 660, 0),
-    "C5": (1100, 615, 0),
-    "U2": (1100, 520, 0),
-    "U3": (1100, 420, 0),
-    "C7": (1100, 320, 0),
-    "C8": (1100, 275, 0),
-    "J3": (1100, 240, 0),
+    # --- Col 1 (x=125)：USB-C 输入 + CC/USB 串联电阻 + 水浸接口
+    "J1": (125, 670, 0),
+    "R7": (125, 480, 0),
+    "R8": (125, 415, 0),
+    "R1": (125, 340, 0),
+    "R2": (125, 275, 0),
+    "J4": (125, 185, 0),
+    # --- Col 2 (x=315)：I2C 上拉 + 按键 + 限流电阻 + 状态 LED（全部位于 x<460 标题栏左侧）
+    "R3": (315, 690, 0),
+    "R4": (315, 625, 0),
+    "SW1": (315, 535, 0),
+    "SW2": (315, 455, 0),
+    "R5": (315, 370, 0),
+    "R6": (315, 305, 0),
+    "D1": (315, 225, 0),
+    "D2": (315, 145, 0),
+    # --- Col 3 (x=535，y>230)：TVS + LDO + 电源去耦 + 复位上拉
+    "U5": (535, 675, 0),
+    "U4": (535, 520, 0),
+    "C1": (535, 435, 0),
+    "C2": (535, 370, 0),
+    "C3": (535, 305, 0),
+    "R9": (535, 245, 0),
+    # --- Col 4 (x=705，y>350)：复位滤波与传感器/模组去耦电容列
+    "C4": (705, 690, 0),
+    "C5": (705, 620, 0),
+    "C6": (705, 550, 0),
+    "C7": (705, 480, 0),
+    "C8": (705, 410, 0),
+    # --- Col 5 (x=870，y=470)：ESP32-C3-MINI-1-N4 主控
+    "U1": (870, 470, 0),
+    # --- Col 6 (x=1060，y>280)：OLED 排母 + 温湿度/VOC 传感器 + 2x4P 扩展排母
+    "J2": (1060, 715, 0),
+    "U2": (1060, 605, 0),
+    "U3": (1060, 455, 0),
+    "J3": (1060, 315, 0),
 }
 
 # 图纸边界与标题栏禁区（10 mil 单位）
@@ -207,42 +211,71 @@ def build(syms: Symbols) -> dict:
     # ---- No-Connect
     ncs = design.no_connect_pins()
 
-    # ---- 几何自检：引线不能压在别的器件本体上（粗筛）
+    # ---- 几何自检：引线与器件本体（含上方文字余量）、图框、标题栏、其它引线均不重叠
     warnings = []
     boxes = []
+    padded_boxes = []
     for c in comps:
         sym = syms.get(c["lcsc"])
         b = sym["fullBBox"]
-        boxes.append((c["ref"], b["minX"] + c["x"], b["minY"] + c["y"],
-                      b["maxX"] + c["x"], b["maxY"] + c["y"]))
+        x0, y0, x1, y1 = b["minX"] + c["x"], b["minY"] + c["y"], b["maxX"] + c["x"], b["maxY"] + c["y"]
+        boxes.append((c["ref"], x0, y0, x1, y1))
+        # 器件上方预留 22 单位（220 mil）给自动位号与型号文本
+        padded_boxes.append((c["ref"], x0 - 4, y0 - 6, x1 + 4, y1 + 22))
+
+    def seg_hits_box(ln: list[float], bx0: float, by0: float, bx1: float, by1: float) -> bool:
+        sx0, sx1 = min(ln[0], ln[2]), max(ln[0], ln[2])
+        sy0, sy1 = min(ln[1], ln[3]), max(ln[1], ln[3])
+        return sx0 <= bx1 and bx0 <= sx1 and sy0 <= by1 and by0 <= sy1
+
     for w in wires:
         ln = w["line"]
         if len(ln) != 4:
             continue
-        mx, my = (ln[0] + ln[2]) / 2, (ln[1] + ln[3]) / 2
-        for ref, x0, y0, x1, y1 in boxes:
-            if ref == w["ref"].split(".")[0]:
+        wref = w["ref"].split(".")[0]
+        for ref, x0, y0, x1, y1 in padded_boxes:
+            if ref == wref:
                 continue
-            if x0 <= mx <= x1 and y0 <= my <= y1:
-                warnings.append(f"引线 {w['ref']}({w['net']}) 中点落在 {ref} 本体上")
+            if seg_hits_box(ln, x0, y0, x1, y1):
+                warnings.append(f"引线 {w['ref']}({w['net']}) 侵入 {ref} 区域")
+        # 引线端点图框/标题栏检查
+        for px, py in ((ln[0], ln[1]), (ln[2], ln[3])):
+            if px < SHEET[0] + 10 or py < SHEET[1] + 10 or px > SHEET[2] - 10 or py > SHEET[3] - 10:
+                warnings.append(f"引线 {w['ref']} 端点 ({px:.0f},{py:.0f}) 贴近或超出图框 {SHEET}")
+            if px > TITLE_BLOCK[0] and py < TITLE_BLOCK[3] + 10:
+                warnings.append(f"引线 {w['ref']} 端点 ({px:.0f},{py:.0f}) 压到标题栏")
 
-    # ---- 图框自检：器件必须落在 A4 图框内、且压不到标题栏
-    for ref, x0, y0, x1, y1 in boxes:
+    # ---- 不同器件的引线互相碰撞检查
+    for i in range(len(wires)):
+        la = wires[i]["line"]
+        ra = wires[i]["ref"].split(".")[0]
+        ax0, ax1 = min(la[0], la[2]) - 5, max(la[0], la[2]) + 5
+        ay0, ay1 = min(la[1], la[3]) - 2, max(la[1], la[3]) + 2
+        for j in range(i + 1, len(wires)):
+            rb = wires[j]["ref"].split(".")[0]
+            if ra == rb:
+                continue
+            lb = wires[j]["line"]
+            if seg_hits_box(lb, ax0, ay0, ax1, ay1):
+                warnings.append(f"不同器件引线过近/相交：{wires[i]['ref']} 与 {wires[j]['ref']}")
+
+    # ---- 图框自检：器件（含上方文字余量）必须落在 A4 图框内、且压不到标题栏
+    for ref, x0, y0, x1, y1 in padded_boxes:
         if x0 < SHEET[0] or y0 < SHEET[1] or x1 > SHEET[2] or y1 > SHEET[3]:
             warnings.append(
-                f"{ref} 超出图框：本体 ({x0:.0f},{y0:.0f})–({x1:.0f},{y1:.0f})，"
+                f"{ref} 超出图框：含字区域 ({x0:.0f},{y0:.0f})–({x1:.0f},{y1:.0f})，"
                 f"图框 {SHEET}")
         if x1 > TITLE_BLOCK[0] and y0 < TITLE_BLOCK[3]:
             warnings.append(f"{ref} 压到标题栏（禁区 x>{TITLE_BLOCK[0]:.0f} 且 "
                             f"y<{TITLE_BLOCK[3]:.0f}）")
 
-    # ---- 器件互相重叠检测
-    for i in range(len(boxes)):
-        ra, ax0, ay0, ax1, ay1 = boxes[i]
-        for j in range(i + 1, len(boxes)):
-            rb, bx0, by0, bx1, by1 = boxes[j]
+    # ---- 器件（含上方文字余量）互相重叠检测
+    for i in range(len(padded_boxes)):
+        ra, ax0, ay0, ax1, ay1 = padded_boxes[i]
+        for j in range(i + 1, len(padded_boxes)):
+            rb, bx0, by0, bx1, by1 = padded_boxes[j]
             if ax0 < bx1 and bx0 < ax1 and ay0 < by1 and by0 < ay1:
-                warnings.append(f"器件重叠：{ra} 与 {rb}")
+                warnings.append(f"器件或文字区重叠：{ra} 与 {rb}")
 
     return {
         "version": "plan-sch-1",

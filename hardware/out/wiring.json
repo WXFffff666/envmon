@@ -3,7 +3,7 @@
     {
       "name": "USB 供电",
       "ref": "J1",
-      "pins": "A4/A1",
+      "pins": "A4/B9/A9/B4 + GND",
       "connect": "USB-C 5V/1A 适配器",
       "color": "#ff6b6b",
       "note": "必须数据线才能烧录；纯充电线只能供电"
@@ -11,10 +11,10 @@
     {
       "name": "OLED 模块",
       "ref": "J2",
-      "pins": "1=3V3 2=SCL 3=SDA 4=GND",
-      "connect": "0.96\" SSD1306（弯针）",
+      "pins": "1=GND 2=3V3 3=SCL 4=SDA",
+      "connect": "0.96\" SSD1306（1×4P）",
       "color": "#4a9eff",
-      "note": "弯针版！直针 11.5mm 会顶到 PCB"
+      "note": "与主流模块丝印顺序一致，插前核对丝印防反接"
     },
     {
       "name": "燃气/CO2 扩展板",
@@ -35,7 +35,7 @@
     {
       "name": "SW1 翻页",
       "ref": "板载",
-      "pins": "GPIO0 → GND",
+      "pins": "Pin1,2(GPIO0) ↔ Pin3,4(GND)",
       "connect": "板载按键",
       "color": "#2ed573",
       "note": "短按翻页"
@@ -43,30 +43,30 @@
     {
       "name": "SW2 配网",
       "ref": "板载",
-      "pins": "GPIO1 → GND",
+      "pins": "Pin1,2(GPIO1) ↔ Pin3,4(GND)",
       "connect": "板载按键",
       "color": "#2ed573",
-      "note": "长按 5s 清 WiFi 重新配网"
+      "note": "长按 5s 清 WiFi 重新配网（含水位版）"
     }
   ],
   "cutouts": [
     {
       "name": "USB-C",
-      "position": "底壳右侧面靠后",
-      "size": "9.6 × 3.8 mm",
+      "position": "底壳下侧面 (-Y 壁靠左)",
+      "size": "10.0 × 4.0 mm",
       "element": "J1 位置"
     },
     {
       "name": "按键孔",
-      "position": "底壳右侧面",
-      "size": "Ø3.6 × 2 个",
-      "element": "SW1/SW2 位置，间距 4mm"
+      "position": "顶盖右下方 (+Z 顶按针孔)",
+      "size": "Ø2.4 × 2 个",
+      "element": "正对 SW1/SW2 顶按开关"
     },
     {
       "name": "屏幕窗",
-      "position": "顶盖中央",
+      "position": "顶盖上半部居中",
       "size": "26.0 × 19.0 mm",
-      "element": "OLED 玻璃尺寸"
+      "element": "正对 PCB 上半部 OLED 模块"
     },
     {
       "name": "进气孔",
@@ -76,9 +76,9 @@
     },
     {
       "name": "对流狭缝",
-      "position": "底壳后侧",
+      "position": "底壳下侧 (-Y 壁)",
       "size": "16 × 2.4 mm × 2 条",
-      "element": "与进气孔形成穿堂风"
+      "element": "与进气孔形成对流"
     },
     {
       "name": "磁铁槽",

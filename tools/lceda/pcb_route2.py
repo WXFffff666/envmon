@@ -41,15 +41,13 @@ CORNER_R, POUR_INSET = 2.0, 0.3
 # 极速引擎的层方向：双层板常规做法，顶层竖直、底层水平
 LAYERS = [{"id": 1, "dir": "V"}, {"id": 2, "dir": "H"}]
 
-# 线宽（mil）：按 design.py 的走线要求换算，0.2mm≈8mil，0.5mm≈20mil，0.6mm≈24mil
-PWR_WIDTH = 24
-SIG_WIDTH = 8
-
+# 线宽（mil）：J1 Type-C 16P 焊盘宽仅 11.8mil、中心距 19.7mil，VBUS 用 12mil（1oz 外层载流 >1.1A，远超整板 150mA）可无违规进焊盘；3V3 用 16mil，信号 8mil
 NET_CLASSES = [
-    {"name": "PWR", "nets": ["VBUS", "3V3"], "width": PWR_WIDTH, "priority": 20},
+    {"name": "VBUS_CLS", "nets": ["VBUS"], "width": 12, "priority": 22},
+    {"name": "PWR_3V3", "nets": ["3V3"], "width": 16, "priority": 20},
     {"name": "USB", "nets": ["USB_DM", "USB_DP", "USB_DM_C", "USB_DP_C"],
-     "width": 10, "priority": 15},
-    {"name": "I2C", "nets": ["I2C_SDA", "I2C_SCL"], "width": SIG_WIDTH, "priority": 10},
+     "width": 8, "priority": 15},
+    {"name": "I2C", "nets": ["I2C_SDA", "I2C_SCL"], "width": 8, "priority": 10},
 ]
 
 
@@ -157,11 +155,11 @@ def main() -> int:
         {"op": "pour", "tag": "top", "net": "GND", "layer": 1,
          "x": mm(POUR_INSET), "y": mm(POUR_INSET),
          "w": mm(BOARD_W - 2 * POUR_INSET), "h": mm(BOARD_H - 2 * POUR_INSET),
-         "r": mm(CORNER_R), "name": "GND_Top", "priority": 0},
+         "r": mm(CORNER_R), "name": "GND_Top", "priority": 0, "preserveSilos": False},
         {"op": "pour", "tag": "bottom", "net": "GND", "layer": 2,
          "x": mm(POUR_INSET), "y": mm(POUR_INSET),
          "w": mm(BOARD_W - 2 * POUR_INSET), "h": mm(BOARD_H - 2 * POUR_INSET),
-         "r": mm(CORNER_R), "name": "GND_Bottom", "priority": 0},
+         "r": mm(CORNER_R), "name": "GND_Bottom", "priority": 0, "preserveSilos": False},
         {"op": "rebuildPour", "tag": "rebuild"},
         {"op": "save"},
     ], 900000)

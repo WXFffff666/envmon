@@ -4,9 +4,8 @@
 #  SW2（GPIO1）：长按 5 秒清 WiFi 重新配网
 #  SW1（GPIO0）：短按翻页（当前只有一页，留给未来扩展）
 #
-#  ⚠️ GPIO0/GPIO1 在燃气版/水位版被占用（ADC / MOS / 水位输入），
-#     所以这个模块不能和 sensor_mics.yaml / sensor_water.yaml 同时用。
-#     燃气版和水位版的配网键改到 GPIO3（见各自的 variant）。
+#  ⚠️ 水位版仅占用 GPIO0，SW2（GPIO1）仍可正常用作配网键；
+#     燃气版同时占用 GPIO0/GPIO1，应改用 button_soft.yaml（Web/HA 端恢复出厂）。
 #
 #  依赖：core.yaml
 # ============================================================================

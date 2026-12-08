@@ -18,7 +18,7 @@
         59.7,
         3.8
       ],
-      "volume_mm3": 6588.1,
+      "volume_mm3": 6572.4,
       "est_material_g": 2.9,
       "watertight": true,
       "overhang_mm2": 306.0,
@@ -32,12 +32,12 @@
       "bbox_mm": [
         65.7,
         59.7,
-        19.0
+        20.2
       ],
-      "volume_mm3": 15407.8,
-      "est_material_g": 6.8,
+      "volume_mm3": 16056.7,
+      "est_material_g": 7.1,
       "watertight": true,
-      "overhang_mm2": 284.9,
+      "overhang_mm2": 280.2,
       "orientation": "底面贴热床",
       "rotate": "无需旋转",
       "supports": "需要（USB 与按键开孔处悬空）",
@@ -50,7 +50,7 @@
         59.7,
         2.75
       ],
-      "volume_mm3": 7663.2,
+      "volume_mm3": 7645.2,
       "est_material_g": 3.4,
       "watertight": true,
       "overhang_mm2": 0.0,
@@ -64,12 +64,12 @@
       "bbox_mm": [
         65.7,
         59.7,
-        19.0
+        20.2
       ],
-      "volume_mm3": 15475.9,
-      "est_material_g": 6.9,
+      "volume_mm3": 16056.7,
+      "est_material_g": 7.1,
       "watertight": true,
-      "overhang_mm2": 271.3,
+      "overhang_mm2": 280.2,
       "orientation": "底面贴热床",
       "rotate": "无需旋转",
       "supports": "需要（USB 与按键开孔处悬空）",
@@ -114,7 +114,7 @@
         36.7,
         3.8
       ],
-      "volume_mm3": 2741.4,
+      "volume_mm3": 2748.5,
       "est_material_g": 1.2,
       "watertight": true,
       "overhang_mm2": 306.0,
@@ -128,12 +128,12 @@
       "bbox_mm": [
         54.7,
         36.7,
-        19.0
+        20.2
       ],
-      "volume_mm3": 9356.3,
-      "est_material_g": 4.2,
+      "volume_mm3": 9810.4,
+      "est_material_g": 4.4,
       "watertight": true,
-      "overhang_mm2": 269.0,
+      "overhang_mm2": 273.7,
       "orientation": "底面贴热床",
       "rotate": "无需旋转",
       "supports": "需要（USB/按键孔 + 磁铁凸台）",
@@ -158,14 +158,14 @@
     {
       "file": "thermo_h_shell.stl",
       "bbox_mm": [
-        42.2,
+        34.7,
         30.7,
-        19.0
+        20.2
       ],
-      "volume_mm3": 5761.1,
-      "est_material_g": 2.6,
+      "volume_mm3": 6032.5,
+      "est_material_g": 2.7,
       "watertight": true,
-      "overhang_mm2": 370.0,
+      "overhang_mm2": 262.7,
       "orientation": "底面贴热床",
       "rotate": "无需旋转",
       "supports": "需要（USB/按键孔 + 磁铁凸台）",

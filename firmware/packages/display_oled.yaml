@@ -2,7 +2,7 @@
 #  display_oled.yaml · OLED 硬件 + 界面布局
 #
 #  0.96" SSD1306 128×64，I²C 地址 0x3C
-#  接线：J2（1=3V3 2=SCL 3=SDA 4=GND）
+#  接线：J2 1×4P 排母（1=GND 2=3V3 3=SCL 4=SDA，与主流 0.96" OLED 模块一致，核对丝印直插）
 #
 #  ⚠️ 必须买弯针版模块。直插排针 11.5mm 会顶到 PCB
 #     （顶盖台阶下方到 PCB 只有 11.4mm，check_fit 实测）。

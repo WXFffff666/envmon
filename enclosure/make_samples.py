@@ -14,6 +14,9 @@ import json
 import glob
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+DEPS = os.path.abspath(os.path.join(HERE, "..", "..", ".deps"))
+if os.path.isdir(DEPS) and DEPS not in sys.path:
+    sys.path.insert(0, DEPS)
 OUT = os.path.join(HERE, "out")
 HW_OUT = os.path.abspath(os.path.join(HERE, "..", "hardware", "out"))
 PARTS_DIR = os.path.join(OUT, "parts_preview")

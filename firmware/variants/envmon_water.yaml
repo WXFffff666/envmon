@@ -11,7 +11,7 @@ substitutions:
   device_name: envmon-w
   friendly_name: "EnvMon 水位版"
   ap_ssid: "EnvMon-Setup"
-  button_pin: GPIO3
+  button_pin: GPIO1
   topic_env: "envmon004"
   topic_voc: "envvoc"
   topic_leak: "envleak016"

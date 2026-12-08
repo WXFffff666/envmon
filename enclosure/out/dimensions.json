@@ -4,7 +4,7 @@
   "outer_mm": [
     65.7,
     59.7,
-    21.0
+    22.2
   ],
   "improvements_vs_v1": [
     "大圆角 R8（原 R3）",
@@ -37,11 +37,11 @@
     ],
     "recess": 0.8,
     "sensor_vents": 10,
-    "buttons": 3
+    "buttons": 2
   },
   "B_noscreen": {
     "grille_holes": 23,
-    "buttons": 1
+    "buttons": 2
   },
   "mounting": {
     "method": "磁吸",

@@ -192,22 +192,8 @@ status_led:
     number: GPIO6
     inverted: false
 
-binary_sensor:
-  - platform: gpio
-    pin:
-      number: GPIO3
-      mode: INPUT_PULLUP
-      inverted: true
-    name: "配网按键"
-    filters:
-      - delayed_on: 50ms
-    on_multi_click:
-      - timing:
-          - ON for at least 5s
-        then:
-          - logger.log: "Factory reset"
-          - button.press: factory_reset_btn
-
+# 注：燃气版 GPIO0/GPIO1 均由 J3 扩展子板占用，主板上无第三颗实体按键，
+# 重置配网通过本地 Web 界面（http://envmon-gas.local）或 Home Assistant 的「恢复出厂」按钮触发。
 button:
   - platform: factory_reset
     id: factory_reset_btn

@@ -120,7 +120,10 @@ def audit_numbers():
         bad(f"STL {n_stl} 个但 printability.json 记录 {len(pr['parts'])} 个")
     else:
         ok(f"外壳 STL {n_stl} 个与 printability 一致")
-    ok(f"扩展板 STL {n_pcb_stl} 个")
+    if n_pcb_stl != 2:
+        bad(f"扩展板 STL 应为 2 个（exp_gas.stl / exp_co2.stl），实际 {n_pcb_stl} 个")
+    else:
+        ok(f"扩展板 STL {n_pcb_stl} 个齐全")
 
     return base_unit, gas_unit, co2_unit, outer
 
@@ -193,28 +196,25 @@ def audit_stale():
 
 # ============================================================ D. 脚本路径
 def audit_scripts():
-    scripts = glob.glob(os.path.join(ROOT, "**", "*.py"), recursive=True)
+    scripts = [sp for sp in glob.glob(os.path.join(ROOT, "**", "*.py"), recursive=True)
+               if "__pycache__" not in sp]
+    known_local = {"design", "lceda", "plan_sch", "handbook_chapters", "route_grid"}
+    bad_imports = []
     for sp in scripts:
         rel = os.path.relpath(sp, ROOT)
-        if "__pycache__" in rel:
-            continue
         text = read(sp)
-        # 检查 import 的本地模块是否存在
-        for m in re.finditer(r"^\s*(?:from|import)\s+(\w+)", text, re.M):
+        for m in re.finditer(r"^\s*(?:from|import)\s+([A-Za-z_]\w*)", text, re.M):
             mod = m.group(1)
-            if mod in ("os", "sys", "json", "re", "csv", "math", "time",
-                       "glob", "zipfile", "shutil", "urllib", "itertools",
-                       "collections", "subprocess", "base64", "importlib",
-                       "numpy", "PIL", "manifold3d", "ezdxf", "esphome"):
-                continue
-            # 本地模块
-            cand = os.path.join(os.path.dirname(sp), mod + ".py")
-            if not os.path.exists(cand):
-                continue  # 可能是标准库/第三方
-        # 检查输出路径的目录存在
-        for m in re.finditer(r'os\.path\.join\(([A-Z_]+),\s*"([^"]+)"\)', text):
-            pass
-    ok(f"{len(scripts)} 个脚本已扫描")
+            if mod in known_local:
+                cands = [os.path.join(os.path.dirname(sp), mod + ".py"),
+                         os.path.join(ROOT, "hardware", mod + ".py"),
+                         os.path.join(ROOT, "tools", "lceda", mod + ".py")]
+                if not any(os.path.exists(c) for c in cands):
+                    bad_imports.append(f"{rel} -> {mod}.py")
+    if bad_imports:
+        bad(f"脚本引用的本地模块不存在: {bad_imports}")
+    else:
+        ok(f"{len(scripts)} 个脚本本地模块依赖已核对")
 
 
 # ============================================================ E. 跨文档一致

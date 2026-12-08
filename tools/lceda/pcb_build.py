@@ -135,12 +135,17 @@ def main() -> int:
     run([{"op": "openDoc", "docUuid": proj["pcbUuid"]},
          {"op": "copperLayers", "layers": 2}], "open")
 
-    print("[1b] 清理上一轮的板框 / 安装孔 / 铺铜（保证可重复构建）")
-    run([{"op": "cleanPours"}, {"op": "cleanOutline"}, {"op": "cleanHoles"}], "clean")
+    print("[1b] 清理上一轮的板框 / 安装孔 / 禁布区 / 铺铜（保证可重复构建）")
+    run([{"op": "cleanPours"}, {"op": "cleanKeepouts"}, {"op": "cleanOutline"}, {"op": "cleanHoles"}], "clean")
 
-    print("[2/7] 画板框（圆角矩形，BOARD_OUTLINE 层）")
-    run([{"op": "outline", "tag": "board", "x": 0, "y": 0,
-          "w": mm(BOARD_W), "h": mm(BOARD_H), "r": mm(CORNER_R), "layer": 11}], "outline")
+    print("[2/7] 画板框（圆角矩形，BOARD_OUTLINE 层）+ U1 天线双面禁铜禁布线区")
+    run([
+        {"op": "outline", "tag": "board", "x": 0, "y": 0,
+         "w": mm(BOARD_W), "h": mm(BOARD_H), "r": mm(CORNER_R), "layer": 11},
+        {"op": "keepout", "tag": "u1_ant", "x": 0, "y": mm(10.0),
+         "w": mm(5.8), "h": mm(15.0), "r": 0, "layer": 12,
+         "rules": [5, 6, 7], "name": "U1_Antenna_Keepout"},
+    ], "outline")
 
     print(f"[3/7] 打 {4} 个 Ø{HOLE_D} 安装孔（非金属化，孔心距边 {HOLE_INSET}mm）")
     xs = (HOLE_INSET, BOARD_W - HOLE_INSET)
@@ -185,11 +190,11 @@ def main() -> int:
             {"op": "pour", "tag": "top", "net": "GND", "layer": 1,
              "x": mm(POUR_INSET), "y": mm(POUR_INSET),
              "w": mm(BOARD_W - 2 * POUR_INSET), "h": mm(BOARD_H - 2 * POUR_INSET),
-             "r": mm(CORNER_R), "name": "GND_Top", "priority": 0},
+             "r": mm(CORNER_R), "name": "GND_Top", "priority": 0, "preserveSilos": False},
             {"op": "pour", "tag": "bottom", "net": "GND", "layer": 2,
              "x": mm(POUR_INSET), "y": mm(POUR_INSET),
              "w": mm(BOARD_W - 2 * POUR_INSET), "h": mm(BOARD_H - 2 * POUR_INSET),
-             "r": mm(CORNER_R), "name": "GND_Bottom", "priority": 0},
+             "r": mm(CORNER_R), "name": "GND_Bottom", "priority": 0, "preserveSilos": False},
             {"op": "rebuildPour", "tag": "rebuild"},
         ], "pour", timeout_ms=600000)
 

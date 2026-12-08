@@ -25,7 +25,7 @@ substitutions:
   friendly_name: "EnvMon 水位版"
   bemfa_topic_env: "envmon004"
   bemfa_topic_voc: "envvoc"
-  # 巴法云 016 = 漏水传感器，米家可显示报警状态
+  # 巴法云 MQTT 漏水主题（注：巴法云官方直连米家仅同步 004 温湿度等 7 类，016 供巴法云控制台/App/HA 订阅）
   bemfa_topic_leak: "envleak016"
 
 esphome:
@@ -140,7 +140,7 @@ binary_sensor:
           topic: "${bemfa_topic_leak}/up"
           payload: '{"on":true,"leak":true,"err":"none"}'
           qos: 0
-          retain: true        # 保留消息，米家打开就能看到上次报警
+          retain: true        # 保留消息，巴法云/订阅端重连即可看到最新报警状态
     on_release:
       - logger.log:
           format: "water leak cleared"
@@ -151,10 +151,10 @@ binary_sensor:
           qos: 0
           retain: true
 
-  # 配网按键挪到 GPIO3（GPIO1 本版空闲，但统一放 GPIO3 便于三版一致）
+  # 配网按键使用主板实体按键 SW2（GPIO1，本版完全空闲；长按 5 秒恢复出厂重配网）
   - platform: gpio
     pin:
-      number: GPIO3
+      number: GPIO1
       mode: INPUT_PULLUP
       inverted: true
     name: "配网按键"

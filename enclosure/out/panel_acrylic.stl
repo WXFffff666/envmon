@@ -3,14 +3,7 @@ solid panel_acrylic
   outer loop
    vertex -32.173134 -24.229431 0.000000
    vertex -32.455200 -23.054544 0.000000
-   vertex -14.200000 -10.700000 0.000000
-  endloop
- endfacet
- facet normal 0.000000e+00 0.000000e+00 -1.000000e+00
-  outer loop
-   vertex -32.455200 -23.054544 0.000000
-   vertex -32.549999 -21.850000 0.000000
-   vertex -14.200000 -10.700000 0.000000
+   vertex 14.200000 0.800000 0.000000
   endloop
  endfacet
  facet normal -7.604054e-01 -6.494488e-01 0.000000e+00
@@ -85,9 +78,9 @@ solid panel_acrylic
  endfacet
  facet normal 0.000000e+00 0.000000e+00 -1.000000e+00
   outer loop
+   vertex -32.455200 -23.054544 0.000000
    vertex -32.549999 -21.850000 0.000000
-   vertex -32.549999 21.850000 0.000000
-   vertex -14.200000 -10.700000 0.000000
+   vertex 14.200000 0.800000 0.000000
   endloop
  endfacet
  facet normal 0.000000e+00 0.000000e+00 -1.000000e+00
@@ -134,13 +127,6 @@ solid panel_acrylic
  endfacet
  facet normal 0.000000e+00 0.000000e+00 -1.000000e+00
   outer loop
-   vertex -32.173134 -24.229431 0.000000
-   vertex -14.200000 -10.700000 0.000000
-   vertex 14.200000 -10.700000 0.000000
-  endloop
- endfacet
- facet normal 0.000000e+00 0.000000e+00 -1.000000e+00
-  outer loop
    vertex -27.229431 -29.173136 0.000000
    vertex 29.375946 -28.079432 0.000000
    vertex -26.054544 -29.455200 0.000000
@@ -158,6 +144,13 @@ solid panel_acrylic
    vertex -24.850000 -29.549999 0.000000
    vertex 24.850000 -29.549999 0.000000
    vertex -24.850000 -29.549999 1.000000
+  endloop
+ endfacet
+ facet normal 0.000000e+00 0.000000e+00 -1.000000e+00
+  outer loop
+   vertex -32.549999 -21.850000 0.000000
+   vertex -14.200000 0.800000 0.000000
+   vertex 14.200000 0.800000 0.000000
   endloop
  endfacet
  facet normal -7.604054e-01 -6.494488e-01 0.000000e+00
@@ -233,7 +226,7 @@ solid panel_acrylic
  facet normal 0.000000e+00 -0.000000e+00 1.000000e+00
   outer loop
    vertex -32.173134 -24.229431 1.000000
-   vertex -14.200000 -10.700000 1.000000
+   vertex -14.200000 0.800000 1.000000
    vertex -32.455200 -23.054544 1.000000
   endloop
  endfacet
@@ -247,15 +240,8 @@ solid panel_acrylic
  facet normal 0.000000e+00 -0.000000e+00 1.000000e+00
   outer loop
    vertex -32.455200 -23.054544 1.000000
-   vertex -14.200000 10.700000 1.000000
+   vertex -14.200000 0.800000 1.000000
    vertex -32.549999 -21.850000 1.000000
-  endloop
- endfacet
- facet normal 0.000000e+00 0.000000e+00 1.000000e+00
-  outer loop
-   vertex -32.455200 -23.054544 1.000000
-   vertex -14.200000 -10.700000 1.000000
-   vertex -14.200000 10.700000 1.000000
   endloop
  endfacet
  facet normal -0.000000e+00 0.000000e+00 1.000000e+00
@@ -317,15 +303,15 @@ solid panel_acrylic
  facet normal 0.000000e+00 0.000000e+00 1.000000e+00
   outer loop
    vertex -32.173134 -24.229431 1.000000
-   vertex 32.549999 -21.850000 1.000000
-   vertex -14.200000 -10.700000 1.000000
+   vertex 14.200000 0.800000 1.000000
+   vertex -14.200000 0.800000 1.000000
   endloop
  endfacet
  facet normal 0.000000e+00 0.000000e+00 -1.000000e+00
   outer loop
+   vertex -32.549999 -21.850000 0.000000
    vertex -32.549999 21.850000 0.000000
-   vertex -14.200000 10.700000 0.000000
-   vertex -14.200000 -10.700000 0.000000
+   vertex -14.200000 0.800000 0.000000
   endloop
  endfacet
  facet normal -1.000000e+00 0.000000e+00 0.000000e+00
@@ -340,6 +326,13 @@ solid panel_acrylic
    vertex -27.229431 29.173136 0.000000
    vertex -26.054544 29.455200 0.000000
    vertex -24.850000 29.549999 0.000000
+  endloop
+ endfacet
+ facet normal 0.000000e+00 0.000000e+00 -1.000000e+00
+  outer loop
+   vertex -32.549999 21.850000 0.000000
+   vertex -14.200000 22.200001 0.000000
+   vertex -14.200000 0.800000 0.000000
   endloop
  endfacet
  facet normal -9.969174e-01 7.845858e-02 0.000000e+00
@@ -479,13 +472,13 @@ solid panel_acrylic
   outer loop
    vertex -32.549999 21.850000 0.000000
    vertex 32.173134 24.229431 0.000000
-   vertex -14.200000 10.700000 0.000000
+   vertex -14.200000 22.200001 0.000000
   endloop
  endfacet
  facet normal 0.000000e+00 0.000000e+00 1.000000e+00
   outer loop
    vertex -32.549999 -21.850000 1.000000
-   vertex -14.200000 10.700000 1.000000
+   vertex -14.200000 0.800000 1.000000
    vertex -32.549999 21.850000 1.000000
   endloop
  endfacet
@@ -566,11 +559,11 @@ solid panel_acrylic
    vertex -26.054544 29.455200 1.000000
   endloop
  endfacet
- facet normal 0.000000e+00 0.000000e+00 1.000000e+00
+ facet normal -0.000000e+00 0.000000e+00 1.000000e+00
   outer loop
    vertex -32.549999 21.850000 1.000000
-   vertex -14.200000 10.700000 1.000000
-   vertex 14.200000 10.700000 1.000000
+   vertex -14.200000 0.800000 1.000000
+   vertex -14.200000 22.200001 1.000000
   endloop
  endfacet
  facet normal 0.000000e+00 1.000000e+00 0.000000e+00
@@ -643,10 +636,17 @@ solid panel_acrylic
    vertex -24.850000 29.549999 1.000000
   endloop
  endfacet
+ facet normal 0.000000e+00 0.000000e+00 1.000000e+00
+  outer loop
+   vertex -32.549999 21.850000 1.000000
+   vertex -14.200000 22.200001 1.000000
+   vertex 32.173134 24.229431 1.000000
+  endloop
+ endfacet
  facet normal 0.000000e+00 0.000000e+00 -1.000000e+00
   outer loop
    vertex -32.173134 -24.229431 0.000000
-   vertex 14.200000 -10.700000 0.000000
+   vertex 14.200000 0.800000 0.000000
    vertex 32.549999 -21.850000 0.000000
   endloop
  endfacet
@@ -790,13 +790,6 @@ solid panel_acrylic
    vertex 32.455200 -23.054544 1.000000
   endloop
  endfacet
- facet normal 0.000000e+00 0.000000e+00 -1.000000e+00
-  outer loop
-   vertex 32.549999 -21.850000 0.000000
-   vertex 14.200000 -10.700000 0.000000
-   vertex 14.200000 10.700000 0.000000
-  endloop
- endfacet
  facet normal 1.000000e+00 0.000000e+00 0.000000e+00
   outer loop
    vertex 32.549999 -21.850000 0.000000
@@ -809,6 +802,13 @@ solid panel_acrylic
    vertex -24.850000 -29.549999 1.000000
    vertex 24.850000 -29.549999 0.000000
    vertex 24.850000 -29.549999 1.000000
+  endloop
+ endfacet
+ facet normal 0.000000e+00 0.000000e+00 1.000000e+00
+  outer loop
+   vertex -32.173134 -24.229431 1.000000
+   vertex 32.549999 -21.850000 1.000000
+   vertex 14.200000 0.800000 1.000000
   endloop
  endfacet
  facet normal 0.000000e+00 0.000000e+00 1.000000e+00
@@ -872,13 +872,6 @@ solid panel_acrylic
    vertex -31.710751 -25.345726 1.000000
    vertex 32.455200 -23.054544 1.000000
    vertex 32.549999 -21.850000 1.000000
-  endloop
- endfacet
- facet normal 0.000000e+00 0.000000e+00 1.000000e+00
-  outer loop
-   vertex 32.549999 -21.850000 1.000000
-   vertex 14.200000 -10.700000 1.000000
-   vertex -14.200000 -10.700000 1.000000
   endloop
  endfacet
  facet normal 7.845858e-02 -9.969174e-01 0.000000e+00
@@ -958,13 +951,6 @@ solid panel_acrylic
    vertex 27.229431 -29.173136 1.000000
   endloop
  endfacet
- facet normal 0.000000e+00 -0.000000e+00 1.000000e+00
-  outer loop
-   vertex 32.549999 -21.850000 1.000000
-   vertex 32.549999 21.850000 1.000000
-   vertex 14.200000 -10.700000 1.000000
-  endloop
- endfacet
  facet normal 0.000000e+00 0.000000e+00 -1.000000e+00
   outer loop
    vertex -28.345726 28.710751 0.000000
@@ -981,16 +967,16 @@ solid panel_acrylic
  endfacet
  facet normal 0.000000e+00 0.000000e+00 -1.000000e+00
   outer loop
-   vertex 32.173134 24.229431 0.000000
-   vertex 14.200000 10.700000 0.000000
-   vertex -14.200000 10.700000 0.000000
+   vertex -32.455200 23.054544 0.000000
+   vertex 31.079432 26.375946 0.000000
+   vertex 31.710751 25.345726 0.000000
   endloop
  endfacet
  facet normal 0.000000e+00 0.000000e+00 -1.000000e+00
   outer loop
-   vertex -32.455200 23.054544 0.000000
-   vertex 31.079432 26.375946 0.000000
-   vertex 31.710751 25.345726 0.000000
+   vertex 32.173134 24.229431 0.000000
+   vertex 14.200000 22.200001 0.000000
+   vertex -14.200000 22.200001 0.000000
   endloop
  endfacet
  facet normal 0.000000e+00 0.000000e+00 -1.000000e+00
@@ -1038,21 +1024,28 @@ solid panel_acrylic
  facet normal 0.000000e+00 0.000000e+00 -1.000000e+00
   outer loop
    vertex 32.549999 -21.850000 0.000000
-   vertex 14.200000 10.700000 0.000000
+   vertex 14.200000 0.800000 0.000000
+   vertex 14.200000 22.200001 0.000000
+  endloop
+ endfacet
+ facet normal 0.000000e+00 0.000000e+00 -1.000000e+00
+  outer loop
+   vertex 32.549999 -21.850000 0.000000
+   vertex 14.200000 22.200001 0.000000
    vertex 32.549999 21.850000 0.000000
   endloop
  endfacet
- facet normal -0.000000e+00 0.000000e+00 -1.000000e+00
+ facet normal 0.000000e+00 0.000000e+00 -1.000000e+00
   outer loop
    vertex 32.549999 21.850000 0.000000
-   vertex 14.200000 10.700000 0.000000
+   vertex 14.200000 22.200001 0.000000
    vertex 32.455200 23.054544 0.000000
   endloop
  endfacet
  facet normal -0.000000e+00 0.000000e+00 -1.000000e+00
   outer loop
    vertex 32.455200 23.054544 0.000000
-   vertex 14.200000 10.700000 0.000000
+   vertex 14.200000 22.200001 0.000000
    vertex 32.173134 24.229431 0.000000
   endloop
  endfacet
@@ -1126,13 +1119,6 @@ solid panel_acrylic
    vertex 31.079432 26.375946 0.000000
   endloop
  endfacet
- facet normal -0.000000e+00 0.000000e+00 1.000000e+00
-  outer loop
-   vertex -32.549999 21.850000 1.000000
-   vertex 14.200000 10.700000 1.000000
-   vertex 32.173134 24.229431 1.000000
-  endloop
- endfacet
  facet normal 0.000000e+00 0.000000e+00 1.000000e+00
   outer loop
    vertex -28.345726 28.710751 1.000000
@@ -1152,6 +1138,13 @@ solid panel_acrylic
    vertex -32.455200 23.054544 1.000000
    vertex 31.710751 25.345726 1.000000
    vertex 31.079432 26.375946 1.000000
+  endloop
+ endfacet
+ facet normal 0.000000e+00 0.000000e+00 1.000000e+00
+  outer loop
+   vertex 32.173134 24.229431 1.000000
+   vertex -14.200000 22.200001 1.000000
+   vertex 14.200000 22.200001 1.000000
   endloop
  endfacet
  facet normal 0.000000e+00 0.000000e+00 1.000000e+00
@@ -1196,18 +1189,11 @@ solid panel_acrylic
    vertex 32.549999 21.850000 1.000000
   endloop
  endfacet
- facet normal 0.000000e+00 0.000000e+00 1.000000e+00
+ facet normal 0.000000e+00 -0.000000e+00 1.000000e+00
   outer loop
-   vertex 32.455200 23.054544 1.000000
-   vertex 14.200000 10.700000 1.000000
-   vertex 14.200000 -10.700000 1.000000
-  endloop
- endfacet
- facet normal 0.000000e+00 0.000000e+00 1.000000e+00
-  outer loop
+   vertex 32.549999 -21.850000 1.000000
    vertex 32.549999 21.850000 1.000000
-   vertex 32.455200 23.054544 1.000000
-   vertex 14.200000 -10.700000 1.000000
+   vertex 14.200000 0.800000 1.000000
   endloop
  endfacet
  facet normal 7.845858e-02 9.969174e-01 -0.000000e+00
@@ -1282,65 +1268,79 @@ solid panel_acrylic
  endfacet
  facet normal 0.000000e+00 0.000000e+00 1.000000e+00
   outer loop
+   vertex 32.173134 24.229431 1.000000
+   vertex 14.200000 22.200001 1.000000
+   vertex 14.200000 0.800000 1.000000
+  endloop
+ endfacet
+ facet normal 0.000000e+00 0.000000e+00 1.000000e+00
+  outer loop
+   vertex 32.549999 21.850000 1.000000
+   vertex 32.455200 23.054544 1.000000
+   vertex 14.200000 0.800000 1.000000
+  endloop
+ endfacet
+ facet normal 0.000000e+00 0.000000e+00 1.000000e+00
+  outer loop
    vertex 32.455200 23.054544 1.000000
    vertex 32.173134 24.229431 1.000000
-   vertex 14.200000 10.700000 1.000000
+   vertex 14.200000 0.800000 1.000000
   endloop
  endfacet
  facet normal 0.000000e+00 1.000000e+00 0.000000e+00
   outer loop
-   vertex 14.200000 -10.700000 0.000000
-   vertex -14.200000 -10.700000 0.000000
-   vertex -14.200000 -10.700000 1.000000
+   vertex 14.200000 0.800000 0.000000
+   vertex -14.200000 0.800000 0.000000
+   vertex -14.200000 0.800000 1.000000
   endloop
  endfacet
  facet normal 1.000000e+00 0.000000e+00 0.000000e+00
   outer loop
-   vertex -14.200000 10.700000 1.000000
-   vertex -14.200000 -10.700000 1.000000
-   vertex -14.200000 -10.700000 0.000000
+   vertex -14.200000 0.800000 0.000000
+   vertex -14.200000 22.200001 0.000000
+   vertex -14.200000 22.200001 1.000000
   endloop
  endfacet
- facet normal 1.000000e+00 0.000000e+00 0.000000e+00
+ facet normal 1.000000e+00 -0.000000e+00 0.000000e+00
   outer loop
-   vertex -14.200000 -10.700000 0.000000
-   vertex -14.200000 10.700000 0.000000
-   vertex -14.200000 10.700000 1.000000
-  endloop
- endfacet
- facet normal 0.000000e+00 -1.000000e+00 0.000000e+00
-  outer loop
-   vertex -14.200000 10.700000 1.000000
-   vertex -14.200000 10.700000 0.000000
-   vertex 14.200000 10.700000 1.000000
-  endloop
- endfacet
- facet normal -1.000000e+00 0.000000e+00 0.000000e+00
-  outer loop
-   vertex 14.200000 -10.700000 0.000000
-   vertex 14.200000 -10.700000 1.000000
-   vertex 14.200000 10.700000 0.000000
-  endloop
- endfacet
- facet normal 0.000000e+00 1.000000e+00 -0.000000e+00
-  outer loop
-   vertex 14.200000 -10.700000 0.000000
-   vertex -14.200000 -10.700000 1.000000
-   vertex 14.200000 -10.700000 1.000000
+   vertex -14.200000 0.800000 1.000000
+   vertex -14.200000 0.800000 0.000000
+   vertex -14.200000 22.200001 1.000000
   endloop
  endfacet
  facet normal 0.000000e+00 -1.000000e+00 0.000000e+00
   outer loop
-   vertex -14.200000 10.700000 0.000000
-   vertex 14.200000 10.700000 0.000000
-   vertex 14.200000 10.700000 1.000000
+   vertex -14.200000 22.200001 1.000000
+   vertex -14.200000 22.200001 0.000000
+   vertex 14.200000 22.200001 1.000000
   endloop
  endfacet
  facet normal -1.000000e+00 0.000000e+00 0.000000e+00
   outer loop
-   vertex 14.200000 -10.700000 1.000000
-   vertex 14.200000 10.700000 1.000000
-   vertex 14.200000 10.700000 0.000000
+   vertex 14.200000 22.200001 0.000000
+   vertex 14.200000 0.800000 0.000000
+   vertex 14.200000 0.800000 1.000000
+  endloop
+ endfacet
+ facet normal 0.000000e+00 -1.000000e+00 0.000000e+00
+  outer loop
+   vertex -14.200000 22.200001 0.000000
+   vertex 14.200000 22.200001 0.000000
+   vertex 14.200000 22.200001 1.000000
+  endloop
+ endfacet
+ facet normal -0.000000e+00 1.000000e+00 0.000000e+00
+  outer loop
+   vertex -14.200000 0.800000 1.000000
+   vertex 14.200000 0.800000 1.000000
+   vertex 14.200000 0.800000 0.000000
+  endloop
+ endfacet
+ facet normal -1.000000e+00 0.000000e+00 0.000000e+00
+  outer loop
+   vertex 14.200000 0.800000 1.000000
+   vertex 14.200000 22.200001 1.000000
+   vertex 14.200000 22.200001 0.000000
   endloop
  endfacet
 endsolid

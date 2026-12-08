@@ -93,7 +93,7 @@
     {
       "tag": "PASS",
       "name": "元件净空",
-      "value": 7.1000000000000005,
+      "value": 8.3,
       "expect": [
         1.0,
         99
@@ -103,7 +103,7 @@
     {
       "tag": "PASS",
       "name": "OLED 模块空间",
-      "value": 11.4,
+      "value": 12.6,
       "expect": [
         5.0,
         99

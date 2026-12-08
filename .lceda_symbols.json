@@ -1,0 +1,1970 @@
+{
+ "version": "dump-symbols-1",
+ "parts": {
+  "C12624": {
+   "lcsc": "C12624",
+   "name": "KT-0603G",
+   "libraryUuid": "project",
+   "deviceUuid": "79d913ec45f38fb1",
+   "symbolUuid": "2f14e467d3de5768",
+   "symbolLibraryUuid": "project",
+   "footprintUuid": "5d5ed8b9f411365e",
+   "designatorPrefix": "LED?",
+   "manufacturerPart": "KT-0603G",
+   "supplierFootprint": "0603",
+   "bodyBBox": {
+    "minX": -15.5,
+    "minY": -17.5,
+    "maxX": 5.5,
+    "maxY": 8.5
+   },
+   "fullBBox": {
+    "minX": -20,
+    "minY": -17.5,
+    "maxX": 20,
+    "maxY": 8.5
+   },
+   "pins": [
+    {
+     "num": "2",
+     "name": "A",
+     "x": 20,
+     "y": 0,
+     "side": "right",
+     "len": 15,
+     "dir": "Undefined"
+    },
+    {
+     "num": "1",
+     "name": "K",
+     "x": -20,
+     "y": 0,
+     "side": "left",
+     "len": 15,
+     "dir": "Undefined"
+    }
+   ],
+   "textAnchors": {
+    "keys": [
+     "designator",
+     "name",
+     "value",
+     "comment"
+    ],
+    "got": {
+     "_raw": []
+    },
+    "count": 0
+   }
+  },
+  "C13612": {
+   "lcsc": "C13612",
+   "name": "SRV05-4.TCT_C13612",
+   "libraryUuid": "project",
+   "deviceUuid": "d21d673a475457e2",
+   "symbolUuid": "87996102e1caa909",
+   "symbolLibraryUuid": "project",
+   "footprintUuid": "1e2efa801e75a281",
+   "designatorPrefix": "TV?",
+   "manufacturerPart": "SRV05-4.TCT",
+   "supplierFootprint": "SOT-23-6L",
+   "bodyBBox": {
+    "minX": -40.5,
+    "minY": -75,
+    "maxX": 40.5,
+    "maxY": 70
+   },
+   "fullBBox": {
+    "minX": -60,
+    "minY": -75,
+    "maxX": 60,
+    "maxY": 70
+   },
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "x": -60,
+     "y": 45,
+     "side": "left",
+     "len": 20,
+     "dir": "IN"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "x": -60,
+     "y": 5,
+     "side": "left",
+     "len": 20,
+     "dir": "IN"
+    },
+    {
+     "num": "3",
+     "name": "3",
+     "x": -60,
+     "y": -60,
+     "side": "left",
+     "len": 20,
+     "dir": "IN"
+    },
+    {
+     "num": "4",
+     "name": "4",
+     "x": 60,
+     "y": -60,
+     "side": "right",
+     "len": 20,
+     "dir": "IN"
+    },
+    {
+     "num": "5",
+     "name": "5",
+     "x": 60,
+     "y": 5,
+     "side": "right",
+     "len": 20,
+     "dir": "IN"
+    },
+    {
+     "num": "6",
+     "name": "6",
+     "x": 60,
+     "y": 45,
+     "side": "right",
+     "len": 20,
+     "dir": "IN"
+    }
+   ],
+   "textAnchors": {
+    "keys": [
+     "designator",
+     "name",
+     "value",
+     "comment"
+    ],
+    "got": {
+     "_raw": []
+    },
+    "count": 0
+   }
+  },
+  "C14663": {
+   "lcsc": "C14663",
+   "name": "CC0603KRX7R9BB104",
+   "libraryUuid": "project",
+   "deviceUuid": "9b7ffd086cc1332b",
+   "symbolUuid": "03809717e102fc19",
+   "symbolLibraryUuid": "project",
+   "footprintUuid": "948a79303b5e48b4",
+   "designatorPrefix": "C?",
+   "manufacturerPart": "CC0603KRX7R9BB104",
+   "supplierFootprint": "0603",
+   "bodyBBox": {
+    "minX": -10.5,
+    "minY": -8.5,
+    "maxX": 10.5,
+    "maxY": 8.5
+   },
+   "fullBBox": {
+    "minX": -20,
+    "minY": -8.5,
+    "maxX": 20,
+    "maxY": 8.5
+   },
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "x": -20,
+     "y": 0,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "x": 20,
+     "y": 0,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    }
+   ],
+   "textAnchors": {
+    "keys": [
+     "designator",
+     "name",
+     "value",
+     "comment"
+    ],
+    "got": {
+     "_raw": []
+    },
+    "count": 0
+   }
+  },
+  "C15849": {
+   "lcsc": "C15849",
+   "name": "CL10A105KB8NNNC",
+   "libraryUuid": "project",
+   "deviceUuid": "398a350aae2314f9",
+   "symbolUuid": "2f5ea9ddd7b385fc",
+   "symbolLibraryUuid": "project",
+   "footprintUuid": "948a79303b5e48b4",
+   "designatorPrefix": "C?",
+   "manufacturerPart": "CL10A105KB8NNNC",
+   "supplierFootprint": "0603",
+   "bodyBBox": {
+    "minX": -10.5,
+    "minY": -8.5,
+    "maxX": 10.5,
+    "maxY": 8.5
+   },
+   "fullBBox": {
+    "minX": -20,
+    "minY": -8.5,
+    "maxX": 20,
+    "maxY": 8.5
+   },
+   "pins": [
+    {
+     "num": "2",
+     "name": "2",
+     "x": 20,
+     "y": 0,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "1",
+     "name": "1",
+     "x": -20,
+     "y": 0,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    }
+   ],
+   "textAnchors": {
+    "keys": [
+     "designator",
+     "name",
+     "value",
+     "comment"
+    ],
+    "got": {
+     "_raw": []
+    },
+    "count": 0
+   }
+  },
+  "C19702": {
+   "lcsc": "C19702",
+   "name": "CL10A106KP8NNNC",
+   "libraryUuid": "project",
+   "deviceUuid": "33812c50c1f51571",
+   "symbolUuid": "b69ae179a004a13c",
+   "symbolLibraryUuid": "project",
+   "footprintUuid": "948a79303b5e48b4",
+   "designatorPrefix": "C?",
+   "manufacturerPart": "CL10A106KP8NNNC",
+   "supplierFootprint": "0603",
+   "bodyBBox": {
+    "minX": -10.5,
+    "minY": -8.5,
+    "maxX": 10.5,
+    "maxY": 8.5
+   },
+   "fullBBox": {
+    "minX": -20,
+    "minY": -8.5,
+    "maxX": 20,
+    "maxY": 8.5
+   },
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "x": -20,
+     "y": 0,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "x": 20,
+     "y": 0,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    }
+   ],
+   "textAnchors": {
+    "keys": [
+     "designator",
+     "name",
+     "value",
+     "comment"
+    ],
+    "got": {
+     "_raw": []
+    },
+    "count": 0
+   }
+  },
+  "C21190": {
+   "lcsc": "C21190",
+   "name": "0603WAF1001T5E",
+   "libraryUuid": "project",
+   "deviceUuid": "6d13805ca98273b0",
+   "symbolUuid": "b0d20bad97448780",
+   "symbolLibraryUuid": "project",
+   "footprintUuid": "4e1416c389873f64",
+   "designatorPrefix": "R?",
+   "manufacturerPart": "0603WAF1001T5E",
+   "supplierFootprint": "0603",
+   "bodyBBox": {
+    "minX": -10,
+    "minY": -4,
+    "maxX": 10,
+    "maxY": 4
+   },
+   "fullBBox": {
+    "minX": -20,
+    "minY": -4,
+    "maxX": 20,
+    "maxY": 4
+   },
+   "pins": [
+    {
+     "num": "2",
+     "name": "2",
+     "x": 20,
+     "y": 0,
+     "side": "right",
+     "len": 10,
+     "dir": "IN"
+    },
+    {
+     "num": "1",
+     "name": "1",
+     "x": -20,
+     "y": 0,
+     "side": "left",
+     "len": 10,
+     "dir": "IN"
+    }
+   ],
+   "textAnchors": {
+    "keys": [
+     "designator",
+     "name",
+     "value",
+     "comment"
+    ],
+    "got": {
+     "_raw": []
+    },
+    "count": 0
+   }
+  },
+  "C2288": {
+   "lcsc": "C2288",
+   "name": "KT-0603B",
+   "libraryUuid": "project",
+   "deviceUuid": "c16a61e6a4806506",
+   "symbolUuid": "e26961ff956680f4",
+   "symbolLibraryUuid": "project",
+   "footprintUuid": "5d5ed8b9f411365e",
+   "designatorPrefix": "LED?",
+   "manufacturerPart": "KT-0603B",
+   "supplierFootprint": "0603",
+   "bodyBBox": {
+    "minX": -15.5,
+    "minY": -12.5,
+    "maxX": 5.5,
+    "maxY": 13.5
+   },
+   "fullBBox": {
+    "minX": -20,
+    "minY": -12.5,
+    "maxX": 20,
+    "maxY": 13.5
+   },
+   "pins": [
+    {
+     "num": "1",
+     "name": "K",
+     "x": -20,
+     "y": -5,
+     "side": "left",
+     "len": 15,
+     "dir": "Undefined"
+    },
+    {
+     "num": "2",
+     "name": "A",
+     "x": 20,
+     "y": -5,
+     "side": "right",
+     "len": 15,
+     "dir": "Undefined"
+    }
+   ],
+   "textAnchors": {
+    "keys": [
+     "designator",
+     "name",
+     "value",
+     "comment"
+    ],
+    "got": {
+     "_raw": []
+    },
+    "count": 0
+   }
+  },
+  "C23162": {
+   "lcsc": "C23162",
+   "name": "0603WAF4701T5E",
+   "libraryUuid": "project",
+   "deviceUuid": "d060c51ee50e1398",
+   "symbolUuid": "909cf2364ace7a55",
+   "symbolLibraryUuid": "project",
+   "footprintUuid": "4e1416c389873f64",
+   "designatorPrefix": "R?",
+   "manufacturerPart": "0603WAF4701T5E",
+   "supplierFootprint": "0603",
+   "bodyBBox": {
+    "minX": -10,
+    "minY": -4,
+    "maxX": 10,
+    "maxY": 4
+   },
+   "fullBBox": {
+    "minX": -20,
+    "minY": -4,
+    "maxX": 20,
+    "maxY": 4
+   },
+   "pins": [
+    {
+     "num": "2",
+     "name": "2",
+     "x": 20,
+     "y": 0,
+     "side": "right",
+     "len": 10,
+     "dir": "IN"
+    },
+    {
+     "num": "1",
+     "name": "1",
+     "x": -20,
+     "y": 0,
+     "side": "left",
+     "len": 10,
+     "dir": "IN"
+    }
+   ],
+   "textAnchors": {
+    "keys": [
+     "designator",
+     "name",
+     "value",
+     "comment"
+    ],
+    "got": {
+     "_raw": []
+    },
+    "count": 0
+   }
+  },
+  "C23186": {
+   "lcsc": "C23186",
+   "name": "0603WAF5101T5E",
+   "libraryUuid": "project",
+   "deviceUuid": "9a373fd767c127c2",
+   "symbolUuid": "d5ac946f72824345",
+   "symbolLibraryUuid": "project",
+   "footprintUuid": "4e1416c389873f64",
+   "designatorPrefix": "R?",
+   "manufacturerPart": "0603WAF5101T5E",
+   "supplierFootprint": "0603",
+   "bodyBBox": {
+    "minX": -10,
+    "minY": -4,
+    "maxX": 10,
+    "maxY": 4
+   },
+   "fullBBox": {
+    "minX": -20,
+    "minY": -4,
+    "maxX": 20,
+    "maxY": 4
+   },
+   "pins": [
+    {
+     "num": "2",
+     "name": "2",
+     "x": 20,
+     "y": 0,
+     "side": "right",
+     "len": 10,
+     "dir": "IN"
+    },
+    {
+     "num": "1",
+     "name": "1",
+     "x": -20,
+     "y": 0,
+     "side": "left",
+     "len": 10,
+     "dir": "IN"
+    }
+   ],
+   "textAnchors": {
+    "keys": [
+     "designator",
+     "name",
+     "value",
+     "comment"
+    ],
+    "got": {
+     "_raw": []
+    },
+    "count": 0
+   }
+  },
+  "C23345": {
+   "lcsc": "C23345",
+   "name": "0603WAF220JT5E",
+   "libraryUuid": "project",
+   "deviceUuid": "7cc72ee48b153433",
+   "symbolUuid": "d12dfe23023143e7",
+   "symbolLibraryUuid": "project",
+   "footprintUuid": "4e1416c389873f64",
+   "designatorPrefix": "R?",
+   "manufacturerPart": "0603WAF220JT5E",
+   "supplierFootprint": "0603",
+   "bodyBBox": {
+    "minX": -10,
+    "minY": -4,
+    "maxX": 10,
+    "maxY": 4
+   },
+   "fullBBox": {
+    "minX": -20,
+    "minY": -4,
+    "maxX": 20,
+    "maxY": 4
+   },
+   "pins": [
+    {
+     "num": "2",
+     "name": "2",
+     "x": 20,
+     "y": 0,
+     "side": "right",
+     "len": 10,
+     "dir": "IN"
+    },
+    {
+     "num": "1",
+     "name": "1",
+     "x": -20,
+     "y": 0,
+     "side": "left",
+     "len": 10,
+     "dir": "IN"
+    }
+   ],
+   "textAnchors": {
+    "keys": [
+     "designator",
+     "name",
+     "value",
+     "comment"
+    ],
+    "got": {
+     "_raw": []
+    },
+    "count": 0
+   }
+  },
+  "C25804": {
+   "lcsc": "C25804",
+   "name": "0603WAF1002T5E",
+   "libraryUuid": "project",
+   "deviceUuid": "ffacbf84eb5492f1",
+   "symbolUuid": "3bc8d9ed234c5266",
+   "symbolLibraryUuid": "project",
+   "footprintUuid": "4e1416c389873f64",
+   "designatorPrefix": "R?",
+   "manufacturerPart": "0603WAF1002T5E",
+   "supplierFootprint": "0603",
+   "bodyBBox": {
+    "minX": -10,
+    "minY": -4,
+    "maxX": 10,
+    "maxY": 4
+   },
+   "fullBBox": {
+    "minX": -20,
+    "minY": -4,
+    "maxX": 20,
+    "maxY": 4
+   },
+   "pins": [
+    {
+     "num": "2",
+     "name": "2",
+     "x": 20,
+     "y": 0,
+     "side": "right",
+     "len": 10,
+     "dir": "IN"
+    },
+    {
+     "num": "1",
+     "name": "1",
+     "x": -20,
+     "y": 0,
+     "side": "left",
+     "len": 10,
+     "dir": "IN"
+    }
+   ],
+   "textAnchors": {
+    "keys": [
+     "designator",
+     "name",
+     "value",
+     "comment"
+    ],
+    "got": {
+     "_raw": []
+    },
+    "count": 0
+   }
+  },
+  "C2718488": {
+   "lcsc": "C2718488",
+   "name": "HDR-F_2.54_1x4P",
+   "libraryUuid": "project",
+   "deviceUuid": "258a31675db4b583",
+   "symbolUuid": "a8bc7ccb37c75337",
+   "symbolLibraryUuid": "project",
+   "footprintUuid": "cdf66efa45bbad28",
+   "designatorPrefix": "H？",
+   "supplierFootprint": "插件",
+   "bodyBBox": {
+    "minX": -10,
+    "minY": -25,
+    "maxX": 10,
+    "maxY": 25
+   },
+   "fullBBox": {
+    "minX": -20,
+    "minY": -25,
+    "maxX": 10,
+    "maxY": 25
+   },
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "x": -20,
+     "y": 15,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "x": -20,
+     "y": 5,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "3",
+     "name": "3",
+     "x": -20,
+     "y": -5,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "4",
+     "name": "4",
+     "x": -20,
+     "y": -15,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    }
+   ],
+   "textAnchors": {
+    "keys": [
+     "designator",
+     "name",
+     "value",
+     "comment"
+    ],
+    "got": {
+     "_raw": []
+    },
+    "count": 0
+   }
+  },
+  "C2838502": {
+   "lcsc": "C2838502",
+   "name": "ESP32-C3-MINI-1-N4",
+   "libraryUuid": "project",
+   "deviceUuid": "b3ff0841bcaa2eee",
+   "symbolUuid": "4224855c85c51133",
+   "symbolLibraryUuid": "project",
+   "footprintUuid": "a09871c6ed328b5f",
+   "designatorPrefix": "U?",
+   "manufacturerPart": "ESP32-C3-MINI-1-N4",
+   "supplierFootprint": "SMD,16.6x13.2mm",
+   "bodyBBox": {
+    "minX": -35,
+    "minY": -140,
+    "maxX": 35,
+    "maxY": 140
+   },
+   "fullBBox": {
+    "minX": -45,
+    "minY": -140,
+    "maxX": 45,
+    "maxY": 140
+   },
+   "pins": [
+    {
+     "num": "1",
+     "name": "GND",
+     "x": -45,
+     "y": 120,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "2",
+     "name": "GND",
+     "x": -45,
+     "y": 110,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "3",
+     "name": "3V3",
+     "x": -45,
+     "y": 100,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "4",
+     "name": "NC",
+     "x": -45,
+     "y": 90,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "5",
+     "name": "IO2",
+     "x": -45,
+     "y": 80,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "6",
+     "name": "IO3",
+     "x": -45,
+     "y": 70,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "7",
+     "name": "NC",
+     "x": -45,
+     "y": 60,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "8",
+     "name": "EN",
+     "x": -45,
+     "y": 50,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "9",
+     "name": "NC",
+     "x": -45,
+     "y": 40,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "10",
+     "name": "NC",
+     "x": -45,
+     "y": 30,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "11",
+     "name": "GND",
+     "x": -45,
+     "y": 20,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "12",
+     "name": "IO0",
+     "x": -45,
+     "y": 10,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "13",
+     "name": "IO1",
+     "x": -45,
+     "y": 0,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "14",
+     "name": "GND",
+     "x": -45,
+     "y": -10,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "15",
+     "name": "NC",
+     "x": -45,
+     "y": -20,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "16",
+     "name": "IO10",
+     "x": -45,
+     "y": -30,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "17",
+     "name": "NC",
+     "x": -45,
+     "y": -40,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "18",
+     "name": "IO4",
+     "x": -45,
+     "y": -50,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "19",
+     "name": "IO5",
+     "x": -45,
+     "y": -60,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "20",
+     "name": "IO6",
+     "x": -45,
+     "y": -70,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "21",
+     "name": "IO7",
+     "x": -45,
+     "y": -80,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "22",
+     "name": "IO8",
+     "x": -45,
+     "y": -90,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "23",
+     "name": "IO9",
+     "x": -45,
+     "y": -100,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "24",
+     "name": "NC",
+     "x": -45,
+     "y": -110,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "25",
+     "name": "NC",
+     "x": -45,
+     "y": -120,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "26",
+     "name": "IO18",
+     "x": -45,
+     "y": -130,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "27",
+     "name": "IO19",
+     "x": 45,
+     "y": -130,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "28",
+     "name": "NC",
+     "x": 45,
+     "y": -120,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "29",
+     "name": "NC",
+     "x": 45,
+     "y": -110,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "30",
+     "name": "RXD0",
+     "x": 45,
+     "y": -100,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "31",
+     "name": "TXD0",
+     "x": 45,
+     "y": -90,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "32",
+     "name": "NC",
+     "x": 45,
+     "y": -80,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "33",
+     "name": "NC",
+     "x": 45,
+     "y": -70,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "34",
+     "name": "NC",
+     "x": 45,
+     "y": -60,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "35",
+     "name": "NC",
+     "x": 45,
+     "y": -50,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "36",
+     "name": "GND",
+     "x": 45,
+     "y": -40,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "37",
+     "name": "GND",
+     "x": 45,
+     "y": -30,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "38",
+     "name": "GND",
+     "x": 45,
+     "y": -20,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "39",
+     "name": "GND",
+     "x": 45,
+     "y": -10,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "40",
+     "name": "GND",
+     "x": 45,
+     "y": 0,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "41",
+     "name": "GND",
+     "x": 45,
+     "y": 10,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "42",
+     "name": "GND",
+     "x": 45,
+     "y": 20,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "43",
+     "name": "GND",
+     "x": 45,
+     "y": 30,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "44",
+     "name": "GND",
+     "x": 45,
+     "y": 40,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "45",
+     "name": "GND",
+     "x": 45,
+     "y": 50,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "46",
+     "name": "GND",
+     "x": 45,
+     "y": 60,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "47",
+     "name": "GND",
+     "x": 45,
+     "y": 70,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "48",
+     "name": "GND",
+     "x": 45,
+     "y": 80,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "49",
+     "name": "GND",
+     "x": 45,
+     "y": 90,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "50",
+     "name": "GND",
+     "x": 45,
+     "y": 100,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "51",
+     "name": "GND",
+     "x": 45,
+     "y": 110,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "52",
+     "name": "GND",
+     "x": 45,
+     "y": 120,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "53",
+     "name": "GND",
+     "x": 45,
+     "y": 130,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    }
+   ],
+   "textAnchors": {
+    "keys": [
+     "designator",
+     "name",
+     "value",
+     "comment"
+    ],
+    "got": {
+     "_raw": []
+    },
+    "count": 0
+   }
+  },
+  "C2874215": {
+   "lcsc": "C2874215",
+   "name": "SGP40-D-R4",
+   "libraryUuid": "project",
+   "deviceUuid": "97c6bf1ef7ca4b0e",
+   "symbolUuid": "5b551cc83497556f",
+   "symbolLibraryUuid": "project",
+   "footprintUuid": "e70b3c13970a3bb4",
+   "designatorPrefix": "U?",
+   "manufacturerPart": "SGP40-D-R4",
+   "supplierFootprint": "DFN-6-EP(2.4x2.4)",
+   "bodyBBox": {
+    "minX": -30,
+    "minY": -20,
+    "maxX": 30,
+    "maxY": 20
+   },
+   "fullBBox": {
+    "minX": -40,
+    "minY": -20,
+    "maxX": 40,
+    "maxY": 40
+   },
+   "pins": [
+    {
+     "num": "1",
+     "name": "VDD",
+     "x": -40,
+     "y": 10,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "2",
+     "name": "VSS",
+     "x": -40,
+     "y": 0,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "3",
+     "name": "SDA",
+     "x": -40,
+     "y": -10,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "4",
+     "name": "n/a",
+     "x": 40,
+     "y": -10,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "5",
+     "name": "VDDH",
+     "x": 40,
+     "y": 0,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "6",
+     "name": "SCL",
+     "x": 40,
+     "y": 10,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "7",
+     "name": "GND",
+     "x": 0,
+     "y": 40,
+     "side": "top",
+     "len": 20,
+     "dir": "Undefined"
+    }
+   ],
+   "textAnchors": {
+    "keys": [
+     "designator",
+     "name",
+     "value",
+     "comment"
+    ],
+    "got": {
+     "_raw": []
+    },
+    "count": 0
+   }
+  },
+  "C2909890": {
+   "lcsc": "C2909890",
+   "name": "SHT40-AD1B-R2",
+   "libraryUuid": "project",
+   "deviceUuid": "f9bf7f79279744e2",
+   "symbolUuid": "ecc9d2d9c7a18435",
+   "symbolLibraryUuid": "project",
+   "footprintUuid": "2b7ad49eb27f7b4a",
+   "designatorPrefix": "U?",
+   "manufacturerPart": "SHT40-AD1B-R2",
+   "supplierFootprint": "DFN-4-EP(1.5x1.5)",
+   "bodyBBox": {
+    "minX": -25,
+    "minY": -20,
+    "maxX": 25,
+    "maxY": 20
+   },
+   "fullBBox": {
+    "minX": -35,
+    "minY": -20,
+    "maxX": 35,
+    "maxY": 20
+   },
+   "pins": [
+    {
+     "num": "1",
+     "name": "SDA",
+     "x": -35,
+     "y": 0,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "2",
+     "name": "SCL",
+     "x": -35,
+     "y": -10,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "3",
+     "name": "VDD",
+     "x": 35,
+     "y": -10,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "4",
+     "name": "VSS",
+     "x": 35,
+     "y": 0,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "5",
+     "name": "EP",
+     "x": 35,
+     "y": 10,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    }
+   ],
+   "textAnchors": {
+    "keys": [
+     "designator",
+     "name",
+     "value",
+     "comment"
+    ],
+    "got": {
+     "_raw": []
+    },
+    "count": 0
+   }
+  },
+  "C2977588": {
+   "lcsc": "C2977588",
+   "name": "2.54-2*4",
+   "libraryUuid": "project",
+   "deviceUuid": "179678be5fdecffe",
+   "symbolUuid": "2a6595ada4a39943",
+   "symbolLibraryUuid": "project",
+   "footprintUuid": "a316818094bbfa81",
+   "designatorPrefix": "U?",
+   "manufacturerPart": "2.54-2*4",
+   "supplierFootprint": "插件,P=2.54mm",
+   "bodyBBox": {
+    "minX": -10,
+    "minY": -25,
+    "maxX": 10,
+    "maxY": 25
+   },
+   "fullBBox": {
+    "minX": -20,
+    "minY": -25,
+    "maxX": 20,
+    "maxY": 25
+   },
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "x": -20,
+     "y": 15,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "8",
+     "name": "8",
+     "x": 20,
+     "y": -15,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "3",
+     "name": "3",
+     "x": -20,
+     "y": 5,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "6",
+     "name": "6",
+     "x": 20,
+     "y": -5,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "5",
+     "name": "5",
+     "x": -20,
+     "y": -5,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "4",
+     "name": "4",
+     "x": 20,
+     "y": 5,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "7",
+     "name": "7",
+     "x": -20,
+     "y": -15,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "x": 20,
+     "y": 15,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    }
+   ],
+   "textAnchors": {
+    "keys": [
+     "designator",
+     "name",
+     "value",
+     "comment"
+    ],
+    "got": {
+     "_raw": []
+    },
+    "count": 0
+   }
+  },
+  "C405945": {
+   "lcsc": "C405945",
+   "name": "TS-1187B-C",
+   "libraryUuid": "project",
+   "deviceUuid": "e59af2495995fe83",
+   "symbolUuid": "23cfc38f19aa7c1f",
+   "symbolLibraryUuid": "project",
+   "footprintUuid": "46e8d15be336a833",
+   "designatorPrefix": "SW?",
+   "manufacturerPart": "TS-1187B-C",
+   "supplierFootprint": "SMD",
+   "bodyBBox": {
+    "minX": -10.5,
+    "minY": -10.5,
+    "maxX": 10.5,
+    "maxY": 10.5
+   },
+   "fullBBox": {
+    "minX": -20,
+    "minY": -10.5,
+    "maxX": 20,
+    "maxY": 10.5
+   },
+   "pins": [
+    {
+     "num": "4",
+     "name": "4",
+     "x": 20,
+     "y": -10,
+     "side": "right",
+     "len": 20,
+     "dir": "Undefined"
+    },
+    {
+     "num": "3",
+     "name": "3",
+     "x": -20,
+     "y": -10,
+     "side": "left",
+     "len": 20,
+     "dir": "Undefined"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "x": 20,
+     "y": 10,
+     "side": "right",
+     "len": 20,
+     "dir": "Undefined"
+    },
+    {
+     "num": "1",
+     "name": "1",
+     "x": -20,
+     "y": 10,
+     "side": "left",
+     "len": 20,
+     "dir": "Undefined"
+    }
+   ],
+   "textAnchors": {
+    "keys": [
+     "designator",
+     "name",
+     "value",
+     "comment"
+    ],
+    "got": {
+     "_raw": []
+    },
+    "count": 0
+   }
+  },
+  "C492401": {
+   "lcsc": "C492401",
+   "name": "PZ254V-11-02P",
+   "libraryUuid": "project",
+   "deviceUuid": "9e1e25459820f140",
+   "symbolUuid": "a7f8d3a100de77af",
+   "symbolLibraryUuid": "project",
+   "footprintUuid": "f4b5c4747dfb6a34",
+   "designatorPrefix": "H?",
+   "manufacturerPart": "PZ254V-11-02P",
+   "supplierFootprint": "插件,P=2.54mm",
+   "bodyBBox": {
+    "minX": -10,
+    "minY": -15,
+    "maxX": 10,
+    "maxY": 15
+   },
+   "fullBBox": {
+    "minX": -20,
+    "minY": -15,
+    "maxX": 10,
+    "maxY": 15
+   },
+   "pins": [
+    {
+     "num": "1",
+     "name": "1",
+     "x": -20,
+     "y": 5,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "2",
+     "name": "2",
+     "x": -20,
+     "y": -5,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    }
+   ],
+   "textAnchors": {
+    "keys": [
+     "designator",
+     "name",
+     "value",
+     "comment"
+    ],
+    "got": {
+     "_raw": []
+    },
+    "count": 0
+   }
+  },
+  "C709357": {
+   "lcsc": "C709357",
+   "name": "KH-TYPE-C-16P",
+   "libraryUuid": "project",
+   "deviceUuid": "663cf602641472bc",
+   "symbolUuid": "ab5903dbb3a20545",
+   "symbolLibraryUuid": "project",
+   "footprintUuid": "468d8ee9792685cc",
+   "designatorPrefix": "USB?",
+   "manufacturerPart": "KH-TYPE-C-16P",
+   "supplierFootprint": "SMD",
+   "bodyBBox": {
+    "minX": -50,
+    "minY": -70,
+    "maxX": 40,
+    "maxY": 60
+   },
+   "fullBBox": {
+    "minX": -60,
+    "minY": -70,
+    "maxX": 50,
+    "maxY": 60
+   },
+   "pins": [
+    {
+     "num": "A12",
+     "name": "GND",
+     "x": -60,
+     "y": -40,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "A9",
+     "name": "VBUS",
+     "x": -60,
+     "y": -20,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "A8",
+     "name": "SBU1",
+     "x": -60,
+     "y": -10,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "A7",
+     "name": "DN1",
+     "x": -60,
+     "y": 0,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "A6",
+     "name": "DP1",
+     "x": -60,
+     "y": 10,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "A5",
+     "name": "CC1",
+     "x": -60,
+     "y": 20,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "A4",
+     "name": "VBUS",
+     "x": -60,
+     "y": 30,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "A1",
+     "name": "GND",
+     "x": -60,
+     "y": 50,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "B12",
+     "name": "GND",
+     "x": 50,
+     "y": 50,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "B9",
+     "name": "VBUS",
+     "x": 50,
+     "y": 30,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "B8",
+     "name": "SBU2",
+     "x": 50,
+     "y": 20,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "B7",
+     "name": "DN2",
+     "x": 50,
+     "y": 10,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "B6",
+     "name": "DP2",
+     "x": 50,
+     "y": 0,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "B5",
+     "name": "CC2",
+     "x": 50,
+     "y": -10,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "B4",
+     "name": "VBUS",
+     "x": 50,
+     "y": -20,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "B1",
+     "name": "GND",
+     "x": 50,
+     "y": -40,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "1",
+     "name": "EP",
+     "x": -20,
+     "y": -70,
+     "side": "bottom",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "2",
+     "name": "EP",
+     "x": -10,
+     "y": -70,
+     "side": "bottom",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "3",
+     "name": "EP",
+     "x": 0,
+     "y": -70,
+     "side": "bottom",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "4",
+     "name": "EP",
+     "x": 10,
+     "y": -70,
+     "side": "bottom",
+     "len": 10,
+     "dir": "Undefined"
+    }
+   ],
+   "textAnchors": {
+    "keys": [
+     "designator",
+     "name",
+     "value",
+     "comment"
+    ],
+    "got": {
+     "_raw": []
+    },
+    "count": 0
+   }
+  },
+  "C82942": {
+   "lcsc": "C82942",
+   "name": "ME6211C33M5G-N",
+   "libraryUuid": "project",
+   "deviceUuid": "25302b3eaec3c202",
+   "symbolUuid": "6ed75d1066a3b9ec",
+   "symbolLibraryUuid": "project",
+   "footprintUuid": "13a5619dc095334b",
+   "designatorPrefix": "LDO?",
+   "manufacturerPart": "ME6211C33M5G-N",
+   "supplierFootprint": "SOT-23-5",
+   "bodyBBox": {
+    "minX": -40,
+    "minY": -22,
+    "maxX": 40,
+    "maxY": 22
+   },
+   "fullBBox": {
+    "minX": -50,
+    "minY": -22,
+    "maxX": 50,
+    "maxY": 22
+   },
+   "pins": [
+    {
+     "num": "1",
+     "name": "VIN",
+     "x": -50,
+     "y": 10,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "2",
+     "name": "VSS",
+     "x": -50,
+     "y": 0,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "3",
+     "name": "CE",
+     "x": -50,
+     "y": -10,
+     "side": "left",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "4",
+     "name": "NC",
+     "x": 50,
+     "y": -10,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    },
+    {
+     "num": "5",
+     "name": "VOUT",
+     "x": 50,
+     "y": 10,
+     "side": "right",
+     "len": 10,
+     "dir": "Undefined"
+    }
+   ],
+   "textAnchors": {
+    "keys": [
+     "designator",
+     "name",
+     "value",
+     "comment"
+    ],
+    "got": {
+     "_raw": []
+    },
+    "count": 0
+   }
+  }
+ }
+}

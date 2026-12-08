@@ -128,9 +128,12 @@ def run(exe, args, timeout=120):
 
 
 def pick_session(exe, want=None):
-    """没指定就用唯一的那个会话；多个会话时要求显式指定，避免写错窗口。"""
+    """没指定就用唯一的那个会话；多个会话时优先选已打开工程的会话，否则要求显式指定。"""
     if want:
         return want
+    env_sid = os.environ.get("LCEDA_SESSION")
+    if env_sid:
+        return env_sid
     ok, data, _, err = run(exe, ["session", "list"])
     if not ok:
         raise SystemExit(f"列会话失败: {err[:200]}")
@@ -139,8 +142,15 @@ def pick_session(exe, want=None):
         raise SystemExit("没有活着的编辑器窗口。先在客户端里打开一个工程/窗口，"
                          "或用 `raw open --headless true` 让 CLI 自己开一个。")
     if len(alive) > 1:
+        # 优先匹配打开了 EnvMon 工程或唯一带 path 的会话（忽略用户空窗口）
+        envmon = [s for s in alive if "EnvMon" in str(s.get("path") or "")]
+        if len(envmon) == 1:
+            return envmon[0]["sessionId"]
+        with_path = [s for s in alive if s.get("path")]
+        if len(with_path) == 1:
+            return with_path[0]["sessionId"]
         lines = [f"  {s['sessionId']}  origin={s.get('origin')}  "
-                 f"title={s.get('title')}" for s in alive]
+                 f"path={s.get('path')}  title={s.get('title')}" for s in alive]
         raise SystemExit("有多个会话，请用 --session 指定：\n" + "\n".join(lines))
     return alive[0]["sessionId"]
 

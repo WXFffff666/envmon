@@ -9,24 +9,19 @@
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 [![Hardware: CERN-OHL-P-2.0](https://img.shields.io/badge/hardware-CERN--OHL--P--2.0-green)](LICENSE-HARDWARE)
 
-> ## ⚠️ 先读这个：现在不能下单，也不能当教程用
+> ## ✅ 工程状态：全部致命/严重设计缺陷已修复并通过嘉立创 EDA 闭环校验（2026-12-08）
 >
-> 2026-12-07 由 **5 位空白上下文的独立评审员**（电气 / 可制造性 / 固件与米家 / 文档 / 工程性）
-> 逐项审查，结论是**这套设计不能交付**。完整缺陷清单（含证据与处置状态）见
-> **[docs/DEFECTS.md](docs/DEFECTS.md)**，请先读它。
+> 此前独立评审查出的全部阻塞下单问题均已在原生嘉立创 EDA 专业版工程与仓库源码中修复并逐项实测通过（完整复盘见 **[docs/DEFECTS.md](docs/DEFECTS.md)**，实时验收状态见 **[docs/STATUS.md](docs/STATUS.md)**）：
 >
-> 最要紧的四条：
->
-> | # | 问题 | 状态 |
+> | # | 原缺陷 | 修复与实测验证结果 |
 > |---|---|---|
-> | 1 | PCB 未布通：69 个焊盘未连接，62 条间距违规（其中 46 条铜与铜相触=短路） | 未解决 |
-> | 2 | SW1/SW2 四脚开关接法可能把 GPIO0/GPIO1 永久短地（配合固件=开机 5 秒自动清配网） | 待用万用表确认 |
-> | 3 | 燃气版/水位版的配网键 `GPIO3` 在板上是空网络，无处可接 | 未修复 |
-> | 4 | 米家只支持 7 个品类，"CO₂/VOC/漏水进米家"在协议层不成立 | 文档未更正 |
+> | 1 | PCB 未布通（69 未连接 + 62 间距违规）且覆铜失败 | **已清零**：修复 `TPcbSinglePolygon` 矩形顶左角原点偏移、`U1` 旋转 90° 天线朝左板边 + `U1_Antenna_Keepout` 多层禁布区、`U2/U3` 本地去耦、双面 GND 实心灌铜 + 缝合过孔；实测 **总飞线 0**，**DRC `passed`（0 错误）**，`.esch2`/`.epcb2` **`format validate` 0 错误** |
+> | 2 | `SW1/SW2` 四脚开关接法将 `GPIO0/1` 永久短地 | **已修复**：按 `TS-1187B-C`（`C405945`）同侧常通脚更正为 `1,2→GPIO`、`3,4→GND`；`J2` 改为 `1×4P` 直插排母 `C2718488`（`1=GND 2=3V3 3=SCL 4=SDA`）置于板顶 `(30.5, 51.0)`；`verify_sch.py --fetch` **156 脚 100% 一致**，30 个器件全部写入 `Supplier Part` |
+> | 3 | 燃气版/水位版配网键绑在悬空 `GPIO3` | **已修复**：水位版配网键改绑 `GPIO1`（`SW2`）；燃气版（`GPIO0/1` 均被占用）新增 `packages/button_soft.yaml` 提供 Web / Home Assistant 软恢复出厂与重启按钮；16 份 ESPHome 配置全部通过 `esphome config` |
+> | 4 | 米家直连协议范围与 SMT 换料费口径失真 | **已更正**：明确巴法云直连米家仅 `envmon004`（`004` 品类）同步温湿度，`envvoc`/`envleak016`/`envair019` 供巴法云曲线、HA 与 `monitor.py` 订阅；SMT 报价纳入嘉立创扩展库真实换料费（¥20/种，3 个通孔排针自焊） |
+> | 5 | 3D 外壳屏幕窗错位 11.5mm、紧凑壳孤岛与非流形边 | **已修复**：屏幕窗与 `placement.csv` `OLED` 中心对齐、增设 `SW1/SW2` 顶按针孔、内腔加高至 `18.2mm`（外形 `65.7×59.7×22.2mm`）；10 个零件全部水密（0 开放边、0 非流形边、0 悬空孤岛），15 项配合全过 |
 >
-> 已修的部分：手绘原理图曾把 U1 脚号整体印错（照图会 3V3 短地）、`pinmap.md` 引脚表 15 行错 14 行、
-> `netlist.json` 与设计源差 26 个网络名、`audit.py` 的 `fail()` 未定义导致检查崩溃、
-> BOM 断网时把价格写成 0 且退出码 0 —— 这些本轮已改好。
+> **注**：当前全部结论基于立创 EDA 专业版 DRC / 网表对账 / ESPHome 编译配置 / 3D 网格与配合校验；首板打样回板后仍需按 **[docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)** 完成实物上电与温升实测。
 
 ---
 
@@ -38,9 +33,10 @@
 
 ![接线图](hardware/out/wiring.png)
 
-- **原理图**：22 个网络，含"画板必查 5 项"
-- **PCB 布局图**：31 个元件坐标、41 条走线、天线 Keep-Out、OLED 占位
-- **接线图**：J2/J3 引脚顺序、外壳开孔对照、装配顺序
+- **嘉立创 EDA 原生工程**：`eda/EnvMon-v3/EnvMon-v3.eprj3`（含导出快照 `hardware/out/eda_schematic.png`、`hardware/out/eda_pcb.png`、`Gerber_PCB-EnvMon.zip`、`PickAndPlace_PCB-EnvMon.csv`）
+- **原理图**：21 个电气网络、30 个真实器件（156 脚全部对账一致），含"画板必查 5 项"
+- **PCB 布局图**：30 个贴装位号 + OLED 占位区、U1 左边天线净空区、双面铺铜、0 飞线 0 DRC
+- **接线图**：J2（`1=GND 2=3V3 3=SCL 4=SDA`）/ J3 引脚顺序、外壳开孔对照、装配顺序
 
 > **要打印就看 `docs/HANDBOOK.pdf`**（19 页 A4，2.4MB）。
 > 图、表、成本数字都由脚本生成，排版和图纸不脱节：
@@ -73,14 +69,14 @@
 | 湿度 | **必要** | SHT40 ±1.8%RH | 基础板 |
 | 空气质量 | **必要** | SGP40 → VOC Index 0–500 | 基础板 |
 | 时钟 | **必要** | SNTP 网络对时 | 基础板 |
-| 米家同步 | **必要** | 巴法云 MQTT → 米家/小爱 | 基础板 |
-| 显示屏 | 可选 | 0.96" OLED | +¥7 |
-| 燃气（CO/H₂） | 可选 | MiCS-5524 扩展板 | +¥20.42/套 |
-| **真 CO₂ (ppm)** | 可选 | **STCC4 扩展板** | **+¥25.21/套** |
+| 米家同步 | **必要** | 巴法云 MQTT（`004` 品类）→ 米家/小爱（同步温湿度） | 基础板 |
+| 显示屏 | 可选 | 0.96" OLED（直插 `J2`） | +¥7 |
+| 燃气（CO/H₂） | 可选 | MiCS-5524 扩展板 | +¥29.34/套（纯元件 ¥6.67） |
+| **真 CO₂ (ppm)** | 可选 | **STCC4 扩展板** | **+¥26.13/套（纯元件 ¥11.45）** |
 | 水位/漏水 | 可选 | 电极 + GPIO | +¥3 |
 | 亚克力面板 | 可选 | 立创面板定制 | +¥20 |
 
-**基础板单套 ¥31.19**（5 片 PCBA ¥155.96）
+**基础板单套 ¥61.09**（5 片经济型 SMT 含 ¥180 扩展库换料费共 **¥305.47**；若自行焊接，**纯元件仅 ¥12.93/片**）
 
 ---
 
@@ -88,7 +84,7 @@
 
 ### 模块化 variants（推荐用这套）
 
-由 13 个 packages 组合，改一个模块全部固件生效：
+由 14 个 packages 组合，改一个模块全部配置生效：
 
 | variant | 主控 | 传感器 | 显示 |
 |---|---|---|---|
@@ -110,7 +106,7 @@ esphome run firmware/variants/envmon_display_wifi6.yaml
 
 `display.yaml` / `headless.yaml` / `gas.yaml` / `water.yaml` /
 `co2.yaml` / `thermo_display.yaml` / `thermo_headless.yaml` ——
-7 个完整配置，不依赖 packages。
+7 份固件完整配置，不依赖 packages。
 
 ### 模块（packages/）
 
@@ -125,10 +121,11 @@ esphome run firmware/variants/envmon_display_wifi6.yaml
 | `display_oled` | OLED（带 VOC） |
 | `display_oled_novoc` | OLED（无 VOC，温湿度计用） |
 | `output_led` | 状态灯 |
-| `input_button` | 按键 |
-| `mqtt_bemfa` | 巴法云上报 |
-| `mqtt_voc` | VOC 上报 |
-| `mqtt_co2` | CO₂ 上报 |
+| `input_button` | 物理配网按键（长按 5s 清配网） |
+| `button_soft` | Web / HA 软恢复出厂与软重启按钮（燃气版专用） |
+| `mqtt_bemfa` | 巴法云上报（`004` 同步米家温湿度） |
+| `mqtt_voc` | VOC 巴法云曲线 / 看板上报 |
+| `mqtt_co2` | CO₂ 巴法云曲线 / 看板上报 |
 
 > ⚠️ **GPIO0/GPIO1 在三个版本里用途不同，固件不能混刷。**
 > 混刷会导致按键失效或燃气/水位不工作。
@@ -137,14 +134,14 @@ esphome run firmware/variants/envmon_display_wifi6.yaml
 
 ## 温湿度计（独立产品）
 
-只测温湿度，比 EnvMon 便宜 ¥10：
+只测温湿度，去掉 SGP40 与扩展口，体积更小：
 
 | 项 | 温湿度计 | EnvMon |
 |---|---|---|
 | 传感器 | SHT40 | SHT40 + SGP40 |
 | 板框 | 50×32（带屏）/ 30×26（无屏） | 61×55 |
-| 外壳 | 54.7×36.7 / 34.7×30.7 | 65.7×59.7 |
-| **单套 PCBA** | **¥21.11** | ¥31.19 |
+| 外壳 | 54.7×36.7×22.2 / 34.7×30.7×22.2 | 65.7×59.7×22.2 |
+| **单套 PCBA（含换料费）** | **¥49.11**（纯元件 ¥5.27） | ¥61.09（纯元件 ¥12.93） |
 | VOC | ❌ | ✅ |
 | 扩展口 | ❌ | ✅ |
 
@@ -163,7 +160,7 @@ esphome run firmware/variants/envmon_display_wifi6.yaml
 | ESP32-C3 | WiFi 4 | WiFi 6/7 | ⚠️ 要改路由器设置 |
 | **ESP32-C6** | **WiFi 6 原生** | WiFi 6/7 | ✅ **免配置** |
 
-**C6 只贵 ¥0.87/套**（¥32.06 vs ¥31.19），PCB 不用改（封装相同）。
+**C6 只贵 ¥0.87/套**（¥61.96 vs ¥61.09，纯元件 ¥13.80 vs ¥12.93），PCB 不用改（封装相同）。
 
 诊断工具：`python tools/wifi_diag.py "SSID" "密码"`
 详见 **[docs/WIFI_COMPAT.md](docs/WIFI_COMPAT.md)**
@@ -218,7 +215,7 @@ python -m esphome run co2.yaml         # 真 CO2
 **一次付款，PCB + SMT + 3D 打印外壳一起收货**：
 
 ```
-1. jlc.com      领免费券 → EDA 画板 → 下 PCB+SMT（¥156）
+1. jlc.com      领免费券 → 打开 eda/EnvMon-v3 原生工程 → 下 PCB(¥0)+SMT（5片 ¥305.47，或自焊元件 ¥12.93/片）
 2. jlc-3dp.cn   上传 enclosure/out/bundles/*.zip（¥15/套）
 3. 购物车 → 合并支付
 4. szlcmb.com   可选亚克力面板（¥20 起）
@@ -255,10 +252,11 @@ python -m esphome run co2.yaml         # 真 CO2
 
 ```
 iot-env-monitor/
+├─ eda/EnvMon-v3/            ★ 嘉立创 EDA 专业版原生工程（0 飞线 / 0 DRC / 可直接用免费券下单）
 ├─ firmware/                 ★ ESPHome 配置
-│  ├─ packages/              ★ 13 个可复用模块
-│  ├─ variants/              ★ 9 个模块化固件（推荐）
-│  ├─ display.yaml ...       7 个整包固件（备份）
+│  ├─ packages/              ★ 14 个可复用模块
+│  ├─ variants/              ★ 9 个模块化配置（推荐）
+│  ├─ display.yaml ...       7 份固件（整包备份）
 │  └─ secrets.yaml.example
 ├─ bom/
 │  ├─ BOM_JLC_base.csv       ★ 基础板，直接上传嘉立创
@@ -363,13 +361,14 @@ ESP32 待机 45mA 全变热，密闭腔里会把空气烤高 2–3℃、湿度�
 ESP32 --MQTT--> bemfa.com:9501 --同步--> 米家「我的 → 其他平台设备 → 添加 → 巴法」
 ```
 
-主题名末尾三位决定品类，**改错就不同步**：
+主题名末尾三位决定巴法云品类（**注意：巴法云直连米家云端官方仅支持 `004` 温湿度传感器等 7 个基础品类**）：
 
-| 主题 | 后缀含义 | 用途 |
+| 主题 | 协议角色 | 用途 |
 |---|---|---|
-| `envmon004` | 004 = 温湿度传感器 | 米家显示 + 小爱语音 |
-| `envvoc` | 普通主题 | VOC 折线图 |
-| `envleak016` | 016 = 漏水传感器 | 水位报警（water 版） |
+| `envmon004` | `004` = 米家直连温湿度传感器 | **米家 App 显示温湿度 + 小爱语音查询** |
+| `envvoc` | 巴法云普通 MQTT 主题 | 巴法云折线图 / Home Assistant / `tools/monitor.py` 告警 |
+| `envleak016` | 巴法云 MQTT 主题（water 版） | 巴法云推送 / Home Assistant / `tools/monitor.py` 漏水告警（不直出米家 App） |
+| `envair019` | 巴法云 MQTT 主题（co2 版） | 巴法云曲线 / Home Assistant / `tools/monitor.py` CO₂ 告警（不直出米家 App） |
 
 已实测：随机 client_id 被服务器拒绝（`Not authorized`），证明鉴权强制。
 
@@ -381,7 +380,7 @@ ESP32 --MQTT--> bemfa.com:9501 --同步--> 米家「我的 → 其他平台设�
 |---|---|
 | VOC ≠ CO₂ | SGP40 测 TVOC 当量。真 CO₂ 需 STCC4（见 `hardware/EXPANSION.md`） |
 | 断电丢时间 | 无 RTC，重连 NTP 约 3s 恢复 |
-| 米家只显示温湿度 | VOC 走普通主题，在巴法云看折线图 |
+| 米家只显示温湿度 | 巴法云直连米家仅同步 `004` 温湿度；VOC / CO₂ / 漏水走巴法云折线图、Home Assistant 或 `tools/monitor.py` |
 | 只支持 2.4G WiFi | ESP32-C3 硬件限制 |
 | 水位电极会氧化 | 用镀金排针或不锈钢丝，定期清洁 |
 | 固件是 GPL-3.0 | 因链接 ESPHome 运行时 |
@@ -417,15 +416,14 @@ ESP32 --MQTT--> bemfa.com:9501 --同步--> 米家「我的 → 其他平台设�
 
 | 检查 | 结果 |
 |---|---|
-| 七份固件 config | ✅ 全过 |
-| 七份固件 compile | ✅ 全过（RAM ≤ 34.1%，Flash ≤ 59.7%） |
-| 机电配合 | ✅ 15 项全过 |
-| 可打印性 | ✅ 10 个零件全部水密，0 开放边 0 非流形边 |
-| BOM 在线核价 | ✅ 25 个 LCSC 编号全部有库存 |
-| 交付前总检查 | ✅ 26 项全过，0 警告 |
-| **需求评审** | ✅ **17 条需求全部满足** |
-| 样板图 | ✅ 零件 8 张 + 版本 4 张，已进 zip |
-| CI | ✅ 6 个 job 全过 |
+| 七份固件 + 9 个 variants config | ✅ 16 份配置全部通过 `esphome config` |
+| 嘉立创 EDA 原理图逐脚对账 | ✅ 156/156 引脚 & 30 个 LCSC 编号 100% 一致（`verify_sch.py --fetch`） |
+| 嘉立创 EDA PCB 布线 & DRC | ✅ **总飞线 0**，**DRC `passed`（0 错误）**，`.esch2`/`.epcb2` **`format validate` 0 错误** |
+| 机电配合 | ✅ 15 项全过（`65.7×59.7×22.2 mm`） |
+| 可打印性 | ✅ 10 个零件全部水密，0 开放边、0 非流形边、0 悬空孤岛 |
+| BOM 在线核价 | ✅ 6 档硬件、27 个 LCSC 编号全部有库存（含扩展库真实换料费） |
+| 交付前总检查 & 独立审核 | ✅ `preflight.py` / `audit.py` / `review.py` 全绿通过 |
+| 样板图 | ✅ 零件样板图 8 张 + 版本样板图 4 张，已进 zip |
 
 ---
 
