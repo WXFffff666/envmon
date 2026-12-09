@@ -108,11 +108,20 @@ def oled_screen(temp: str = "25.3", humi: str = "48",
         d.text((0, 51), "VOC warming up", font=f_label, fill=OLED_DIM)
     elif invert_badge:
         # 反色徽标：白底黑字，前面带 "!"
+        #
+        # ⚠️ 徽标 + 读数必须整行放得下 128px。"! VERY BAD" 比 "! BAD" 长得多，
+        # 用 9 号字会溢出屏幕右边（实测），所以先量再自适应缩字号。
         txt = f"! {label}"
-        tw = int(d.textlength(txt, font=f_label))
+        tail = f"VOC {voc}"
+        for size in (9, 8, 7, 6):
+            f_b = font(size)
+            tw = int(d.textlength(txt, font=f_b))
+            tw_tail = int(d.textlength(tail, font=f_b))
+            if tw + 5 + 4 + tw_tail <= 126:
+                break
         d.rectangle([0, 49, tw + 5, 62], fill=OLED_WHITE)
-        d.text((3, 51), txt, font=f_label, fill=OLED_BLACK)
-        d.text((tw + 9, 51), f"VOC {voc}", font=f_label, fill=OLED_WHITE)
+        d.text((3, 51), txt, font=f_b, fill=OLED_BLACK)
+        d.text((tw + 9, 51), tail, font=f_b, fill=OLED_WHITE)
     else:
         d.text((0, 51), f"VOC {voc} {label}", font=f_label, fill=OLED_WHITE)
     return im

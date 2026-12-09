@@ -71,11 +71,15 @@ def main() -> int:
     # ================= 分隔 =================
     y_div = top + bh + 52
     d.line([(70, y_div), (W - 70, y_div)], fill=LINE, width=2)
+    # ⚠️ 固件 display_oled.yaml 里 VOC 分级是**四档**，不是三档：
+    #   v<=0 WARMUP / v<150 GOOD / v<250 POOR / v<400 BAD / v>=400 VERY BAD
+    # 早先这张图只画了三档，漏了 VERY BAD，会让读者以为只有三档。
     d.text((70, y_div + 22),
-           "VOC Index 三种状态（SSD1306 128×64 单色屏 · 纯黑底白字 · 无彩色）",
+           "VOC Index 四种状态（SSD1306 128×64 单色屏 · 纯黑底白字 · 无彩色）",
            font=f_lab, fill=TITLE)
 
-    # ================= 下半：三种状态 =================
+    # ================= 下半：四种状态 =================
+    # 阈值与固件逐档对应：86<150 GOOD、150<=180<250 POOR、250<=320<400 BAD、420>=400 VERY BAD
     states = [
         ("VOC 86 · 良好", dict(temp="25.3", humi="48", voc=86, label="GOOD",
                                invert_badge=False)),
@@ -83,13 +87,20 @@ def main() -> int:
                                 invert_badge=True)),
         ("VOC 320 · 很差", dict(temp="29.2", humi="46", voc=320, label="BAD",
                                 invert_badge=True)),
+        ("VOC 420 · 极差", dict(temp="30.4", humi="44", voc=420, label="VERY BAD",
+                                invert_badge=True)),
     ]
 
-    col_w = (W - 140) // 3
-    px2 = 5.4
+    n = len(states)
+    col_w = (W - 140) // n
+    px2 = 4.6
     bw2 = int(BODY_W_MM * px2)
     bh2 = int(BODY_H_MM * px2)
     y2 = y_div + 84
+
+    # 4 列时机身变窄，标签字号跟着缩一档，否则 "VOC 420 · 极差" 会压到邻列
+    f_cap4 = font(20)
+    f_note4 = font(17)
 
     for i, (cap, kw) in enumerate(states):
         cx = 70 + i * col_w + col_w // 2
@@ -97,12 +108,12 @@ def main() -> int:
         s = oled_screen(**kw)
         draw_body(im, px2, ox, y2, with_screen=True, screen=s)
         # 标题
-        cw = text_w(d, cap, f_cap)
-        d.text((cx - cw // 2, y2 + bh2 + 18), cap, font=f_cap, fill=TITLE)
+        cw = text_w(d, cap, f_cap4)
+        d.text((cx - cw // 2, y2 + bh2 + 18), cap, font=f_cap4, fill=TITLE)
         # 反色徽标说明
         note = "反色徽标高亮" if kw["invert_badge"] else "正常显示"
-        nw = text_w(d, note, font(18))
-        d.text((cx - nw // 2, y2 + bh2 + 50), note, font=font(18), fill=SUB)
+        nw = text_w(d, note, f_note4)
+        d.text((cx - nw // 2, y2 + bh2 + 50), note, font=f_note4, fill=SUB)
 
     q = save_webp(im, os.path.normpath(OUT), quality=85, limit_kb=250)
     print(f"mockup-compare.webp  {W}x{H}  q={q}  "
