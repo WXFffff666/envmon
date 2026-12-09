@@ -247,9 +247,23 @@ def main():
     print(f"\n已推送到 {BRANCH}: {commit[:12]}")
 
     # --- 让本地 git 与远程对齐（避免下次再算一遍）
+    #
+    # 两个坑：
+    # 1. 以前用 `reset --soft origin/{BRANCH}` —— `--soft` 只挪 HEAD，索引和工作区不动，
+    #    结果 HEAD 到了远端、但 git status 里还挂着一堆 staged 改动，
+    #    下次 commit 会把这些"已经推上去的内容"再提交一遍（我踩过）。
+    # 2. fetch 之后立刻用 `origin/{BRANCH}` 也可能拿到旧 ref。
+    #    直接用刚拿到的 commit sha 最稳。
     run(f'git -C "{ROOT}" fetch origin {BRANCH}')
-    run(f'git -C "{ROOT}" reset --soft origin/{BRANCH}')
-    print("本地指针已对齐远程")
+    rc_h, head_now, _ = run(f'git -C "{ROOT}" rev-parse HEAD')
+    if head_now.strip() == commit:
+        print(f"本地已指向远端提交 {commit[:12]}")
+    else:
+        rc_r, _, err_r = run(f'git -C "{ROOT}" reset --mixed {commit}')
+        if rc_r != 0:
+            print(f"对齐本地指针失败（不影响远端已推送）：{err_r[:200]}")
+            return 0
+        print(f"本地指针已对齐 {commit[:12]}（--mixed：索引一并回到远端状态）")
     return 0
 
 

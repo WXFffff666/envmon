@@ -16,7 +16,7 @@
 | 16 份 ESPHome 配置语法/引脚校验 | `python -m esphome config firmware/...` | ✅ **通过** — 7 份固件 + 9 个模块化 `variants`（16/16）全部通过 |
 | 3D 外壳机电配合 | `python enclosure/check_fit.py` | ✅ **通过** — 20/20 项全过（外形 `65.7 × 59.7 × 24.2 mm`，OLED 免剪脚直插、USB-C Z 轴对位、四边卡扣、扩展板插 J3 三维零干涉） |
 | 3D 外壳可打印性 | `python enclosure/check_print.py` | ✅ **通过** — 10 个零件全部水密（0 开放边、0 非流形边、0 孤岛，含连体脚垫） |
-| BOM 在线抓价与库存核验 | `python bom/make_bom.py` | ✅ **通过** — 6 档硬件、29 个立创商城编号全部现货，含扩展库真实换料费（¥20/种） |
+| BOM 在线抓价与库存核验 | `python bom/make_bom.py` | ✅ **通过** — 6 档硬件、28 个立创商城编号全部现货，含扩展库真实换料费（¥20/种） |
 | 交付前总自检 | `python tools/preflight.py` | ✅ **通过** — 0 失败 |
 | 跨文档一致性与仓库卫生审核 | `python tools/audit.py` | ✅ **通过** — 0 必须修，0 建议修 |
 | 需求逐条评审 | `python tools/review.py` | ✅ **通过** — 全部需求满足 |
