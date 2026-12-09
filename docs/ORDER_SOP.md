@@ -335,6 +335,45 @@ TS-1187B-C (C405945) / 2.54-1*4PFemale (C2718488) / 2.54-2*4 (C2977588) / PZ254V
 > 「标志请放在板子左上空白区（距左边 1–17mm、距下边 26–54mm），勿压左侧天线净空区」，
 > 让嘉立创人工放置。
 
+**位置怎么选**（点开任一项后的配置框）：
+
+![客编位置可选「无要求 / 指定位置添加(立即添加) / 指定位置添加(文件已有位置)」](img/order/mark-position-dialog.png)
+
+选 `指定位置添加(立即添加)` 会进可视化编辑器：
+
+![可视化编辑器：左实物图、右仿真图，实物图渲染完成后拖动标志定位](img/order/mark-editor.png)
+
+> 编辑器左侧还能设：**标记所在层**（顶层/底层）、**客编明码尺寸**（默认 2mm）、**旋转角度**（顺时针）。
+> 拖好后点右下角「完成标记」。
+
+#### 3.1.5 ⚠️ Gerber 里带了两层「说明文档」，会污染预览（实测踩到）
+
+上面那张可视化编辑器截图里，**左边「实物图」显示的是「一小块红板 + 一张大表格」**，而不是整块板子 —— 这不是编辑器坏了，是 Gerber 包的问题。
+
+`hardware/out/production/EnvMon_gerber.zip` 里除了正常生产层，还带了两个**说明性图层**：
+
+| 文件 | 内容 | 该不该进生产包 |
+|---|---|---|
+| `Gerber_DocumentLayer.GDL` | 文档层（2.7 KB） | ❌ |
+| `Gerber_DrillDrawingLayer.GDD` | **钻孔图表**（160 KB / 6389 行）| ❌ |
+
+`GDD` 里定义的是 `IconRect`、`IconTriangle`、`IconStar6`、`IconStar4`、`IconPlus`、`IconX`、`IconDiamond` 这类图标符号 —— 这是用来画「孔径表」的，**不是板子图形**。嘉立创的实物图预览会把它当成板子内容渲染出来，于是就成了那张表格。
+
+**结论**：下单请用 **`hardware/out/production/EnvMon_gerber_clean.zip`**（13 项 / 54 KB），它剔除了上面两层，只保留：
+
+```
+GTL / GBL            顶层 / 底层铜
+GTO / GBO            顶层 / 底层丝印
+GTS / GBS            顶层 / 底层阻焊
+GTP                  顶层钢网
+GKO                  板框
+Drill_PTH / NPTH / Via .DRL   三种钻孔
+FlyingProbeTesting.json + PCB下单必读.txt
+```
+
+> 原始 `EnvMon_gerber.zip` 保留在仓库里做对照（89.5 KB / 15 项），但**不要拿它下单**。
+> 如果自己从 EDA 重新导出，导出选项里记得**不要勾「Document Layer」和「Drill Drawing」**。
+
 ### 3.2 SMT 下单（PCB 审核通过后，约 1–4 小时）
 
 进「SMT 贴片 → 在线下单」：

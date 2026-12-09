@@ -19,12 +19,6 @@ import base64
 import subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, ".."))
-REPO = "WXFffff666/envmon"
-BRANCH = "master"
-# GitHub API 单次 blob 上限较宽松，但 base64 后请求体会变大。
-# 超过这个值就分次或提示，避免请求被网关丢掉。
-BIG_FILE = 8 * 1024 * 1024
 
 
 def run(cmd, **kw):
@@ -43,6 +37,83 @@ def run(cmd, **kw):
         except Exception:
             return b.decode("latin-1", errors="replace").strip()
     return r.returncode, dec(r.stdout), dec(r.stderr)
+
+
+# 仓库根必须问 git，不能靠「脚本上两级」猜。
+# 踩过的坑：把本脚本拷到某个仓库的**根目录**运行时，HERE/.. 会跑到父目录，
+# 而那个父目录恰好也是 git 仓库 —— 于是 REPO 认成了完全不相干的另一个仓库。
+_rc, _top, _ = run(f'git -C "{HERE}" rev-parse --show-toplevel')
+ROOT = _top if _rc == 0 and _top else os.path.abspath(os.path.join(HERE, ".."))
+# GitHub API 单次 blob 上限较宽松，但 base64 后请求体会变大。
+# 超过这个值就分次或提示，避免请求被网关丢掉。
+BIG_FILE = 8 * 1024 * 1024
+
+# ---------------------------------------------------------------------------
+# 仓库与分支：必须从**当前仓库的 git remote** 读，不能硬编码。
+#
+# 踩过的坑：这里原来写死 REPO="WXFffff666/envmon" / BRANCH="master"。
+# 同事把这个脚本拷到另一个仓库（分支 main）里跑，它就按本地 HEAD 的 tree
+# 建 commit 然后 PATCH 到 envmon 的 master —— 直接把 envmon 覆盖成只有
+# 4 个文件的样子，整个工程目录全没了（靠 reflog 里的上一个 commit 才救回来）。
+# ---------------------------------------------------------------------------
+import re  # noqa: E402
+
+
+def _detect_repo_branch():
+    rc, url, err = run(f'git -C "{ROOT}" remote get-url origin')
+    if rc != 0 or not url:
+        sys.exit(f"读不到 git remote origin：{err[:200]}")
+    m = re.search(r"github\.com[:/]+([^/]+)/(.+?)(?:\.git)?$", url.strip())
+    if not m:
+        sys.exit(f"remote origin 不是 GitHub 地址：{url[:200]}")
+    repo = f"{m.group(1)}/{m.group(2)}"
+    rc2, br, _ = run(f'git -C "{ROOT}" rev-parse --abbrev-ref HEAD')
+    if rc2 != 0 or not br:
+        sys.exit("读不到当前分支")
+    return repo, br.strip()
+
+
+def run(cmd, **kw):
+    """跑命令并强制 UTF-8 解码。
+
+    坑：Windows 上 git log 输出中文提交信息时，subprocess 用 cp936 解码
+    会失败并把 stdout 置为 None，后面 .strip() 就崩。
+    统一用 bytes 收再自己解码，绕开平台编码。
+    """
+    r = subprocess.run(cmd, shell=True, capture_output=True, **kw)
+    def dec(b):
+        if b is None:
+            return ""
+        try:
+            return b.decode("utf-8", errors="replace").strip()
+        except Exception:
+            return b.decode("latin-1", errors="replace").strip()
+    return r.returncode, dec(r.stdout), dec(r.stderr)
+
+
+REPO, BRANCH = _detect_repo_branch()
+
+
+def _remote_file_count():
+    """远端当前分支的 tree 里有多少个文件（递归）。失败返回 None。"""
+    rc, sha, _ = run(f'gh api repos/{REPO}/commits/{BRANCH} --jq .commit.tree.sha')
+    if rc != 0 or not sha:
+        return None
+    rc2, n, _ = run(f'gh api repos/{REPO}/git/trees/{sha}?recursive=1 '
+                    f'--jq "[.tree[] | select(.type==\\"blob\\")] | length"')
+    if rc2 != 0 or not n:
+        return None
+    try:
+        return int(n.strip())
+    except ValueError:
+        return None
+
+
+def _local_file_count():
+    rc, n, _ = run(f'git -C "{ROOT}" ls-tree -r --name-only HEAD')
+    if rc != 0:
+        return None
+    return len([l for l in n.splitlines() if l.strip()])
 
 
 def gh_api(method, path, body=None, jq=None):
@@ -240,11 +311,30 @@ def main():
     print(f"commit {commit[:12]}")
 
     # --- 更新分支
+    #
+    # 护栏：如果本地 tree 的文件数远少于远端，说明这十有八九是「在别的仓库
+    # 目录里跑了本脚本」或者「本地 checkout 不完整」。此时覆盖远端会把整个
+    # 工程抹掉。默认中止，确需覆盖请加 --allow-shrink。
+    loc_n = _local_file_count()
+    rem_n = _remote_file_count()
+    if loc_n and rem_n and rem_n >= 20 and loc_n < rem_n * 0.5:
+        msg = (f"本地只有 {loc_n} 个文件，远端有 {rem_n} 个 —— "
+               f"这会删掉远端 {rem_n - loc_n} 个文件，已中止。")
+        if "--allow-shrink" in sys.argv:
+            print("[!] " + msg + "（--allow-shrink 已指定，继续）")
+        else:
+            print("[X] " + msg)
+            print("    确认要覆盖请重跑并加 --allow-shrink；"
+                  "若是仓库搞错了，先检查 git remote -v。")
+            return 2
+    elif loc_n and rem_n:
+        print(f"文件数检查：本地 {loc_n} / 远端 {rem_n}  OK")
+
     rc, out, err = gh_api("PATCH", f"git/refs/heads/{BRANCH}", {"sha": commit})
     if rc != 0:
         print("更新分支失败:", err[:300])
         return 1
-    print(f"\n已推送到 {BRANCH}: {commit[:12]}")
+    print(f"\n已推送到 {REPO} {BRANCH}: {commit[:12]}")
 
     # --- 让本地 git 与远程对齐（避免下次再算一遍）
     #
