@@ -3,11 +3,31 @@
 输出 3 视图合成图：前视 / 顶视 / 等轴测，用于下单前肉眼核对尺寸关系。
 """
 import os, sys, math
+HERE = os.path.dirname(os.path.abspath(__file__))
+DEPS = os.path.abspath(os.path.join(HERE, "..", "..", ".deps"))
+if os.path.isdir(DEPS) and DEPS not in sys.path:
+    sys.path.insert(0, DEPS)
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
+FONT_DIR = r"C:\Windows\Fonts"
+
+
+def _font(size, bold=False):
+    size = max(10, int(size))
+    cands = (["msyhbd.ttc", "simhei.ttf", "arialbd.ttf"] if bold
+             else ["msyh.ttc", "simhei.ttf", "arial.ttf"])
+    for name in cands:
+        p = os.path.join(FONT_DIR, name)
+        if not os.path.exists(p):
+            continue
+        for idx in (0, 1):
+            try:
+                return ImageFont.truetype(p, size, index=idx)
+            except Exception:
+                continue
+    return ImageFont.load_default()
 
 
 def load_stl(path):
@@ -88,7 +108,7 @@ def render(verts, faces, view, size=520, pad=26):
                ((c[0] - cx) * scale + size / 2, size / 2 - (c[1] - cy) * scale)]
         dr.polygon(pts, fill=col, outline=None)
 
-    dr.text((10, 8), view.upper(), fill=(230, 230, 230))
+    dr.text((10, 8), view.upper(), font=_font(15, True), fill=(230, 230, 230))
     return img
 
 
@@ -99,12 +119,13 @@ def composite(parts, name):
         tiles.append((label, row))
     W = 520 * 3
     H = 520 * len(tiles)
-    canvas = Image.new("RGB", (W, H + 26 * len(tiles)), (18, 19, 22))
+    canvas = Image.new("RGB", (W, H + 34 * len(tiles)), (18, 19, 22))
     dr = ImageDraw.Draw(canvas)
+    f_lbl = _font(18, True)
     y = 0
     for label, row in tiles:
-        dr.text((8, y + 6), label, fill=(120, 220, 200))
-        y += 26
+        dr.text((12, y + 6), label, font=f_lbl, fill=(120, 220, 200))
+        y += 34
         for i, im in enumerate(row):
             canvas.paste(im, (i * 520, y))
         y += 520
@@ -116,10 +137,10 @@ def composite(parts, name):
 
 def main():
     targets = [
-        ("A_shell_bottom.stl", "A 版底壳 · 背面沉头螺丝 + 磁铁槽"),
-        ("A_cover_oled.stl", "A 版顶盖 · 内凹屏幕窗 + 进气孔"),
-        ("B_cover_grille.stl", "B 版顶盖 · 进气格栅"),
-        ("panel_acrylic.stl", "亚克力面板（可选 ¥20）"),
+        ("A_shell_bottom.stl", "A/B 通用底壳 · 内部隐藏螺柱 + 背面 4 磁铁槽 + USB-C 外沉台"),
+        ("A_cover_oled.stl", "A 版带屏顶盖 · 四边卡扣 + 上半部屏幕窗 + 10 进气孔 + 2 按键导筒"),
+        ("B_cover_grille.stl", "B 版无屏顶盖 · 四边卡扣 + 23 孔蜂窝进气格栅 + 2 按键导筒"),
+        ("panel_acrylic.stl", "亚克力装饰面板（可选 ¥20 定制，上半部屏幕窗对齐）"),
     ]
     parts = []
     for fn, label in targets:

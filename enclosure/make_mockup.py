@@ -89,34 +89,41 @@ def draw_oled(d, x, y, t="26.5", h=58, voc=112,
     def P(px, py):
         return (x + px * U, y + py * U)
 
-    # 顶栏时间（等宽字体，占 8 字符 ≈ 48px 宽）
-    d.text(P(2, 1), time_str, font=mono(19 * U), fill=(235, 245, 255))
-    d.text(P(88, 5), date_str, font=font(10 * U), fill=(180, 200, 220))
-    d.line((P(2, 24), P(126, 24)), fill=(80, 100, 120), width=1)
+    # 顶栏时间（0.96" SSD1306 为单色冰蓝白 OLED，全屏统一单色发光，无伪彩色）
+    OLED_BRIGHT = (232, 246, 255)
+    OLED_MID = (190, 220, 242)
+    OLED_DIM = (110, 140, 165)
+    d.text(P(2, 1), time_str, font=mono(19 * U), fill=OLED_BRIGHT)
+    d.text(P(88, 5), date_str, font=font(10 * U), fill=OLED_MID)
+    d.line((P(2, 24), P(126, 24)), fill=OLED_DIM, width=1)
 
     # 大字温度
-    d.text(P(2, 26), t, font=font(24 * U, bold=True), fill=(255, 255, 255))
-    d.text(P(58, 38), "C", font=font(10 * U), fill=(170, 190, 210))
+    d.text(P(2, 26), t, font=font(24 * U, bold=True), fill=OLED_BRIGHT)
+    d.text(P(58, 38), "C", font=font(10 * U), fill=OLED_MID)
 
-    # 湿度 + 进度条
-    d.text(P(84, 27), f"{h}%RH", font=font(10 * U), fill=(170, 190, 210))
+    # 湿度 + 进度条（单色高亮实心条）
+    d.text(P(84, 27), f"{h}%RH", font=font(10 * U), fill=OLED_MID)
     bx, by = P(84, 41)
     bw, bh = 42 * U, 6 * U
-    d.rectangle((bx, by, bx + bw, by + bh), outline=(150, 170, 190), width=1)
+    d.rectangle((bx, by, bx + bw, by + bh), outline=OLED_MID, width=1)
     fw = max(0, min(bw - 2, (h / 100.0) * (bw - 2)))
     if fw > 0:
         d.rectangle((bx + 1, by + 1, bx + 1 + fw, by + bh - 1),
-                    fill=(90, 200, 255))
+                    fill=OLED_BRIGHT)
 
-    # VOC 分级（独立温湿度计无 SGP40 时显示联网状态）
+    # VOC 分级（单色 OLED：空气变差时以反白高亮角标提醒，符合真实单色硬件显示）
     if show_voc:
-        col = {"GOOD": (90, 220, 130), "FAIR": (230, 210, 90),
-               "POOR": (240, 150, 70), "BAD": (240, 90, 70),
-               "VERY BAD": (220, 60, 60), "WARMUP": (140, 150, 160)}.get(
-            voc_label, (200, 200, 200))
-        d.text(P(2, 51), f"VOC {voc} {voc_label}", font=font(10 * U), fill=col)
+        if voc_label in ("POOR", "BAD", "VERY BAD"):
+            d.text(P(2, 51), f"VOC {voc}", font=font(10 * U), fill=OLED_BRIGHT)
+            tag_x, tag_y = P(52, 50)
+            tag_str = f"! {voc_label}"
+            tag_w = (len(tag_str) * 6.4 + 8) * U
+            d.rectangle((tag_x, tag_y, tag_x + tag_w, tag_y + 12 * U), fill=OLED_BRIGHT)
+            d.text((tag_x + 4 * U, tag_y + 0.5 * U), tag_str, font=font(9.5 * U, bold=True), fill=(6, 8, 10))
+        else:
+            d.text(P(2, 51), f"VOC {voc} {voc_label}", font=font(10 * U), fill=OLED_BRIGHT)
     else:
-        d.text(P(2, 51), "TH ONLY · WIFI OK", font=font(10 * U), fill=(90, 220, 130))
+        d.text(P(2, 51), "WiFi OK", font=font(10 * U), fill=OLED_BRIGHT)
 
 
 def render_device(with_panel=False, with_screen=True,
@@ -207,6 +214,39 @@ def render_device(with_panel=False, with_screen=True,
         rr = 1.3 * PX_PER_MM
         d.ellipse((px - rr, py - rr, px + rr, py + rr),
                   fill=(55, 58, 64, 255), outline=(195, 195, 190, 255), width=1)
+    return img
+
+
+def render_thermo_device(t="26.5", h=58,
+                         body=(244, 244, 242), edge=(205, 205, 202)):
+    """独立迷你温湿度计带屏版（54.7 × 36.7 mm 紧凑横版外壳：居中屏幕 + 右侧 5 进气孔 + 右下 1 配网孔）"""
+    tw, th = int(54.7 * PX_PER_MM), int(36.7 * PX_PER_MM)
+    pad = 30
+    # 保持与主设备相同的外画布高度以便在 variant_card 中居中对齐且真实体现更小体积
+    cw, ch = W + pad * 2, H + pad * 2
+    img = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    x0 = (cw - tw) // 2
+    y0 = (ch - th) // 2
+    d.rounded_rectangle((x0, y0, x0 + tw, y0 + th), radius=R,
+                        fill=body + (255,), outline=edge + (255,), width=2)
+    gx0 = x0 + (tw - GX) // 2
+    gy0 = y0 + (th - GY) // 2
+    st = max(2, int(1.2 * PX_PER_MM))
+    d.rectangle((gx0 - st, gy0 - st, gx0 + GX + st, gy0 + GY + st),
+                fill=(218, 218, 214, 255))
+    draw_oled(d, gx0, gy0, t=t, h=h, show_voc=False)
+    # 右侧上半 4 进气孔 + 右下角单颗配网针孔（与 make_case.py IW < 58 分支严格一致，留足 5.8mm 间距）
+    vx = x0 + tw / 2 + (50.7 / 2 - 5.2) * PX_PER_MM
+    for cy in range(-1, 3):
+        vy = y0 + th / 2 - (2.2 + cy * 3.6) * PX_PER_MM
+        rr = 1.0 * PX_PER_MM
+        d.ellipse((vx - rr, vy - rr, vx + rr, vy + rr), fill=(40, 42, 46, 255))
+    bx = x0 + tw / 2 + (25.0 - 5.2) * PX_PER_MM
+    by = y0 + th / 2 + (16.0 - 6.5) * PX_PER_MM
+    rr = 1.3 * PX_PER_MM
+    d.ellipse((bx - rr, by - rr, bx + rr, by + rr),
+              fill=(55, 58, 64, 255), outline=(195, 195, 190, 255), width=1)
     return img
 
 
@@ -328,7 +368,7 @@ def render_compare():
     d.line((60, y1 + a.height + 40, W_IMG - 60, y1 + a.height + 40),
            fill=(70, 74, 80), width=1)
     y2 = y1 + a.height + 90
-    d.text((60, y2 - 40), "VOC Index 三种状态（屏幕颜色会变）",
+    d.text((60, y2 - 40), "VOC Index 三种状态（单色 OLED 分级提示自动切换）",
            font=f2, fill=(190, 196, 204))
 
     k2 = 0.42

@@ -1,11 +1,11 @@
 # ============================================================================
 #  display_oled.yaml · OLED 硬件 + 界面布局
 #
-#  0.96" SSD1306 128×64，I²C 地址 0x3C
+#  0.96" SSD1306 128×64 单色 OLED，I²C 地址 0x3C
 #  接线：J2 1×4P 排母（1=GND 2=3V3 3=SCL 4=SDA，与主流 0.96" OLED 模块一致，核对丝印直插）
 #
-#  ⚠️ 必须买弯针版模块。直插排针 11.5mm 会顶到 PCB
-#     （顶盖台阶下方到 PCB 只有 11.4mm，check_fit 实测）。
+#  ✅ 外壳内腔净高已升级至 20.2mm（屏幕压边槽净空 14.5mm > 8.5mm J2 排母 + 5.0mm 模块 = 13.5mm），
+#     标准 4P 直针模块免剪脚、免弯针直接正放插到底即可扣合顶盖。
 #
 #  界面布局直接写在这里（不用 !include）：
 #  ESPHome 的 !include 期望完整 YAML 文档，而 lambda 是 C++ 片段，
@@ -88,8 +88,7 @@ display:
           int v = (int)id(voc).state;
           const char *label = "GOOD";
           if (v <= 0)        label = "WARMUP";
-          else if (v < 80)   label = "GOOD";
-          else if (v < 150)  label = "FAIR";
+          else if (v < 150)  label = "GOOD";
           else if (v < 250)  label = "POOR";
           else if (v < 400)  label = "BAD";
           else               label = "VERY BAD";

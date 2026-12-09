@@ -3,17 +3,17 @@
 #
 #  MiCS-5524（LCSC C3659348，¥6.45，库存 1747）
 #    检测 CO / H₂ / 乙醇 / 可燃气体
-#    数据手册 rev8：Vsupply 4.9-5.1V，VH 2.4V（模块内部降压），PH 76mW
+#    数据手册 rev8：裸片加热丝 VH=2.4V / IH=32mA / PH=76mW（5V 供电须串 R4=82Ω 0805 限流）
 #    SMD-10P 7×5×1.25mm
 #
 #  为什么不用 MQ-2/MQ-5/MQ-135：
 #    嘉立创全部 0 库存，且需 24-48h 老化 + 手工标定 R0 + 800mW 加热。
 #    MiCS-5524 是 76mW / SMD / 出厂校准 / ESPHome 官方组件。
 #
-#  接线（扩展板插主板 J3）：
-#    J3-1 VBUS 5V  → MiCS VCC
-#    J3-5 GPIO0    ← AO（经 20k/10k 分压，2/3）
-#    J3-6 GPIO1    → SI2302 栅极（EN 低有效）
+#  接线（扩展板底装 J1 排针插主板 J3 排母）：
+#    J3-1 VBUS 5V  → R4(82Ω) → MiCS 加热丝 & 敏感电阻供电
+#    J3-5 GPIO0    ← AO（经 R2=20k 上臂 / R3=10k 下臂 1/3 分压，5V→1.67V 适配 C3 ADC 2.5V 上限）
+#    J3-6 GPIO1    → SI2302 栅极（高电平导通加热丝低边）
 #
 #  ⚠️ GPIO0/GPIO1 被占用，与 display/headless/water 的按键用途冲突。
 #     所以燃气版不能和其他版本混刷。
@@ -37,8 +37,8 @@ sensor:
   # MiCS-5524 气体换算
   - platform: mics_5524
     voltage: mics_ao
-    # 分压比 20k/(10k+20k) = 2/3，multiplier = 1/(2/3) = 1.5 抵消
-    voltage_multiplier: 1.5
+    # 分压比 R3/(R2+R3) = 10k/(20k+10k) = 1/3（5V→1.67V ≤ ESP32-C3 12dB ADC 2.5V 上限），multiplier = 3.0 抵消
+    voltage_multiplier: 3.0
     calibration:
       # 上电 3 分钟后取洁净空气基准
       # 注意：只是取基线，传感器完全稳定要连续通电 24h

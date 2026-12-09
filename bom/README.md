@@ -17,10 +17,10 @@
 
 | 分类 | BOM 文件 | 元件费/板 | 5 片 SMT 总价（含换料费） | 折合单套 | 用途与状态 |
 |---|---|---|---|---|---|
-| **① 主力主板（必选）** | [BOM_JLC_base.csv](BOM_JLC_base.csv) | **¥12.93** | **¥305.47** | **¥61.09** | **直接用于 `eda/EnvMon-v3` 打板贴片**（出 5 片主板，带屏/无屏/水位通用） |
-| ② C6 选型核价储备 | [BOM_JLC_base_wifi6.csv](BOM_JLC_base_wifi6.csv) | ¥13.80 | ¥309.81 | ¥61.96 | 仅作 C6 改板储备，**不可直接贴在现有 C3 主板上** |
-| ③ 燃气扩展子板 | [BOM_JLC_gas.csv](BOM_JLC_gas.csv) | ¥6.67 | ¥146.68 | ¥29.34 | MiCS-5524 厨房燃气子板 BOM（电路见 [EXPANSION.md](../hardware/EXPANSION.md)） |
-| ④ 真 CO2 扩展子板 | [BOM_JLC_co2.csv](BOM_JLC_co2.csv) | ¥11.45 | ¥130.63 | ¥26.13 | STCC4 真 CO2 子板 BOM（电路见 [EXPANSION.md](../hardware/EXPANSION.md)） |
+| **① 主力主板（必选）** | [BOM_JLC_base.csv](BOM_JLC_base.csv) | **¥12.92** | **¥305.41** | **¥61.08** | **直接用于 `eda/EnvMon-v3` 打板贴片**（出 5 片主板，带屏/无屏/水位通用） |
+| ② C6 选型核价储备 | [BOM_JLC_base_wifi6.csv](BOM_JLC_base_wifi6.csv) | ¥13.79 | ¥309.75 | ¥61.95 | 仅作 C6 改板储备，**不可直接贴在现有 C3 主板上** |
+| ③ 燃气扩展子板 | [BOM_JLC_gas.csv](BOM_JLC_gas.csv) | ¥6.62 | ¥146.53 | ¥29.31 | MiCS-5524 厨房燃气子板 BOM（电路见 [EXPANSION.md](../hardware/EXPANSION.md)） |
+| ④ 真 CO2 扩展子板 | [BOM_JLC_co2.csv](BOM_JLC_co2.csv) | ¥11.39 | ¥130.34 | ¥26.07 | STCC4 真 CO2 子板 BOM（电路见 [EXPANSION.md](../hardware/EXPANSION.md)） |
 | ⑤ 独立温湿度计小板 | [BOM_JLC_thermo.csv](BOM_JLC_thermo.csv) | ¥5.27 | ¥245.57 | ¥49.11 | 仅 SHT40 的紧凑小板 BOM 储备 |
 | ⑥ 漏水检测配件参考 | [BOM_JLC_water.csv](BOM_JLC_water.csv) | ¥0.03 | ¥0.00（不打板） | ¥0.00 | 直接复用主力主板 `J4` 接口引出两根不锈钢探针即可 |
 

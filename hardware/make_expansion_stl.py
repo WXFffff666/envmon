@@ -72,17 +72,18 @@ def save(man, name):
              bb[3] - bb[0], bb[4] - bb[1], bb[5] - bb[2]))
 
 
-def pin_header_2x4(cx, cy, z0):
-    """2x4P 排针：8 根针 + 塑料座"""
+def pin_header_2x4_bottom(cx, cy):
+    """底装 2x4P 排针（C192300）：从扩展板底面(Z=0)朝下(-Z)伸出插入主板 J3 排母，
+    使扩展板顶面(+Z)贴片传感器朝上正对无屏顶盖进气格栅，彻底纠正原先针与芯片同面的反装问题。"""
     parts = []
     for row in range(2):
         for col in range(4):
             px = cx + (col - 1.5) * PIN_PITCH
             py = cy + (row - 0.5) * PIN_PITCH
-            parts.append(cyl(PIN_R, PIN_H, px, py, z0 + PIN_H / 2))
-    # 塑料座（2.5mm 高）
+            parts.append(cyl(PIN_R, PIN_H, px, py, -PIN_H / 2))
+    # 底面塑胶底座（2.5mm 厚，贴合 Z=0..-2.5）
     parts.append(box(4 * PIN_PITCH + 0.6, 2 * PIN_PITCH + 0.6, 2.5,
-                     cx, cy, z0 + 1.25))
+                     cx, cy, -1.25))
     out = parts[0]
     for p in parts[1:]:
         out = out + p
@@ -90,44 +91,40 @@ def pin_header_2x4(cx, cy, z0):
 
 
 def exp_gas():
-    """燃气扩展板 30x25：MiCS-5524 (7x5x1.25) + SI2302 (SOT-23) + 分压电阻"""
+    """燃气扩展板 30x25：底面右下装 J1(+8.0,-8.0) 插主板 J3(43,12)，板体向左上方空腔(X=20..50, Y=7.5..32.5)延伸，
+    完全避开右侧 SW1/SW2 6mm 按键导筒(X=53.5..58.5)、U2/U3(X=54) 与左侧 U1(X<=18.2)。"""
     p = rplate(30.0, 25.0, PCB_T, 2.0)
-    # J1 排针（靠下边，插主板 J3）
-    p = p + pin_header_2x4(-6.0, -8.0, PCB_T)
-    # MiCS-5524：SMD-10P 7x5x1.25
-    p = p + box(7.0, 5.0, 1.25, 5.0, 6.0, PCB_T + 0.625)
-    # SI2302：SOT-23 3x1.4x1.1
-    p = p + box(3.0, 1.4, 1.1, -3.0, 7.0, PCB_T + 0.55)
-    # 分压电阻 0603 x2
-    p = p + box(1.6, 0.8, 0.45, 0.5, 2.5, PCB_T + 0.225)
-    p = p + box(1.6, 0.8, 0.45, 0.5, 4.0, PCB_T + 0.225)
-    # 2 个安装孔
-    p = p - cyl(1.3, PCB_T + 1, -12.5, -10.0, PCB_T / 2)
-    p = p - cyl(1.3, PCB_T + 1, 12.5, -10.0, PCB_T / 2)
+    # J1 底装排针（靠右下角，对插主板 J3）
+    p = p + pin_header_2x4_bottom(8.0, -8.0)
+    # MiCS-5524：顶面居中偏左上 SMD-10P 7x5x1.25（正对顶盖中央进气格栅）
+    p = p + box(7.0, 5.0, 1.25, -4.0, 3.0, PCB_T + 0.625)
+    # R4 82Ω 加热丝限流电阻：0805 2.0x1.25x0.55
+    p = p + box(2.0, 1.25, 0.55, 4.0, 4.5, PCB_T + 0.275)
+    # Q1 SI2302：SOT-23 3x1.4x1.1
+    p = p + box(3.0, 1.4, 1.1, 4.0, 1.5, PCB_T + 0.55)
+    # 分压与下拉阻容 0603 x5（R1/R2/R3/C1/C2）
+    for idx, yy in enumerate((-2.0, -0.2, 1.6, 3.4, 5.2)):
+        p = p + box(1.6, 0.8, 0.45, -10.5, yy, PCB_T + 0.225)
+    # 2 个顶部定位孔（远离右下 J1 焊盘）
+    p = p - cyl(1.3, PCB_T + 1, -12.5, 10.0, PCB_T / 2)
+    p = p - cyl(1.3, PCB_T + 1, 12.5, 10.0, PCB_T / 2)
     return p
 
 
 def exp_co2():
-    """CO₂ 扩展板 25x20：STCC4 + 2x4P 排针
-
-    STCC4 真实规格（嘉立创 attributes 字段核实）：
-      Length 4mm / Width 3mm / Height 1.2mm
-      2.7-5.5V / 950uA / I2C / 380-32000 ppm
-    注意：不是 SCD40 的 10.1x10.1 大封装，STCC4 小得多。
-    """
-    p = rplate(20.0, 16.0, PCB_T, 2.0)     # 缩到 20x16（STCC4 很小）
-    # J1 排针
-    p = p + pin_header_2x4(-3.5, -4.5, PCB_T)
-    # STCC4：4 x 3 x 1.2 mm（真实规格，非 SCD40 的 10.1 大封装）
-    p = p + box(4.0, 3.0, 1.2, 3.0, 2.5, PCB_T + 0.6)
-    # 上拉电阻 0603 x2 + 去耦电容 0603 x2
-    p = p + box(1.6, 0.8, 0.45, -5.5, 2.0, PCB_T + 0.225)
-    p = p + box(1.6, 0.8, 0.45, -5.5, 3.5, PCB_T + 0.225)
-    p = p + box(1.6, 0.8, 0.45, -7.5, 2.0, PCB_T + 0.225)
-    p = p + box(1.6, 0.8, 0.45, -7.5, 3.5, PCB_T + 0.225)
-    # 2 个安装孔
-    p = p - cyl(1.3, PCB_T + 1, -8.0, -6.0, PCB_T / 2)
-    p = p - cyl(1.3, PCB_T + 1, 8.0, -6.0, PCB_T / 2)
+    """CO₂ 扩展板 20x16：底面右下装 J1(+3.5,-4.5) 插主板 J3(43,12)，板体占主板 X=29.5..49.5, Y=8.5..24.5，
+    与右侧 SW1/SW2 6mm 按键导筒保留 4.0mm 安全间隙。"""
+    p = rplate(20.0, 16.0, PCB_T, 2.0)
+    # J1 底装排针（靠右下角，对插主板 J3）
+    p = p + pin_header_2x4_bottom(3.5, -4.5)
+    # STCC4：顶面 4 x 3 x 1.2 mm（真实规格）
+    p = p + box(4.0, 3.0, 1.2, -3.5, 1.5, PCB_T + 0.6)
+    # 备用上拉电阻 0603 x2 + 去耦电容 0603 x2
+    for yy in (-2.5, -0.8, 0.9, 2.6):
+        p = p + box(1.6, 0.8, 0.45, -7.5, yy, PCB_T + 0.225)
+    # 2 个顶部定位孔（远离底部 J1 焊盘）
+    p = p - cyl(1.3, PCB_T + 1, -8.0, 6.0, PCB_T / 2)
+    p = p - cyl(1.3, PCB_T + 1, 8.0, 6.0, PCB_T / 2)
     return p
 
 
@@ -136,19 +133,16 @@ def main():
     save(exp_gas(), "exp_gas.stl")
     save(exp_co2(), "exp_co2.stl")
 
-    # 装配高度：排针插进主板 J3 后，扩展板底面离主板上表面的高度
-    print("\n装配后高度（关键：不能顶到外壳顶盖）")
-    print(f"  排针长 {PIN_H}mm，插入主板 J3 约 6mm")
-    print(f"  扩展板底面高出主板上表面 ≈ {PIN_H - 6.0:.1f}mm")
-    lift = PIN_H - 6.0
-    co2_top = lift + PCB_T + 1.2       # STCC4 高 1.2mm（真实规格）
-    gas_top = lift + PCB_T + 1.25      # MiCS-5524 高 1.25mm
-    clear = 7.1                        # 主板上方净空（check_fit 实测）
-    print(f"  CO₂ 板顶面 {co2_top:.1f}mm（STCC4 1.2mm）  余量 {clear-co2_top:.1f}mm "
+    # 装配高度：底装排针插进主板 J3 8.5mm 排母后，扩展板底面位于主板上表面 +8.5mm
+    j3_socket_h = 8.5
+    co2_top = j3_socket_h + PCB_T + 1.2       # 11.30 mm
+    gas_top = j3_socket_h + PCB_T + 1.25      # 11.35 mm
+    clear = 13.6                              # 主板上方真实净空（20.2mm 内腔 - 6.6mm）
+    print("\n装配后三维防干涉验算（主板 J3 排母高 8.5mm，内腔板面净空 13.6mm）")
+    print(f"  CO₂ 板最高点 {co2_top:.2f}mm（X=29.5..49.5, Y=8.5..24.5） 顶部余量 {clear-co2_top:.2f}mm "
           f"{'OK' if co2_top < clear else '会顶到!'}")
-    print(f"  燃气板顶面 {gas_top:.1f}mm（MiCS 1.25mm）  余量 {clear-gas_top:.1f}mm "
+    print(f"  燃气板最高点 {gas_top:.2f}mm（X=20.0..50.0, Y=7.5..32.5） 顶部余量 {clear-gas_top:.2f}mm "
           f"{'OK' if gas_top < clear else '会顶到!'}")
-    print(f"  主板上方净空 {clear}mm → 两个板都能装进现有外壳，不需要加高")
     print("done ->", OUT)
 
 

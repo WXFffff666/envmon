@@ -114,7 +114,7 @@
         36.7,
         3.8
       ],
-      "volume_mm3": 2859.6,
+      "volume_mm3": 2855.3,
       "est_material_g": 1.3,
       "watertight": true,
       "overhang_mm2": 144.0,
@@ -146,10 +146,10 @@
         30.7,
         3.8
       ],
-      "volume_mm3": 2003.7,
+      "volume_mm3": 2077.6,
       "est_material_g": 0.9,
       "watertight": true,
-      "overhang_mm2": 12.5,
+      "overhang_mm2": 5.9,
       "orientation": "外表面贴热床",
       "rotate": "已翻面，无需再转",
       "supports": "不需要",

@@ -276,7 +276,8 @@ def _oled_offset():
 def _top_button_holes(p, n_buttons):
     """TS-1187B-C 为顶按式轻触开关（真实按键柱中心在 x=56.0, y=8.22/16.22）。
     在顶盖正上方开 Ø2.6mm 顶按孔，并在顶盖内侧向下延伸 6.0mm 垂直导向套筒（外径 Ø5.0 / 内径 Ø2.6），
-    用取卡针/牙签按压时沿导筒直达按键中心，绝不会滑偏碰伤周边阻容！"""
+    用取卡针/牙签按压时沿导筒直达按键中心，绝不会滑偏碰伤周边阻容！
+    紧凑温湿度计小板（thermo_d / thermo_h）亦按 n_buttons 在右下角安全区内开 Ø2.6mm 配网针孔。"""
     if abs(PCB_W - 61.0) < 0.5 and abs(PCB_H - 55.0) < 0.5:
         pts = [(PLACEMENT[k][0] - PCB_W / 2, PLACEMENT[k][1] - PCB_H / 2)
                for k in ("SW1", "SW2") if k in PLACEMENT]
@@ -284,6 +285,11 @@ def _top_button_holes(p, n_buttons):
             # 先在内侧生长 6.0mm 导向柱（伸入顶盖板 0.4mm 确保布尔共面稳健），再整体钻通 Ø2.6mm 导孔
             p = p + cyl(2.5, 6.4, bx, by, -2.8, 32)
             p = p - cyl(1.3, 12.0, bx, by, -1.5, 32)
+    elif n_buttons >= 1:
+        # 小板右下角（避开四角螺柱、进气孔与内侧子口凸缘）开 Ø2.6mm 顶按配网孔
+        bx = PCB_W / 2 - 5.2
+        by = -(PCB_H / 2 - 6.5)
+        p = p - cyl(1.3, WALL + 3.0, bx, by, WALL / 2, 32)
     return p
 
 
@@ -319,7 +325,7 @@ def cover_oled(n_buttons=2):
         vent_ys = [3.5 + cy * 4.2 for cy in range(-2, 3)]
     else:
         vent_xs = [IW / 2 - 5.2]
-        vent_ys = [cy * 3.8 for cy in range(-2, 3)]
+        vent_ys = [2.2 + cy * 3.6 for cy in range(-1, 3)]
     for vx in vent_xs:
         for vy in vent_ys:
             p = p - cyl(1.0, WALL + 3, vx, vy, WALL / 2, 24)
@@ -328,13 +334,22 @@ def cover_oled(n_buttons=2):
 
 
 def cover_grille(n_buttons=2):
-    """无屏顶盖：整面进气格栅 + 顶按针孔"""
+    """无屏顶盖：整面进气格栅（自动裁剪在内侧子口凸缘净界内，绝不啃伤卡扣壁）+ 顶按针孔"""
     p = _cover_plate() + _cover_flange()
+    flange_in_hw = (IW + 2 * LEDGE_GAP - 0.16 - 2.2) / 2
+    flange_in_hd = (ID + 2 * LEDGE_GAP - 0.16 - 2.2) / 2
+    btn_x = PCB_W / 2 - 5.2 if not (abs(PCB_W - 61.0) < 0.5 and abs(PCB_H - 55.0) < 0.5) else 999.0
+    btn_y = -(PCB_H / 2 - 6.5) if btn_x < 900 else 999.0
     for cx in range(-3, 4):
         for cy in range(-2, 3):
             if cx * cx + cy * cy > 13 or (cx == 0 and cy == 0):
                 continue
-            p = p - cyl(1.0, WALL + 3, cx * 4.6, cy * 4.6, WALL / 2, 24)
+            gx, gy = cx * 4.6, cy * 4.6
+            if abs(gx) + 1.0 > flange_in_hw - 0.6 or abs(gy) + 1.0 > flange_in_hd - 0.6:
+                continue
+            if (gx - btn_x) ** 2 + (gy - btn_y) ** 2 < 3.6 ** 2:
+                continue
+            p = p - cyl(1.0, WALL + 3, gx, gy, WALL / 2, 24)
     p = _top_button_holes(p, n_buttons)
     return p
 

@@ -165,8 +165,7 @@ display:
         int v = (int)id(voc).state;
         const char *label = "GOOD";
         if (v <= 0)        label = "WARMUP";
-        else if (v < 80)   label = "GOOD";
-        else if (v < 150)  label = "FAIR";
+        else if (v < 150)  label = "GOOD";
         else if (v < 250)  label = "POOR";
         else if (v < 400)  label = "BAD";
         else               label = "VERY BAD";

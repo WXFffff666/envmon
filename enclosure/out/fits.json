@@ -159,9 +159,49 @@
         99
       ],
       "unit": "mm"
+    },
+    {
+      "tag": "PASS",
+      "name": "exp_gas (30×25) 距按键导筒间隙",
+      "value": 3.5,
+      "expect": [
+        1.5,
+        99
+      ],
+      "unit": "mm"
+    },
+    {
+      "tag": "PASS",
+      "name": "exp_gas (30×25) 顶部净空",
+      "value": 2.25,
+      "expect": [
+        1.0,
+        99
+      ],
+      "unit": "mm"
+    },
+    {
+      "tag": "PASS",
+      "name": "exp_co2 (20×16) 距按键导筒间隙",
+      "value": 4.0,
+      "expect": [
+        1.5,
+        99
+      ],
+      "unit": "mm"
+    },
+    {
+      "tag": "PASS",
+      "name": "exp_co2 (20×16) 顶部净空",
+      "value": 2.3000000000000007,
+      "expect": [
+        1.0,
+        99
+      ],
+      "unit": "mm"
     }
   ],
-  "passed": 16,
+  "passed": 20,
   "failed": 0,
   "warned": 0
 }

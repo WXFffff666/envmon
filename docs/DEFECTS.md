@@ -64,7 +64,7 @@
 | 2.10 | `secrets.yaml` 临时文件清理与仓库卫生 | **已修复** |
 | 2.11 | `eda/EnvMon-v3/` 旧版无铜且 `format validate` 报错 | **已修复**：通过 `tools/sync_eda.py` 同步已布通的原生工程，`.esch2` 与 `.epcb2` `format validate` 均 `ok: true`（0 error, 0 warning） |
 | 2.12 | 双面 GND 覆铜灌不出铜 | **已修复**：修正矩形左上角 Y 坐标并启用 `preserveSilos: false`，顶底双面实心覆铜完整生成 |
-| 2.13 | SMT 扩展库换料费低估（原写 ¥30/¥156） | **已修复**：`make_bom.py` 与全部成本文档纳入嘉立创真实扩展库换料费（¥20/种 × 9 种贴片扩展件 = ¥180，5 片 SMT 合计 ¥305.47 = ¥61.09/套；纯元件 ¥12.93/片） |
+| 2.13 | SMT 扩展库换料费低估（原写 ¥30/¥156） | **已修复**：`make_bom.py` 与全部成本文档纳入嘉立创真实扩展库换料费（¥20/种 × 9 种贴片扩展件 = ¥180，5 片 SMT 合计 ¥305.41 = ¥61.08/套；纯元件 ¥12.92/片） |
 | 2.14 | 部分阻容缺 `Supplier Part` | **已修复**：`run_plan.py` 放置全部 30 个元件时显式写入 `Supplier Part`（`verify_sch.py --fetch` 逐件核验 30/30 通过） |
 | 2.15 | `placement.csv` 与 EDA 坐标对账 + 真实导出 | **已修复**：修正 `U1`（`9.2, 17.5, 90°` 天线朝左板边 + `U1_Antenna_Keepout`）与 `J2`（`C2718488` `1×4P` 排母置于 `30.5, 51.0, 0°` 正插对齐 OLED），并从立创 EDA 直接导出 `hardware/out/PickAndPlace_PCB-EnvMon.csv` 与 `Gerber_PCB-EnvMon.zip` |
 | 2.16 | `J2/J3/J4` 通孔插件费用说明 | **已修复**：`make_bom.py`、`COST.md`、`ORDER_SOP.md` 均明确标注 3 个通孔排针/排母默认不走嘉立创代焊、到货按需手焊 |

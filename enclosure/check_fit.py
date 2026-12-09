@@ -206,6 +206,26 @@ def main():
     results.append(check("凸台不顶PCB",
                          (WALL + STUD_H) - (WALL + MAG_BOSS_H), 0.5, 99))
 
+    # ---------- 8. 扩展子板（exp_gas 30×25 / exp_co2 20×16）插 J3 三维防撞校核
+    print(f"\n[8] 扩展子板插装 J3(43.0, 12.0) 三维防撞校核")
+    j3_x, j3_y = 43.0, 12.0
+    sw_tube_left_x = 56.0 - 2.5          # 顶盖按键导筒外径 Ø5.0mm 左边缘 = 53.5mm
+    exp_specs = [
+        ("exp_gas (30×25)", 30.0, 25.0, 8.0, -8.0, 8.5 + 1.6 + 1.25),
+        ("exp_co2 (20×16)", 20.0, 16.0, 3.5, -4.5, 8.5 + 1.6 + 1.20),
+    ]
+    for ename, ew, eh, j1_ox, j1_oy, ez_top in exp_specs:
+        cx_pcb, cy_pcb = j3_x - j1_ox, j3_y - j1_oy
+        x_lo, x_hi = cx_pcb - ew / 2, cx_pcb + ew / 2
+        y_lo, y_hi = cy_pcb - eh / 2, cy_pcb + eh / 2
+        wall_gap = min(x_lo, PCB_W - x_hi, y_lo, PCB_H - y_hi)
+        tube_gap = sw_tube_left_x - x_hi
+        z_gap = clear - ez_top
+        print(f"    {ename}: X=[{x_lo:.1f}, {x_hi:.1f}] Y=[{y_lo:.1f}, {y_hi:.1f}] 顶高={ez_top:.2f}mm "
+              f"→ 距板边 {wall_gap:.1f}mm / 距按键导筒 {tube_gap:.1f}mm / 距顶盖 {z_gap:.2f}mm")
+        results.append(check(f"{ename} 距按键导筒间隙", tube_gap, 1.5, 99))
+        results.append(check(f"{ename} 顶部净空", z_gap, 1.0, 99))
+
     # ---------- 汇总
     print("\n" + "=" * 76)
     fails = [r for r in results if r[0] == "FAIL"]
