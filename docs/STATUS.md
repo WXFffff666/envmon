@@ -1,6 +1,6 @@
 # 项目状态 · 审核结果 · 已知边界
 
-> 最近更新：2026-12-08 · 全部阻塞下单缺陷已修复并完成闭环复验
+> 最近更新：2026-12-09 · 全部阻塞下单缺陷与扩展板电路/3D 防撞/样板图细节均已修复并完成闭环复验
 > 历史缺陷与逐条修复证据详见 **[`DEFECTS.md`](DEFECTS.md)**。
 
 ---
@@ -14,9 +14,9 @@
 | 立创 EDA PCB 飞线与 DRC | `python tools/lceda/pcb_verify.py` | ✅ **通过** — **总飞线 0（涉及网络 0）**，**DRC `state = "passed"`（`totalCount = 0`）** |
 | 立创 EDA 源文件 Schema 校验 | `lceda-pro format validate --file ...` | ✅ **通过** — `P1.esch2` 与 `PCB-EnvMon.epcb2` 均为 `ok: true`（`error: 0, warning: 0`） |
 | 16 份 ESPHome 配置语法/引脚校验 | `python -m esphome config firmware/...` | ✅ **通过** — 7 份固件 + 9 个模块化 `variants`（16/16）全部通过 |
-| 3D 外壳机电配合 | `python enclosure/check_fit.py` | ✅ **通过** — 16/16 项全过（外形 `65.7 × 59.7 × 24.2 mm`，OLED 免剪脚直插、USB-C Z 轴对位、四边卡扣） |
+| 3D 外壳机电配合 | `python enclosure/check_fit.py` | ✅ **通过** — 20/20 项全过（外形 `65.7 × 59.7 × 24.2 mm`，OLED 免剪脚直插、USB-C Z 轴对位、四边卡扣、扩展板插 J3 三维零干涉） |
 | 3D 外壳可打印性 | `python enclosure/check_print.py` | ✅ **通过** — 10 个零件全部水密（0 开放边、0 非流形边、0 孤岛，含连体脚垫） |
-| BOM 在线抓价与库存核验 | `python bom/make_bom.py` | ✅ **通过** — 6 档硬件、27 个立创商城编号全部现货，含扩展库真实换料费（¥20/种） |
+| BOM 在线抓价与库存核验 | `python bom/make_bom.py` | ✅ **通过** — 6 档硬件、29 个立创商城编号全部现货，含扩展库真实换料费（¥20/种） |
 | 交付前总自检 | `python tools/preflight.py` | ✅ **通过** — 0 失败 |
 | 跨文档一致性与仓库卫生审核 | `python tools/audit.py` | ✅ **通过** — 0 必须修，0 建议修 |
 | 需求逐条评审 | `python tools/review.py` | ✅ **通过** — 全部需求满足 |
@@ -41,6 +41,7 @@
 2. **修正巴法云/米家协议描述**：全仓统一说明巴法云直连米家仅 `envmon004`（`004` 品类）同步温湿度；`envvoc`/`envleak016`/`envair019` 供巴法云曲线、Home Assistant 与 `tools/monitor.py` 使用。
 3. **修复 3D 外壳全部实物装配问题**：顶盖与亚克力面板屏幕窗对齐 `(0, +11.5mm)`；USB-C 开孔 Z 轴精准对位 `J1`（`Z=8.0..12.4mm`）并增加外壁粗线头护套沉台；螺柱改为壳内板面锁入 M2×5 自攻（正反外表面均无螺丝孔）+ 顶盖升级 2.0mm 深四边子母卡扣防竖挂脱落；内腔净高加至 `20.2mm`（外形 `65.7×59.7×24.2mm`，8.5mm 标准排母 + OLED 免剪脚直插）；顶盖增设 6mm 按键垂直导筒精准对位 `SW1/SW2`（`y=8.22/16.22`）；脚垫连体化（`0` 孤岛）；并将立创导出的 `.xlsx` 坐标表同步转换为纯正 UTF-8 CSV `PickAndPlace_PCB-EnvMon.csv`。
 4. **拦截 C3 / C6 同封装异脚位隐患**：核实乐鑫官方手册确认 `ESP32-C6-MINI-1` 原生 USB 在 Pad 17/18（C3 在 Pad 26/27）且 Pad 21 为 NC，已在全仓文档醒目注明当前 `eda/EnvMon-v3` 主板必须使用 `BOM_JLC_base.csv`（`ESP32-C3-MINI-1-N4`）打板贴片。
+5. **完善可选燃气/CO₂ 扩展板电路、公母接插件与 3D 装配**：修正扩展板 `J1` 为底装 `2×4P` 公排针 `C192300`（对插主板 `J3` `C2977588` 排母），为 `MiCS-5524` 裸片补齐 `R4=82Ω`（`0805 1/8W`，`C17841`）加热限流电阻，统一 `R2=20k / R3=10k` `1/3` 分压与固件 `voltage_multiplier: 3.0`（适配 ESP32-C3 `12dB` ADC `2.5V` 线性量程上限），并修正全部配图与无乱码预览图。
 
 ---
 

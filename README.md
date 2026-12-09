@@ -19,7 +19,7 @@
 > | 2 | `SW1/SW2` 四脚开关接法将 `GPIO0/1` 永久短地 | **已修复**：按 `TS-1187B-C`（`C405945`）同侧常通脚更正为 `1,2→GPIO`、`3,4→GND`；`J2` 改为 `1×4P` 直插排母 `C2718488`（`1=GND 2=3V3 3=SCL 4=SDA`）置于板顶 `(30.5, 51.0)`；`verify_sch.py --fetch` **156 脚 100% 一致**，30 个器件全部写入 `Supplier Part` |
 > | 3 | 燃气版/水位版配网键绑在悬空 `GPIO3` | **已修复**：水位版配网键改绑 `GPIO1`（`SW2`）；燃气版（`GPIO0/1` 均被占用）新增 `packages/button_soft.yaml` 提供 Web / Home Assistant 软恢复出厂与重启按钮；16 份 ESPHome 配置全部通过 `esphome config` |
 > | 4 | 米家直连协议范围与 SMT 换料费口径失真 | **已更正**：明确巴法云直连米家仅 `envmon004`（`004` 品类）同步温湿度，`envvoc`/`envleak016`/`envair019` 供巴法云曲线、HA 与 `monitor.py` 订阅；SMT 报价纳入嘉立创扩展库真实换料费（¥20/种，3 个通孔排针自焊） |
-> | 5 | 3D 外壳屏幕窗错位、USB-C Z 轴偏低、顶盖松脱与脚垫孤岛 | **已修复**：屏幕窗与 `OLED` 中心对齐、USB-C 开孔 Z 轴精准对位 `J1` 并加粗插头护套沉台、内腔加高至 `20.2mm`（外形 `65.7×59.7×24.2mm`，**OLED 直插 8.5mm 标准排母免剪脚**）、顶盖升级四边子母卡扣 + 6mm 按键垂直导筒、脚垫井字筋连体；**10 个零件全部水密且 0 孤岛**，**16 项机电配合全过** |
+> | 5 | 3D 外壳屏幕窗错位、USB-C Z 轴偏低、顶盖松脱与脚垫孤岛 | **已修复**：屏幕窗与 `OLED` 中心对齐、USB-C 开孔 Z 轴精准对位 `J1` 并加粗插头护套沉台、内腔加高至 `20.2mm`（外形 `65.7×59.7×24.2mm`，**OLED 直插 8.5mm 标准排母免剪脚**）、顶盖升级四边子母卡扣 + 6mm 按键垂直导筒、脚垫井字筋连体；**10 个零件全部水密且 0 孤岛**，**20 项机电配合与扩展板三维防撞全过** |
 > | 6 | 原文档误称 `ESP32-C6-MINI-1` 可免改板直接换贴到 C3 主板 | **已核查拦截**：核对乐鑫官方手册确认 C6 原生 USB 在 Pad 17/18（C3 在 Pad 26/27）、Pad 21 为 NC；**当前 `eda/EnvMon-v3` 主板打板 SMT 必须用 `BOM_JLC_base.csv`（`ESP32-C3-MINI-1-N4` `C2838502`）**，切勿直接换贴 C6 |
 >
 > **📂 核心分类归档与防丢复用导航**（所有 3D 模型、样板图、制造包与采购单均已按类整理入库）：
@@ -43,7 +43,7 @@
 - **PCB 布局图**：30 个贴装位号 + OLED 占位区、U1 左边天线净空区、双面铺铜、0 飞线 0 DRC
 - **接线图**：J2（`1=GND 2=3V3 3=SCL 4=SDA`）/ J3 引脚顺序、外壳开孔对照、装配顺序
 
-> **要打印就看 `docs/HANDBOOK.pdf`**（19 页 A4，2.4MB）。
+> **要打印就看 `docs/HANDBOOK.pdf`**（20 页 A4，2.9MB）。
 > 图、表、成本数字都由脚本生成，排版和图纸不脱节：
 > 原理图和 PCB 布局各占一张横向 A4，代码块里的中文用雅黑混排。
 > 重新生成：`python docs/make_handbook.py`
@@ -62,7 +62,7 @@
 
 ![版本对比与空气状态](enclosure/out/mockup_compare.png)
 
-屏幕内容按 `firmware/display.yaml` 的真实布局绘制：顶栏时间+日期、大字温度、湿度进度条、VOC 分级（GOOD/POOR/BAD 颜色会变）。
+屏幕内容按 `firmware/display.yaml` 的真实布局绘制：顶栏时间+日期、大字温度、湿度进度条、VOC 分级（`0.96" SSD1306` 单色 OLED 反白高亮角标自动切换 `GOOD / ! POOR / ! BAD`）。
 
 ---
 
@@ -104,7 +104,7 @@
 | `thermo_headless` | C3 | 只 SHT40 | ❌ |
 
 ```powershell
-esphome run firmware/variants/envmon_display_wifi6.yaml
+esphome run firmware/variants/envmon_display.yaml
 ```
 
 ### 整包固件（根目录，保留作备份）
@@ -195,7 +195,7 @@ python -m pip install --target D:\esphome\pylib esphome
 $env:PYTHONPATH = "D:\esphome\pylib"
 
 # 3. 配密钥
-cd iot-env-monitor\firmware
+cd envmon\firmware
 copy secrets.yaml.example secrets.yaml
 notepad secrets.yaml        # 填 WiFi + 巴法云 UID + api_key
 
@@ -252,7 +252,7 @@ python -m esphome run co2.yaml         # 真 CO2
 ## 目录结构
 
 ```
-iot-env-monitor/
+envmon/
 ├─ eda/EnvMon-v3/            ★ 嘉立创 EDA 专业版原生工程（0 飞线 / 0 DRC / 可直接用免费券下单）
 ├─ firmware/                 ★ ESPHome 配置
 │  ├─ packages/              ★ 14 个可复用模块
@@ -289,12 +289,12 @@ iot-env-monitor/
 ├─ enclosure/
 │  ├─ make_case.py           ★ 参数化建模（manifold3d）
 │  ├─ check_print.py         可打印性检查
-│  ├─ check_fit.py           机电配合检查（15 项）
+│  ├─ check_fit.py           机电配合检查（20 项含扩展板防撞）
 │  ├─ pack_stl.py            打包成可下单 zip（含效果图）
 │  ├─ make_mockup.py         ★ 成品效果图生成
 │  ├─ make_samples.py        ★ 样板图生成（零件+版本）
 │  └─ out/
-│     ├─ bundles/*.zip       ★ 4 个打包，含打印说明
+│     ├─ bundles/*.zip       ★ 6 个分类打包，含打印说明
 │     ├─ MANIFEST.json       每件用途/尺寸/摆放
 │     ├─ fits.json           配合检查结果
 │     ├─ printability.json   可打印性结果
@@ -304,14 +304,14 @@ iot-env-monitor/
 ├─ tools/
 │  ├─ monitor.py             ★ 本地监控看板（MQTT+SQLite+告警）
 │  ├─ wifi_diag.py           ★ WiFi 6/7 兼容性诊断
-│  ├─ preflight.py           ★ 交付前 47 项总检查
-│  ├─ review.py              ★ 需求逐条对照（15 条）
+│  ├─ preflight.py           ★ 交付前 60 项总检查
+│  ├─ review.py              ★ 需求逐条对照（21 条）
 │  ├─ probe_bemfa.py         巴法云 MQTT 实测
 │  ├─ verify_payload.py      米家报文验证
 │  ├─ push_via_api.py        校园网走 API 推送
 │  └─ lceda/                 ★ 接管嘉立创 EDA 专业版的 CLI 驱动
 ├─ docs/
-│  ├─ HANDBOOK.pdf           ★ 硬件手册（19 页 A4，直接打印）
+│  ├─ HANDBOOK.pdf           ★ 硬件手册（20 页 A4，直接打印）
 │  ├─ make_handbook.py       ★ 手册排版引擎（Pillow 出多页 PDF）
 │  ├─ handbook_chapters.py   手册正文：每章讲什么
 │  ├─ COMPETITOR.md          ★ 大金 BRY88AB151K 对比（按 ¥80 重算）
@@ -420,9 +420,9 @@ ESP32 --MQTT--> bemfa.com:9501 --同步--> 米家「我的 → 其他平台设�
 | 七份固件 + 9 个 variants config | ✅ 16 份配置全部通过 `esphome config` |
 | 嘉立创 EDA 原理图逐脚对账 | ✅ 156/156 引脚 & 30 个 LCSC 编号 100% 一致（`verify_sch.py --fetch`） |
 | 嘉立创 EDA PCB 布线 & DRC | ✅ **总飞线 0**，**DRC `passed`（0 错误）**，`.esch2`/`.epcb2` **`format validate` 0 错误** |
-| 机电配合 | ✅ 16 项全过（`65.7×59.7×24.2 mm`，OLED 免剪脚直插、USB-C Z 轴精准对位、四边卡扣） |
+| 机电配合 | ✅ 20 项全过（`65.7×59.7×24.2 mm`，OLED 免剪脚直插、USB-C Z 轴精准对位、四边卡扣、扩展板插 J3 零干涉） |
 | 可打印性 | ✅ 10 个零件全部水密，0 开放边、0 非流形边、0 悬空孤岛（含连体脚垫） |
-| BOM 在线核价 | ✅ 6 档硬件、27 个 LCSC 编号全部有库存（含扩展库真实换料费与外购件总表） |
+| BOM 在线核价 | ✅ 6 档硬件、29 个 LCSC 编号全部有库存（含扩展库真实换料费与外购件总表） |
 | 交付前总检查 & 独立审核 | ✅ `preflight.py` / `audit.py` / `review.py` 全绿通过 |
 | 样板图 | ✅ 零件样板图 12 张 + 版本样板图 6 张，已分类归档并进 zip |
 
