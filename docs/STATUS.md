@@ -11,7 +11,7 @@
 |---|---|---|
 | 硬件电气定义自洽 | `python hardware/design.py` | ✅ **通过** — 30 器件 / 21 网络 / 132 连接点 / 24 NC，无重复焊盘、无未标注悬空脚 |
 | 立创 EDA 原理图逐脚对账 | `python tools/lceda/verify_sch.py --fetch` | ✅ **通过** — 156/156 引脚连接、24 个 NC、30 个器件 `Supplier Part` 与 `design.py` 100% 一致 |
-| 立创 EDA PCB 飞线与 DRC | `python tools/lceda/pcb_verify.py` | ✅ **通过** — **总飞线 0（涉及网络 0）**，**DRC `state = "passed"`（`totalCount = 0`）** |
+| 立创 EDA PCB 飞线与 DRC | `python tools/lceda/pcb_verify.py` | ✅ **通过** — **总飞线 0（涉及网络 0）**，**DRC `state = "passed"`（`totalCount = 0`）**。⚠️ 前提：工程刚打开时铺铜是过期状态，直接跑会读到 **2 飞线 + 4 DRC**（全在 GND）；必须先 `rebuildEachPour` 重建铺铜。详见 [ORDER_SOP.md](ORDER_SOP.md) §2.0 |
 | 立创 EDA 源文件 Schema 校验 | `lceda-pro format validate --file ...` | ✅ **通过** — `P1.esch2` 与 `PCB-EnvMon.epcb2` 均为 `ok: true`（`error: 0, warning: 0`） |
 | 16 份 ESPHome 配置语法/引脚校验 | `python -m esphome config firmware/...` | ✅ **通过** — 7 份固件 + 9 个模块化 `variants`（16/16）全部通过 |
 | 3D 外壳机电配合 | `python enclosure/check_fit.py` | ✅ **通过** — 20/20 项全过（外形 `65.7 × 59.7 × 24.2 mm`，OLED 免剪脚直插、USB-C Z 轴对位、四边卡扣、扩展板插 J3 三维零干涉） |

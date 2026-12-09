@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -18,10 +19,58 @@ APPLY = os.path.join(HERE, "apply_pcb.js")
 LCEDA = os.path.join(HERE, "lceda.py")
 RAT = os.path.join(HERE, "pcb_ratlines.js")
 
+# 会话选择
+# ----------
+# 以前这里不传 --session，lceda.py 会挑第一个会话。用户同时开着
+# 「嘉立创EDA(专业版)」裸窗口和「环境监测器 EnvMon-v3」工程窗口时，
+# 第一个往往是那个空的裸窗口 —— 于是 DRC/飞线读出来全是过期数据，
+# 让人误以为「0 飞线 0 DRC」。必须挑标题里带工程名的那个。
+_SESSION = None
+
+
+def pick_session():
+    global _SESSION
+    if _SESSION:
+        return _SESSION
+    proj = json.load(open(PROJ, encoding="utf-8"))
+    want = (proj.get("projectFriendlyName") or "").split()
+    key = want[0] if want else "EnvMon"
+    p = subprocess.run([sys.executable, LCEDA, "sessions"],
+                       capture_output=True, timeout=120)
+    out = (p.stdout or b"").decode("utf-8", "replace")
+    cands = []
+    for line in out.splitlines():
+        m = re.match(r"([0-9a-f-]{36})\s+alive.*?\s{2,}(.+)$", line.strip())
+        if m:
+            cands.append((m.group(1), m.group(2)))
+    # 优先标题含工程名的；否则退而求其次找标题里有 "|" 的（工程窗口带工程名）
+    for sid, title in cands:
+        if key.lower() in title.lower():
+            _SESSION = sid
+            print(f"[session] {sid[:8]}  {title[:60]}")
+            return sid
+    for sid, title in cands:
+        if "|" in title:
+            _SESSION = sid
+            print(f"[session] {sid[:8]}  {title[:60]}")
+            return sid
+    if cands:
+        _SESSION = cands[0][0]
+        print(f"[session] {_SESSION[:8]}  {cands[0][1][:60]}  (未匹配到工程名，用第一个)")
+        return _SESSION
+    raise RuntimeError("没有可用会话，先把嘉立创 EDA 打开并载入工程")
+
+
+def _cmd(js, arg, timeout_ms):
+    # --session 必须放在 js 文件路径之后，放前面 argparse 不认
+    return [sys.executable, LCEDA, "js", js,
+            "--session", pick_session(),
+            "--args", arg, "--timeout", str(timeout_ms)]
+
 
 def invoke(js, extra=None, timeout_ms=600000, use_file=True):
     arg = json.dumps(extra or {}, ensure_ascii=False, separators=(",", ":"))
-    cmd = [sys.executable, LCEDA, "js", js, "--args", arg, "--timeout", str(timeout_ms)]
+    cmd = _cmd(js, arg, timeout_ms)
     p = subprocess.run(cmd, capture_output=True, timeout=timeout_ms / 1000 + 180)
     out = (p.stdout or b"").decode("utf-8", "replace")
     i = out.find("{")
@@ -32,7 +81,7 @@ def invoke(js, extra=None, timeout_ms=600000, use_file=True):
 
 def ops(ops_list, timeout_ms=600000):
     arg = json.dumps({"ops": ops_list}, ensure_ascii=False, separators=(",", ":"))
-    cmd = [sys.executable, LCEDA, "js", APPLY, "--args", arg, "--timeout", str(timeout_ms)]
+    cmd = _cmd(APPLY, arg, timeout_ms)
     p = subprocess.run(cmd, capture_output=True, timeout=timeout_ms / 1000 + 180)
     out = (p.stdout or b"").decode("utf-8", "replace")
     i = out.find("{")

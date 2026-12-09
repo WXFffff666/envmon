@@ -31,7 +31,7 @@
 ## 已验证状态（2026-12-08 实测闭环）
 
 * **原理图（`P1.esch2`）**：`python tools/lceda/verify_sch.py --fetch` 从立创 EDA 反向提取网表，与 `hardware/design.py` **逐脚对账 100% 一致**（30 器件 / 156 引脚 / 21 网络 / 24 个 NC / 30 个立创编号全匹配）。导出图见 `../hardware/out/eda_schematic.png`。
-* **PCB（`PCB-EnvMon.epcb2`）**：`python tools/lceda/pcb_verify.py` 实测 **总飞线 0（涉及网络 0）**，**DRC `state = "passed"`（`totalCount = 0`）**；`U1` 逆时针旋转 90° 天线朝左板边并设 `U1_Antenna_Keepout` 禁布禁铺铜区，`J2`（`C2718488`，`1=GND 2=3V3 3=SCL 4=SDA`）置于 `(30.5, 51.0)` 正放直插对齐 OLED，`U2/U3` 配备就近去耦电容 `C5/C6`。导出图与制造文件见 `../hardware/out/eda_pcb.png`、`Gerber_PCB-EnvMon.zip`、`PickAndPlace_PCB-EnvMon.csv`。
+* **PCB（`PCB-EnvMon.epcb2`）**：`python tools/lceda/pcb_verify.py` 实测 **总飞线 0（涉及网络 0）**，**DRC `state = "passed"`（`totalCount = 0`）**（⚠️ 需先重建铺铜：刚打开工程直接跑是 2 飞线 + 4 条 GND 连接性错误，属铺铜过期，见 `docs/ORDER_SOP.md` §2.0）；`U1` 逆时针旋转 90° 天线朝左板边并设 `U1_Antenna_Keepout` 禁布禁铺铜区，`J2`（`C2718488`，`1=GND 2=3V3 3=SCL 4=SDA`）置于 `(30.5, 51.0)` 正放直插对齐 OLED，`U2/U3` 配备就近去耦电容 `C5/C6`。导出图与制造文件见 `../hardware/out/eda_pcb.png`、`Gerber_PCB-EnvMon.zip`、`PickAndPlace_PCB-EnvMon.csv`。
 * **源文件 Schema 校验**：`lceda-pro format validate` 对 `P1.esch2` 与 `PCB-EnvMon.epcb2` 均返回 `ok: true`（`error: 0, warning: 0`）。
 
 ---
