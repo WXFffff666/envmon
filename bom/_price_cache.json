@@ -1,37 +1,37 @@
 {
  "C12624": {
   "code": "C12624",
-  "stock": 47307,
+  "stock": 481656,
   "price": 0.0119,
   "model": "KT-0603G"
  },
  "C13612": {
   "code": "C13612",
-  "stock": 50048,
+  "stock": 49975,
   "price": 0.156,
   "model": "SRV05-4.TCT"
  },
  "C14663": {
   "code": "C14663",
-  "stock": 33517596,
+  "stock": 33965678,
   "price": 0.0051,
   "model": "CC0603KRX7R9BB104"
  },
  "C15849": {
   "code": "C15849",
-  "stock": 16279648,
+  "stock": 16092243,
   "price": 0.0087,
   "model": "CL10A105KB8NNNC"
  },
  "C17841": {
   "code": "C17841",
-  "stock": 82477,
+  "stock": 82267,
   "price": 0.0027,
   "model": "0805W8F820JT5E"
  },
  "C181087": {
   "code": "C181087",
-  "stock": 71373,
+  "stock": 71194,
   "price": 0.028,
   "model": "SI2302"
  },
@@ -43,61 +43,61 @@
  },
  "C19702": {
   "code": "C19702",
-  "stock": 9997831,
+  "stock": 9859380,
   "price": 0.0113,
   "model": "CL10A106KP8NNNC"
  },
  "C2099": {
   "code": "C2099",
-  "stock": 354029,
+  "stock": 330682,
   "price": 0.0104,
   "model": "1N4148W"
  },
  "C21190": {
   "code": "C21190",
-  "stock": 37928744,
+  "stock": 37293075,
   "price": 0.0015,
   "model": "0603WAF1001T5E"
  },
  "C2288": {
   "code": "C2288",
-  "stock": 331698,
+  "stock": 330394,
   "price": 0.0106,
   "model": "KT-0603B"
  },
  "C23162": {
   "code": "C23162",
-  "stock": 19703162,
+  "stock": 19480437,
   "price": 0.0016,
   "model": "0603WAF4701T5E"
  },
  "C23186": {
   "code": "C23186",
-  "stock": 14523182,
+  "stock": 14442999,
   "price": 0.0015,
   "model": "0603WAF5101T5E"
  },
  "C23345": {
   "code": "C23345",
-  "stock": 5873643,
+  "stock": 5749451,
   "price": 0.0014,
   "model": "0603WAF220JT5E"
  },
  "C25804": {
   "code": "C25804",
-  "stock": 49413884,
+  "stock": 48938203,
   "price": 0.0017,
   "model": "0603WAF1002T5E"
  },
  "C2718488": {
   "code": "C2718488",
-  "stock": 125909,
+  "stock": 125504,
   "price": 0.0807,
   "model": "2.54-1*4PFemale"
  },
  "C2838502": {
   "code": "C2838502",
-  "stock": 24351,
+  "stock": 25322,
   "price": 3.1247,
   "model": "ESP32-C3-MINI-1-N4"
  },
@@ -109,19 +109,19 @@
  },
  "C2909890": {
   "code": "C2909890",
-  "stock": 8431,
+  "stock": 7612,
   "price": 1.654,
   "model": "SHT40-AD1B-R2"
  },
  "C2977588": {
   "code": "C2977588",
-  "stock": 18960,
+  "stock": 18505,
   "price": 0.1059,
   "model": "2.54-2*4"
  },
  "C3029440": {
   "code": "C3029440",
-  "stock": 281643,
+  "stock": 280760,
   "price": 0.0601,
   "model": "WAFER-PH2.0-2PWB"
  },
@@ -139,39 +139,39 @@
  },
  "C4184": {
   "code": "C4184",
-  "stock": 6153787,
+  "stock": 5969757,
   "price": 0.0017,
   "model": "0603WAF2002T5E"
  },
  "C49191471": {
   "code": "C49191471",
-  "stock": 2491,
+  "stock": 2481,
   "price": 11.3126,
   "model": "STCC4-D-R3"
  },
  "C492401": {
   "code": "C492401",
-  "stock": 411749,
+  "stock": 407535,
   "price": 0.0169,
   "model": "PZ254V-11-02P"
  },
  "C5736265": {
   "code": "C5736265",
-  "stock": 3338,
+  "stock": 3311,
   "price": 3.9918,
   "model": "ESP32-C6-MINI-1-N4"
  },
  "C709357": {
   "code": "C709357",
-  "stock": 254973,
+  "stock": 252901,
   "price": 0.0737,
   "model": "KH-TYPE-C-16P"
  },
  "C82942": {
   "code": "C82942",
-  "stock": 239054,
+  "stock": 172282,
   "price": 0.054,
   "model": "ME6211C33M5G-N"
  },
- "_ts": 1796791693.5830824
+ "_ts": 1796814213.831631
 }

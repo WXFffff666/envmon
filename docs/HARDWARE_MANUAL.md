@@ -121,8 +121,8 @@ ME6211 提供 500mA，**余量 40%**。
 |---|---|---|
 | GPIO4 | I²C SDA | 4.7k 上拉（R3） |
 | GPIO5 | I²C SCL | 4.7k 上拉（R4） |
-| GPIO0 | KEY_PAGE / ADC / 水位 | 复用，取决于固件（SW1 Pin1,2 ↔ Pin3,4） |
-| GPIO1 | KEY_WIFI / MOS | 复用（水位版亦用作 SW2 配网键） |
+| GPIO0 | SW1 备用键 / ADC / 水位 | 复用，取决于固件（SW1 Pin1,2 ↔ Pin3,4）。**SW1 已接但固件暂未读取** |
+| GPIO1 | 配网键 SW2 / MOS 栅极 | 复用；水位版也用它做 SW2 配网键 |
 | GPIO3 | 预留焊盘(U1.6) | 仅主控焊盘预留，未接实体开关（燃气版走 Web/HA 软重置） |
 | GPIO6 | LED_STATUS | 状态灯 |
 | GPIO7 | LED_PWR | 电源灯 |

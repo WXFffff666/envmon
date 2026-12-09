@@ -31,10 +31,17 @@ import json
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, ".."))
 DEPS = os.path.abspath(os.path.join(ROOT, "..", ".deps"))
-if os.path.isdir(DEPS) and DEPS not in sys.path:
-    sys.path.insert(0, DEPS)
 
-from PIL import Image, ImageDraw, ImageFont
+# 先试系统装的 Pillow，不行再退回 .deps。
+# 为什么：.deps 里的 Pillow 是 cp312 二进制，Python 3.13 下 import 会报
+# `cannot import name '_imaging'`。以前插到 sys.path 最前面，把系统那个能用的
+# 覆盖掉了，脚本直接崩。
+try:
+    from PIL import Image, ImageDraw, ImageFont
+except ImportError:
+    if os.path.isdir(DEPS) and DEPS not in sys.path:
+        sys.path.append(DEPS)
+    from PIL import Image, ImageDraw, ImageFont
 OUT_DIR = os.path.join(ROOT, "hardware", "out")
 BOM_DIR = os.path.join(ROOT, "bom")
 
