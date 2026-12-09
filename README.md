@@ -51,8 +51,8 @@
 > **要打印就看 `docs/HANDBOOK.pdf`**（20 页 A4，2.9MB）。
 > 重新生成：`python docs/make_handbook.py`
 - 配套数据：`netlist.json`（网络表）、`placement.csv`（嘉立创 SMT 坐标格式）
-- **生产数据**：`hardware/out/production/` —— Gerber / 贴片坐标 / BOM / 网表 / PDF / 3D 模型 / DXF，
-  重新导出：`python tools/lceda/export_drawings.py`
+- **生产数据**：`hardware/out/production/` —— Gerber / 贴片坐标 / BOM / 网表 / PDF / 3D 模型 / DXF
+  （重新导出：`python tools/lceda/export_drawings.py`，需 EDA 客户端在线）
 
 > ⚠️ 板框是 **61×55mm**，不是 61×41。0.96" OLED 模块 27.3mm 加上 U1 16.6mm
 > 在 41mm 高的板上放不下（上一版漏算水平重叠，OLED 会压住 U1）。
