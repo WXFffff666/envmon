@@ -161,9 +161,11 @@ def audit_stale():
     stale_terms = {
         "v1 平台": ["platformio.ini", "pio run"],
         "v1 自检": ["[i2c] SHT40", "[i2c] OLED"],
-        "v1 尺寸": ["27.2"],
         "已删除的功能": ["CO2 移出必要功能"],
     }
+    # v1 的 27.2 这个数字要单独用正则查：不能拿裸数字匹配，否则金额
+    # （¥27.20 焊点费）会被误报成旧尺寸。要求前面不是 ¥、后面不是数字。
+    stale_num = re.compile(r"(?<![¥\d])27\.2(?![\d])")
     md_files = glob.glob(os.path.join(ROOT, "**", "*.md"), recursive=True)
     for md in md_files:
         rel = os.path.relpath(md, ROOT)
@@ -180,6 +182,13 @@ def audit_stale():
                     if rel == "docs/SETUP_WINDOWS.md" and t == "PlatformIO":
                         continue
                     warn(f"{rel} 还有过期内容 {t!r}（{reason}）")
+        # v1 尺寸单独查（正则排除金额和法律条文里的数字）
+        if rel not in ("plan/DECISIONS.md", "plan/PLAN.md",
+                       "research/RESEARCH.md", "plan/PLAN_CO2.md"):
+            m = stale_num.search(text)
+            if m:
+                line_no = text[:m.start()].count("\n") + 1
+                warn(f"{rel}:{line_no} 还有过期内容 '27.2'（v1 尺寸）")
 
     # PLAN.md 是 v1 的，应该标注
     p = os.path.join(ROOT, "plan", "PLAN.md")
