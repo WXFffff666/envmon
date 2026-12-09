@@ -32,9 +32,11 @@
 
 ## 图纸（画板照这个）
 
+![封面](docs/img/cover.webp)
+
 | 原理图 | PCB 布局图 |
 |---|---|
-| ![原理图](hardware/out/schematic.png) | ![PCB](hardware/out/pcb_layout.png) |
+| ![原理图](hardware/out/eda_schematic.png) | ![PCB](hardware/out/eda_pcb.png) |
 
 ![接线图](hardware/out/wiring.png)
 
@@ -43,11 +45,14 @@
 - **PCB 布局图**：30 个贴装位号 + OLED 占位区、U1 左边天线净空区、双面铺铜、0 飞线 0 DRC
 - **接线图**：J2（`1=GND 2=3V3 3=SCL 4=SDA`）/ J3 引脚顺序、外壳开孔对照、装配顺序
 
+> ⚠️ **不要用 `hardware/out/schematic.png` 和 `pcb_layout.png`** —— 那是脚本手绘的示意图，
+> 器件画不全（U1 只画 10 个脚，真实 53 个）。原理图一律看 EDA 原生导出的 `eda_schematic.png`。
+
 > **要打印就看 `docs/HANDBOOK.pdf`**（20 页 A4，2.9MB）。
-> 图、表、成本数字都由脚本生成，排版和图纸不脱节：
-> 原理图和 PCB 布局各占一张横向 A4，代码块里的中文用雅黑混排。
 > 重新生成：`python docs/make_handbook.py`
 - 配套数据：`netlist.json`（网络表）、`placement.csv`（嘉立创 SMT 坐标格式）
+- **生产数据**：`hardware/out/production/` —— Gerber / 贴片坐标 / BOM / 网表 / PDF / 3D 模型 / DXF，
+  重新导出：`python tools/lceda/export_drawings.py`
 
 > ⚠️ 板框是 **61×55mm**，不是 61×41。0.96" OLED 模块 27.3mm 加上 U1 16.6mm
 > 在 41mm 高的板上放不下（上一版漏算水平重叠，OLED 会压住 U1）。
@@ -56,13 +61,17 @@
 
 ## 成品效果
 
-| 带屏版 | 上墙效果 |
-|---|---|
-| ![带屏版](enclosure/out/mockup_front.png) | ![上墙](enclosure/out/mockup_wall.png) |
+![带屏版与无屏版对比 + 三种空气状态](docs/img/mockup-compare.webp)
 
-![版本对比与空气状态](enclosure/out/mockup_compare.png)
+| 3D 打印外壳零件 | 六个版本 |
+|---|---|
+| ![外壳零件](docs/img/enclosure-3d.webp) | ![六个版本](docs/img/variants-grid.webp) |
 
 屏幕内容按 `firmware/display.yaml` 的真实布局绘制：顶栏时间+日期、大字温度、湿度进度条、VOC 分级（`0.96" SSD1306` 单色 OLED 反白高亮角标自动切换 `GOOD / ! POOR / ! BAD`）。
+
+> 这 4 张图由 `scripts/envmon_art/` 生成（`python scripts/envmon_art/cover.py` 等），
+> OLED 一律纯黑底白字单色，与固件里的真实坐标一致。
+> STL 真实渲染图见 `enclosure/out/`（`preview_all.png`、`parts_preview/`、`variant_preview/`）。
 
 ---
 
