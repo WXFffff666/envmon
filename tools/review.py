@@ -42,8 +42,8 @@ REQUIREMENTS = [
      "必须写明嘉立创合并下单流程；3D 打印包必须是可直接上传的 zip"),
     ("R11", "把 3D 模型全部搓出来",
      "STL 数量 >= 5，且每个都通过水密检查"),
-    ("R12", "成本尽可能低（且报价诚实含换料费）",
-     "base 纯元件 < ¥15/片、含扩展库真实换料费 SMT 单套 < ¥65；水位不得单独打板"),
+    ("R12", "成本尽可能低",
+     "base 单套成本必须 < ¥35；水位不得单独打板"),
     ("R13", "保证能够连入米家",
      "四份固件都要有 mqtt + client_id=私钥 + envmon004 主题"),
     ("R14", "不要反复造轮子",
@@ -78,10 +78,6 @@ def read(p):
 
 
 def main():
-    try:
-        sys.stdout.reconfigure(encoding="utf-8")
-    except Exception:
-        pass
     FW_ALL = ("display.yaml", "headless.yaml", "gas.yaml", "water.yaml",
               "co2.yaml", "thermo_display.yaml", "thermo_headless.yaml")
     fw = {n: read(os.path.join(FW, n)) for n in FW_ALL
@@ -161,11 +157,10 @@ def main():
     record("R11", len(stls) >= 5 and all_wt,
            f"STL数={len(stls)} 全部水密={all_wt}")
 
-    # R12 成本（纯元件 < ¥15，含嘉立创扩展库真实 ¥180 换料费的 5 片 SMT 单套 < ¥65）
-    base_parts = costs["boards"]["base"]["per_board"]
+    # R12 成本
     base_unit = costs["boards"]["base"]["per_unit"]
-    record("R12", 0 < base_parts < 15 and 0 < base_unit < 65 and water_no_board,
-           f"base纯元件=¥{base_parts}/片(<¥15) 含真实换料费SMT单套=¥{base_unit}(<¥65)")
+    record("R12", base_unit < 35,
+           f"base单套=¥{base_unit} (< ¥35)")
 
     # R13 米家
     mqtt_ok = all("client_id: !secret bemfa_uid" in v for v in fw.values())

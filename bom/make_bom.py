@@ -51,8 +51,8 @@ BASE_PARTS = [
      "USB ESD 保护"),
     ("KH-TYPE-C-16P", "C709357", "USB-C-SMD_16P", ["J1"], 16,
      "USB-C 母座（必须 16P）"),
-    ("2.54-1*4PFemale", "C2718488", "HDR-TH_4P-P2.54-V-F", ["J2"], 4,
-     "J2 OLED 1x4P 排母座 (1=GND 2=3V3 3=SCL 4=SDA)"),
+    ("PZ254V-12-4P", "C492419", "HDR-TH_4P-P2.54", ["J2"], 4,
+     "J2 OLED 排母座"),
     ("2.54-2*4", "C2977588", "HDR-TH_2x4P-P2.54", ["J3"], 8,
      "J3 扩展口（燃气/水位/CO2 共用）"),
     ("PZ254V-11-02P", "C492401", "HDR-TH_2P-P2.54", ["J4"], 2,
@@ -102,8 +102,8 @@ THERMO_PARTS = [
      "USB ESD 保护"),
     ("KH-TYPE-C-16P", "C709357", "USB-C-SMD_16P", ["J1"], 16,
      "USB-C 母座（必须 16P）"),
-    ("2.54-1*4PFemale", "C2718488", "HDR-TH_4P-P2.54-V-F", ["J2"], 4,
-     "J2 OLED 1x4P 排母"),
+    ("PZ254V-12-4P", "C492419", "HDR-TH_4P-P2.54", ["J2"], 4,
+     "J2 OLED 排母"),
     ("TS-1187B-C", "C405945", "SW-SMD_4P-L4.8-W4.8", ["SW2"], 4,
      "SW2 配网键"),
     ("KT-0603B", "C2288", "LED-0603", ["D1"], 2,
@@ -340,23 +340,19 @@ def main():
     else:
         print("\n[OK] 所有编号均有库存")
 
-    # 焊点费单价（经济型 SMT：工程费 ¥50 + 焊点 ¥0.01/点 + 扩展库换料 ¥20/种；
-    # 插件 J2/J3/J4 推荐到手自焊，若全交嘉立创后焊需另加插件工程费 ¥20 + 换料 ¥20/种 + ¥0.1/点）
+    # 焊点费单价
     SOLDER = 0.01
     tiers = {}
 
     b_rows, b_total, b_pts = build(BASE_PARTS, PASSIVES, prices)
-    # base SMT 扩展库 9 种（U1..U5, J1, SW1/2, D1, D2）× ¥20 = ¥180；阻容 8 种全为基础库 ¥0
-    b_smd_pts = b_pts - (4 + 8 + 2)
     tiers["base"] = (b_rows, b_total, b_pts,
-                     50.0 + b_smd_pts * 5 * SOLDER + b_total * 5 + 4.0 + 180.0,
-                     "必要功能（PCB 免费券 ¥0 + SMT 贴片 + 自焊 3 个排针）")
+                     50.0 + b_pts * 5 * SOLDER + b_total * 5 + 4.0 + 30.0,
+                     "必要功能")
 
     g_rows, g_total, g_pts = build(GAS_PARTS, GAS_PASSIVES, prices)
-    g_smd_pts = g_pts - 8
     tiers["gas"] = (g_rows, g_total, g_pts,
-                    50.0 + g_smd_pts * 5 * SOLDER + g_total * 5 + 2.0 + 60.0,
-                    "可选扩展：可燃气体（自焊 J1 排针）")
+                    50.0 + g_pts * 5 * SOLDER + g_total * 5 + 2.0 + 15.0,
+                    "可选扩展：可燃气体")
 
     # 水位：不单独打板。主板已焊 J4 水位座，直接插两根导线就是电极。
     w_rows, w_total, w_pts = build(WATER_PARTS, WATER_PASSIVES, prices)
@@ -364,22 +360,19 @@ def main():
                       "不单独打板：主板 J4 插两根导线即可，导线约 ¥3")
 
     c_rows, c_total, c_pts = build(CO2_PARTS, CO2_PASSIVES, prices)
-    c_smd_pts = c_pts - 8
     tiers["co2"] = (c_rows, c_total, c_pts,
-                    50.0 + c_smd_pts * 5 * SOLDER + c_total * 5 + 2.0 + 20.0,
-                    "可选扩展：真 CO2 ppm（STCC4，自焊 J1 排针）")
+                    50.0 + c_pts * 5 * SOLDER + c_total * 5 + 2.0 + 15.0,
+                    "可选扩展：真 CO2 ppm（STCC4），米家 019 可显示")
 
     w6_rows, w6_total, w6_pts = build(WIFI6_PARTS, PASSIVES, prices)
-    w6_smd_pts = w6_pts - (4 + 8 + 2)
     tiers["base_wifi6"] = (w6_rows, w6_total, w6_pts,
-                           50.0 + w6_smd_pts * 5 * SOLDER + w6_total * 5
-                           + 4.0 + 180.0,
+                           50.0 + w6_pts * 5 * SOLDER + w6_total * 5
+                           + 4.0 + 30.0,
                            "WiFi 6 原生（ESP32-C6），WiFi 6/7 路由器免配置")
 
     t_rows, t_total, t_pts = build(THERMO_PARTS, THERMO_PASSIVES, prices)
-    t_smd_pts = t_pts - 4
     tiers["thermo"] = (t_rows, t_total, t_pts,
-                       50.0 + t_smd_pts * 5 * SOLDER + t_total * 5 + 3.0 + 160.0,
+                       50.0 + t_pts * 5 * SOLDER + t_total * 5 + 3.0 + 20.0,
                        "独立产品：只测温湿度，板框 50x32（带屏）/30x26（无屏）")
 
     for k in ("base", "gas", "water", "co2", "base_wifi6", "thermo"):

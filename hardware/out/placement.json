@@ -29,9 +29,9 @@
   ],
   "keepout": {
     "x1": 0.0,
-    "y1": 10.0,
-    "x2": 5.8,
-    "y2": 25.0,
+    "y1": 7.0,
+    "x2": 5.0,
+    "y2": 21.0,
     "rule": "无铜/无件/无走线"
   },
   "components": [
@@ -39,21 +39,21 @@
       "designator": "OLED",
       "model": "0.96\" SSD1306 模块",
       "mid_x": 30.5,
-      "mid_y": 39.0,
+      "mid_y": 39.4,
       "rotation": 0,
       "layer": "top",
       "size_mm": "27.3x27.3",
-      "note": "插在 J2 1x4P 排母上，占板上半部 27.3×27.3mm"
+      "note": "插接件不贴片，占板上半部 27.3mm"
     },
     {
       "designator": "U1",
       "model": "ESP32-C3-MINI-1-N4",
-      "mid_x": 9.2,
+      "mid_x": 13.5,
       "mid_y": 17.5,
-      "rotation": 90,
+      "rotation": 0,
       "layer": "top",
-      "size_mm": "14.33x16.85",
-      "note": "rot=90° 天线朝 -X 左板边，左侧 0..5.8mm 双面禁铜净空"
+      "size_mm": "16.85x14.33",
+      "note": "天线朝 -X 板边，左侧 5mm 净空"
     },
     {
       "designator": "U2",
@@ -63,7 +63,7 @@
       "rotation": 0,
       "layer": "top",
       "size_mm": "2.06x1.8",
-      "note": "离 U1 中心 47mm，测环境温湿度不受主控发热影响"
+      "note": "离 U1 中心 43mm，测环境不是机内"
     },
     {
       "designator": "U3",
@@ -73,7 +73,7 @@
       "rotation": 0,
       "layer": "top",
       "size_mm": "3.28x2.74",
-      "note": "离 U1 中心 46mm，右侧局部配有就近去耦电容"
+      "note": "离 U1 中心 42mm，加热丝不影响温湿度"
     },
     {
       "designator": "J1",
@@ -83,7 +83,7 @@
       "rotation": 0,
       "layer": "top",
       "size_mm": "9.65x8.27",
-      "note": "板左下角贴边，插口朝 -Y 正对底壳 USB 开孔"
+      "note": "板左下角贴边，正对底壳 USB 开孔"
     },
     {
       "designator": "U5",
@@ -93,73 +93,73 @@
       "rotation": 0,
       "layer": "top",
       "size_mm": "3.8x3.58",
-      "note": "紧邻 USB 入口，ESD 先于后级器件泄放"
+      "note": "USB 入口旁，ESD 先于被保护器件"
     },
     {
       "designator": "U4",
       "model": "ME6211C33M5G-N",
-      "mid_x": 26.0,
-      "mid_y": 4.8,
+      "mid_x": 25.5,
+      "mid_y": 5.0,
       "rotation": 0,
       "layer": "top",
       "size_mm": "3.55x3.7",
-      "note": "3.3V LDO，输入输出电容就近布置"
+      "note": "LDO，输出走线要短"
     },
     {
       "designator": "J2",
-      "model": "2.54-1*4PFemale",
+      "model": "PZ254V-12-4P",
       "mid_x": 30.5,
-      "mid_y": 51.0,
+      "mid_y": 22.0,
       "rotation": 0,
       "layer": "top",
-      "size_mm": "10.83x2.79",
-      "note": "1x4P OLED 排母（左起 1=GND 2=3V3 3=SCL 4=SDA），位于 OLED 模块上沿直插即用"
+      "size_mm": "5.79x5.33",
+      "note": "OLED 排母，紧贴模块下边缘（OLED 预留区从 y=25.75 起，所以压到 22）"
     },
     {
       "designator": "J3",
       "model": "2.54-2*4",
-      "mid_x": 43.0,
+      "mid_x": 46.8,
       "mid_y": 12.0,
       "rotation": 0,
       "layer": "top",
       "size_mm": "10.92x5.33",
-      "note": "2x4P 扩展排母，燃气/CO2 子板插此接口"
+      "note": "扩展口，燃气/CO2 板插这里"
     },
     {
       "designator": "J4",
       "model": "PZ254V-11-02P",
-      "mid_x": 54.0,
-      "mid_y": 42.0,
+      "mid_x": 50.0,
+      "mid_y": 38.0,
       "rotation": 0,
       "layer": "top",
       "size_mm": "2.74x5.28",
-      "note": "1x2P 水位电极针座（GND + GPIO0）"
+      "note": "水位电极座，插两根导线"
     },
     {
       "designator": "SW1",
       "model": "TS-1187B-C",
-      "mid_x": 56.0,
-      "mid_y": 8.22,
+      "mid_x": 57.0,
+      "mid_y": 8.0,
       "rotation": 0,
       "layer": "top",
       "size_mm": "8.0x5.63",
-      "note": "翻页键（GPIO0）"
+      "note": "翻页"
     },
     {
       "designator": "SW2",
       "model": "TS-1187B-C",
-      "mid_x": 56.0,
-      "mid_y": 16.22,
+      "mid_x": 57.0,
+      "mid_y": 16.0,
       "rotation": 0,
       "layer": "top",
       "size_mm": "8.0x5.63",
-      "note": "配网键（GPIO1，长按5s）"
+      "note": "配网（长按5s）"
     },
     {
       "designator": "D1",
       "model": "KT-0603B",
-      "mid_x": 48.5,
-      "mid_y": 23.0,
+      "mid_x": 46.5,
+      "mid_y": 26.0,
       "rotation": 0,
       "layer": "top",
       "size_mm": "3.03x1.65",
@@ -168,8 +168,8 @@
     {
       "designator": "D2",
       "model": "KT-0603G",
-      "mid_x": 48.5,
-      "mid_y": 19.8,
+      "mid_x": 46.5,
+      "mid_y": 23.0,
       "rotation": 0,
       "layer": "top",
       "size_mm": "3.03x1.65",
@@ -178,8 +178,8 @@
     {
       "designator": "R1",
       "model": "22R",
-      "mid_x": 21.0,
-      "mid_y": 12.2,
+      "mid_x": 31.0,
+      "mid_y": 8.2,
       "rotation": 0,
       "layer": "top",
       "size_mm": "2.92x1.47",
@@ -188,8 +188,8 @@
     {
       "designator": "R2",
       "model": "22R",
-      "mid_x": 21.0,
-      "mid_y": 15.2,
+      "mid_x": 35.0,
+      "mid_y": 8.2,
       "rotation": 0,
       "layer": "top",
       "size_mm": "2.92x1.47",
@@ -198,28 +198,28 @@
     {
       "designator": "R3",
       "model": "4.7k",
-      "mid_x": 49.5,
-      "mid_y": 35.5,
+      "mid_x": 46.5,
+      "mid_y": 30.0,
       "rotation": 0,
       "layer": "top",
       "size_mm": "2.92x1.47",
-      "note": "I2C SDA 上拉"
+      "note": "SDA 上拉"
     },
     {
       "designator": "R4",
       "model": "4.7k",
-      "mid_x": 49.5,
-      "mid_y": 38.5,
+      "mid_x": 46.5,
+      "mid_y": 33.0,
       "rotation": 0,
       "layer": "top",
       "size_mm": "2.92x1.47",
-      "note": "I2C SCL 上拉"
+      "note": "SCL 上拉"
     },
     {
       "designator": "R5",
       "model": "1k",
-      "mid_x": 43.5,
-      "mid_y": 23.0,
+      "mid_x": 41.0,
+      "mid_y": 24.0,
       "rotation": 0,
       "layer": "top",
       "size_mm": "2.92x1.47",
@@ -228,8 +228,8 @@
     {
       "designator": "R6",
       "model": "1k",
-      "mid_x": 43.5,
-      "mid_y": 19.8,
+      "mid_x": 41.0,
+      "mid_y": 21.0,
       "rotation": 0,
       "layer": "top",
       "size_mm": "2.92x1.47",
@@ -238,8 +238,8 @@
     {
       "designator": "R7",
       "model": "5.1k",
-      "mid_x": 19.5,
-      "mid_y": 8.8,
+      "mid_x": 39.0,
+      "mid_y": 8.2,
       "rotation": 0,
       "layer": "top",
       "size_mm": "2.92x1.47",
@@ -248,8 +248,8 @@
     {
       "designator": "R8",
       "model": "5.1k",
-      "mid_x": 24.5,
-      "mid_y": 8.8,
+      "mid_x": 43.0,
+      "mid_y": 7.6,
       "rotation": 0,
       "layer": "top",
       "size_mm": "2.92x1.47",
@@ -258,8 +258,8 @@
     {
       "designator": "R9",
       "model": "10k",
-      "mid_x": 26.5,
-      "mid_y": 18.5,
+      "mid_x": 24.5,
+      "mid_y": 10.0,
       "rotation": 0,
       "layer": "top",
       "size_mm": "2.92x1.47",
@@ -268,82 +268,82 @@
     {
       "designator": "C1",
       "model": "100nF",
-      "mid_x": 31.2,
-      "mid_y": 3.8,
+      "mid_x": 31.0,
+      "mid_y": 4.2,
       "rotation": 0,
       "layer": "top",
       "size_mm": "3.03x1.67",
-      "note": "VBUS 高频去耦"
+      "note": "VBUS 去耦"
     },
     {
       "designator": "C2",
       "model": "1uF",
-      "mid_x": 31.2,
-      "mid_y": 6.8,
+      "mid_x": 35.0,
+      "mid_y": 4.2,
       "rotation": 0,
       "layer": "top",
       "size_mm": "3.03x1.67",
-      "note": "LDO 输入去耦"
+      "note": "LDO 输入"
     },
     {
       "designator": "C3",
       "model": "10uF",
-      "mid_x": 36.0,
-      "mid_y": 3.8,
+      "mid_x": 43.0,
+      "mid_y": 4.2,
       "rotation": 0,
       "layer": "top",
       "size_mm": "3.03x1.67",
-      "note": "LDO 输出 3V3 储能"
+      "note": "3V3 储能"
     },
     {
       "designator": "C4",
       "model": "100nF",
-      "mid_x": 26.5,
-      "mid_y": 21.5,
+      "mid_x": 29.0,
+      "mid_y": 11.0,
       "rotation": 0,
       "layer": "top",
       "size_mm": "3.03x1.67",
-      "note": "EN 复位延时"
+      "note": "EN 延时"
     },
     {
       "designator": "C5",
       "model": "100nF",
-      "mid_x": 49.5,
-      "mid_y": 32.0,
+      "mid_x": 24.5,
+      "mid_y": 14.0,
       "rotation": 0,
       "layer": "top",
       "size_mm": "3.03x1.67",
-      "note": "U2 SHT40 就近去耦"
+      "note": "U1 去耦"
     },
     {
       "designator": "C6",
       "model": "1uF",
-      "mid_x": 49.5,
-      "mid_y": 27.0,
+      "mid_x": 39.0,
+      "mid_y": 4.2,
       "rotation": 0,
       "layer": "top",
       "size_mm": "3.03x1.67",
-      "note": "U3 SGP40 就近去耦"
+      "note": "LDO 输出"
     },
     {
       "designator": "C7",
       "model": "100nF",
-      "mid_x": 21.5,
-      "mid_y": 21.5,
+      "mid_x": 28.5,
+      "mid_y": 14.0,
       "rotation": 0,
       "layer": "top",
       "size_mm": "3.03x1.67",
-      "note": "U1 3V3 就近高频去耦"
+      "note": "U1 去耦"
     },
     {
       "designator": "C8",
       "model": "10uF",
-      "mid_x": 21.5,
-      "mid_y": 18.5,
+      "mid_x": 47.0,
+      "mid_y": 4.2,
       "rotation": 0,
       "layer": "top",
       "size_mm": "3.03x1.67",
-      "note": "U1 3V3 就近储能去耦"
+      "note": "3V3 储能"
     }
   ],
   "traces": [

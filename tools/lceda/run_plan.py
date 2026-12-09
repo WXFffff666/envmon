@@ -125,7 +125,6 @@ def place(plan: dict, project: dict) -> dict[str, dict]:
         "libraryUuid": c["libraryUuid"], "name": c["name"],
         "x": c["x"], "y": c["y"], "designator": c["ref"],
         "rotation": c.get("rotation", 0),
-        "properties": {"Supplier Part": c["lcsc"]},
     } for c in plan["components"]]
     print(f"放置器件：{len(ops)} 个")
     results = run_ops(ops, project, "place")
@@ -152,10 +151,10 @@ def read_geometry(plan: dict, project: dict, placed: dict[str, dict]) -> dict[st
 
 def build_wires(plan: dict, geo: dict[str, list[dict]]) -> tuple[list[dict], list[str]]:
     """把计划里的引线起点对准真实引脚坐标；返回 (wire ops, 问题列表)。"""
-    real: dict[tuple[str, str], tuple[float, float, str]] = {}
+    real: dict[tuple[str, str], tuple[float, float]] = {}
     for ref, pins in geo.items():
         for p in pins:
-            real[(ref, str(p["pinNumber"]))] = (p["x"], p["y"], p.get("side") or "")
+            real[(ref, str(p["pinNumber"]))] = (p["x"], p["y"])
 
     problems: list[str] = []
     wire_ops: list[dict] = []
@@ -167,22 +166,12 @@ def build_wires(plan: dict, geo: dict[str, list[dict]]) -> tuple[list[dict], lis
             ref, _, pad = refpin.partition(".")
             key = (ref, pad)
             if key in real:
-                rx, ry, rside = real[key]
+                rx, ry = real[key]
                 if (round(ln[0]), round(ln[1])) != (round(rx), round(ry)):
                     problems.append(
-                        f"引线起点与真实引脚不符 {refpin}: 计划({ln[0]},{ln[1]}) 实测({rx},{ry},side={rside})")
-                    # 用实测坐标与实测引脚所在边纠正外引方向，绝不反向横穿器件本体
-                    length = abs(ln[2] - ln[0]) + abs(ln[3] - ln[1])
-                    if rside == "left":
-                        dx, dy = -length, 0
-                    elif rside == "right":
-                        dx, dy = length, 0
-                    elif rside == "top":
-                        dx, dy = 0, length
-                    elif rside == "bottom":
-                        dx, dy = 0, -length
-                    else:
-                        dx, dy = ln[2] - ln[0], ln[3] - ln[1]
+                        f"引线起点与真实引脚不符 {refpin}: 计划({ln[0]},{ln[1]}) 实测({rx},{ry})")
+                    # 用实测坐标纠正，保证连通
+                    dx, dy = ln[2] - ln[0], ln[3] - ln[1]
                     ln = [rx, ry, rx + dx, ry + dy]
         op = {"op": "wire", "tag": w.get("ref"), "line": ln}
         if w.get("net"):

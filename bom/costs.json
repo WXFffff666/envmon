@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-08 09:36:11",
+  "generated": "2026-12-07 22:54:51",
   "price_source": "jlcpcb SMT component API (live)",
   "smt": {
     "engineering_fee": 50.0,
@@ -9,10 +9,10 @@
   "ref_check": "pass",
   "boards": {
     "base": {
-      "per_board": 12.93,
+      "per_board": 12.89,
       "points": 150,
-      "pcba_5": 305.47,
-      "per_unit": 61.09,
+      "pcba_5": 155.96,
+      "per_unit": 31.19,
       "parts": 30,
       "refs": [
         "U1",
@@ -46,13 +46,13 @@
         "C3",
         "C8"
       ],
-      "note": "必要功能（PCB 免费券 ¥0 + SMT 贴片 + 自焊 3 个排针）"
+      "note": "必要功能"
     },
     "base_wifi6": {
-      "per_board": 13.8,
+      "per_board": 13.76,
       "points": 150,
-      "pcba_5": 309.81,
-      "per_unit": 61.96,
+      "pcba_5": 160.3,
+      "per_unit": 32.06,
       "parts": 30,
       "refs": [
         "U1",
@@ -91,8 +91,8 @@
     "gas": {
       "per_board": 6.67,
       "points": 35,
-      "pcba_5": 146.68,
-      "per_unit": 29.34,
+      "pcba_5": 102.1,
+      "per_unit": 20.42,
       "parts": 9,
       "refs": [
         "U1",
@@ -105,13 +105,13 @@
         "C1",
         "C2"
       ],
-      "note": "可选扩展：可燃气体（自焊 J1 排针）"
+      "note": "可选扩展：可燃气体"
     },
     "co2": {
       "per_board": 11.45,
       "points": 36,
-      "pcba_5": 130.63,
-      "per_unit": 26.13,
+      "pcba_5": 126.05,
+      "per_unit": 25.21,
       "parts": 6,
       "refs": [
         "U1",
@@ -121,13 +121,13 @@
         "C1",
         "C2"
       ],
-      "note": "可选扩展：真 CO2 ppm（STCC4，自焊 J1 排针）"
+      "note": "可选扩展：真 CO2 ppm（STCC4），米家 019 可显示"
     },
     "thermo": {
-      "per_board": 5.27,
+      "per_board": 5.23,
       "points": 128,
-      "pcba_5": 245.57,
-      "per_unit": 49.11,
+      "pcba_5": 105.55,
+      "per_unit": 21.11,
       "parts": 25,
       "refs": [
         "U1",

@@ -440,9 +440,9 @@
     },
     {
       "ref": "J2",
-      "model": "2.54-1*4PFemale",
+      "model": "2.54-1*4P",
       "lcsc": "C2718488",
-      "package": "HDR 1x4 P2.54",
+      "package": "HDR 1x4 P2.54 排母",
       "pins": [
         {
           "num": "1",

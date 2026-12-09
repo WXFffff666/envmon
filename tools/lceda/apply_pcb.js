@@ -54,29 +54,13 @@ for (let i = 0; i < ops.length; i++) {
       out = await eda.pcb_Layer.setTheNumberOfCopperLayers(o.layers || 2);
 
     } else if (o.op === 'outline') {
-      // ['R', x, y, w, h, rotation, cornerRadius] —— 注意 TPcbSinglePolygon 规范中 (x, y) 为【左上角】，
-      // 矩形向下延伸到 y - h；传入底边 o.y 时左上角必须为 (o.y || 0) + o.h！
+      // ['R', x, y, w, h, rotation, cornerRadius] —— 圆角矩形，直接就是板框
       const poly = eda.pcb_MathPolygon.createPolygon(
-        ['R', o.x || 0, (o.y || 0) + o.h, o.w, o.h, 0, o.r || 0]);
+        ['R', o.x || 0, o.y || 0, o.w, o.h, 0, o.r || 0]);
       if (!poly) throw new Error('createPolygon 返回 undefined，检查参数');
       const pl = await eda.pcb_PrimitivePolyline.create(
         o.net || '', o.layer != null ? o.layer : 11, poly, o.lineWidth || 4, false);
       out = { primitiveId: val(pl, 'getState_PrimitiveId'), layer: val(pl, 'getState_Layer') };
-
-    } else if (o.op === 'keepout') {
-      // 禁止布线/禁止铺铜区（例如 ESP32 天线净空），rules 默认 [5,6,7] = 禁走线+禁填充+禁覆铜（不禁元件以免 U1 自身报错）
-      const poly = eda.pcb_MathPolygon.createPolygon(
-        ['R', o.x || 0, (o.y || 0) + o.h, o.w, o.h, 0, o.r || 0]);
-      if (!poly) throw new Error('createPolygon 返回 undefined');
-      const reg = await eda.pcb_PrimitiveRegion.create(
-        o.layer != null ? o.layer : 12, poly, o.rules || [5, 6, 7],
-        o.name || 'Antenna_Keepout', o.lineWidth || 6, false);
-      out = { primitiveId: val(reg, 'getState_PrimitiveId'), layer: val(reg, 'getState_Layer') };
-
-    } else if (o.op === 'cleanKeepouts') {
-      const ids = await eda.pcb_PrimitiveRegion.getAllPrimitiveId();
-      out = { found: (ids || []).length,
-              deleted: (ids || []).length ? await eda.pcb_PrimitiveRegion.delete(ids) : true };
 
     } else if (o.op === 'hole') {
       // 非金属化安装孔：焊盘外形 = 孔径，不产生环状铜
@@ -119,9 +103,11 @@ for (let i = 0; i < ops.length; i++) {
       out = bb ? { minX: bb.minX, minY: bb.minY, maxX: bb.maxX, maxY: bb.maxY } : null;
 
     } else if (o.op === 'pour') {
-      // 同 outline：['R', x, y, w, h, ...] 的 (x, y) 是左上角，底边为 o.y 时左上角 Y = (o.y || 0) + o.h。
+      // 文档示例是把 createPolygon 的结果**直接**传给 pour.create（参数名叫 complexPolygon，
+      // 但示例就是这么用的）。之前多包了一层 createComplexPolygon，覆铜建出来了却不灌注，
+      // 实测 61 条 GND 飞线一条都没消。
       const poly = eda.pcb_MathPolygon.createPolygon(
-        ['R', o.x || 0, (o.y || 0) + o.h, o.w, o.h, 0, o.r || 0]);
+        ['R', o.x || 0, o.y || 0, o.w, o.h, 0, o.r || 0]);
       if (!poly) throw new Error('createPolygon 返回 undefined');
       // preserveSilos（保留孤岛）默认给 true：
       // 传 false 时，填充引擎会把"没连到本网络焊盘"的铜当孤岛删掉；
@@ -335,12 +321,8 @@ for (let i = 0; i < ops.length; i++) {
         .map(l => ({ id: l.id, name: l.layerName || l.name, status: l.layerStatus }));
 
     } else if (o.op === 'cleanPours') {
-      const pouredIds = await eda.pcb_PrimitivePoured.getAllPrimitiveId().catch(() => []);
-      if ((pouredIds || []).length) {
-        await eda.pcb_PrimitivePoured.delete(pouredIds).catch(() => false);
-      }
       const ids = await eda.pcb_PrimitivePour.getAllPrimitiveId();
-      out = { found: (ids || []).length, pouredCleaned: (pouredIds || []).length,
+      out = { found: (ids || []).length,
               deleted: (ids || []).length ? await eda.pcb_PrimitivePour.delete(ids) : true };
 
     } else if (o.op === 'cleanHoles') {

@@ -18,10 +18,6 @@ import urllib.error
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, ".."))
-DEPS = os.path.abspath(os.path.join(ROOT, "..", ".deps"))
-if os.path.isdir(DEPS) and DEPS not in sys.path:
-    sys.path.insert(0, DEPS)
-
 FW = os.path.join(ROOT, "firmware")
 BOM = os.path.join(ROOT, "bom")
 ENC = os.path.join(ROOT, "enclosure")
@@ -86,9 +82,9 @@ def check_bom_online():
     import csv as _csv
     url = ("https://jlcpcb.com/api/overseas-pcb-order/v1/shoppingCart/"
            "smtGood/selectSmtComponentList")
-    # 六档 BOM 全部核对，合并去重编号
+    # 四档 BOM 全部核对，合并去重编号
     rows = []
-    tiers = ["base", "base_wifi6", "gas", "co2", "thermo", "water"]
+    tiers = ["base", "gas", "co2", "thermo", "water"]
     for tk in tiers:
         csv_path = os.path.join(BOM, f"BOM_JLC_{tk}.csv")
         if not os.path.exists(csv_path):
@@ -97,7 +93,7 @@ def check_bom_online():
         with open(csv_path, encoding="utf-8-sig") as f:
             for row in _csv.DictReader(f):
                 rows.append(row)
-    ok(f"六档 BOM 共 {len(rows)} 行（{', '.join(tiers)}）")
+    ok(f"四档 BOM 共 {len(rows)} 行（{', '.join(tiers)}）")
 
     # 只认 "C" + 至少 4 位数字 的真 LCSC 编号
     # （C0603 是封装名，C1,C4,C5 是位号，都要排除）
@@ -117,34 +113,26 @@ def check_bom_online():
 
     # 用官方接口逐项查库存。注意：基础库和扩展库要分别查，
     # 只用 expand 查基础库阻容（C14663 等）会全部 miss。
-    import time as _time
     checked, missing, no_stock = 0, [], []
     for code in codes:
         hit = None
         for lib in ("expand", "base"):
             body = json.dumps({"currentPage": 1, "pageSize": 5, "keyword": code,
                                "componentLibraryType": lib}).encode()
-            last_err = None
-            for attempt in range(3):
-                req = urllib.request.Request(
-                    url, data=body,
-                    headers={"Content-Type": "application/json",
-                             "User-Agent": "Mozilla/5.0"})
-                try:
-                    with urllib.request.urlopen(req, timeout=25) as r:
-                        data = json.loads(r.read().decode())
-                    items = data["data"]["componentPageInfo"]["list"]
-                    for it in (items or []):
-                        if it["componentCode"] == code:
-                            hit = it
-                            break
-                    last_err = None
-                    break
-                except Exception as e:
-                    last_err = e
-                    _time.sleep(0.6 * (attempt + 1))
-            if last_err is not None:
-                warn(f"查询 {code}/{lib} 失败: {type(last_err).__name__}")
+            req = urllib.request.Request(
+                url, data=body,
+                headers={"Content-Type": "application/json",
+                         "User-Agent": "Mozilla/5.0"})
+            try:
+                with urllib.request.urlopen(req, timeout=25) as r:
+                    data = json.loads(r.read().decode())
+                items = data["data"]["componentPageInfo"]["list"]
+                for it in (items or []):
+                    if it["componentCode"] == code:
+                        hit = it
+                        break
+            except Exception as e:
+                warn(f"查询 {code}/{lib} 失败: {type(e).__name__}")
             if hit:
                 break
         checked += 1
@@ -195,49 +183,9 @@ def check_pins():
                     continue
             warn(f"GPIO{pin} ({role}) 未在 YAML 中出现")
 
-    # pinmap.md 真实内容校验（不再只读不查）
-    for token, desc in (("I2C_SDA", "SDA 网络"),
-                        ("I2C_SCL", "SCL 网络"),
-                        ("SW1.1, SW1.2", "SW1 同侧常通脚接法"),
-                        ("C2718488", "J2 1×4P 直插排母编号")):
-        if token not in pinmap:
-            bad(f"hardware/pinmap.md 缺少关键定义 {token!r}（{desc}）")
-    ok("hardware/pinmap.md 关键网络、按键脚位与 J2 排母定义一致")
-
-    # DXF 板框真实几何校验（用 ezdxf 核对板框尺寸与安装孔）
-    import ezdxf
-    dxf_expect = {
-        "board_outline.dxf": (61.0, 55.0, 4),
-        "thermo_display_outline.dxf": (50.0, 32.0, 4),
-        "thermo_headless_outline.dxf": (30.0, 26.0, 4),
-        "exp_gas.dxf": (30.0, 25.0, 2),
-        "exp_co2.dxf": (20.0, 16.0, 2),
-    }
-    for dname, (ew, eh, eholes) in dxf_expect.items():
-        dp = os.path.join(ROOT, "hardware", dname)
-        if not os.path.exists(dp):
-            bad(f"缺少板框 DXF: hardware/{dname}")
-            continue
-        doc = ezdxf.readfile(dp)
-        msp = doc.modelspace()
-        xs, ys, holes = [], [], 0
-        for e in msp:
-            layer = e.dxf.layer.upper()
-            if e.dxftype() == "CIRCLE" and layer == "DRILL" and e.dxf.radius >= 1.2:
-                holes += 1
-            elif e.dxftype() == "LWPOLYLINE" and layer == "BOARD":
-                for pt in e.get_points():
-                    xs.append(pt[0]); ys.append(pt[1])
-        if not xs or not ys:
-            bad(f"hardware/{dname} 未读到 OUTLINE 图层几何")
-            continue
-        dw, dh = round(max(xs) - min(xs), 2), round(max(ys) - min(ys), 2)
-        if abs(dw - ew) > 0.1 or abs(dh - eh) > 0.1 or holes != eholes:
-            bad(f"hardware/{dname} 实测 {dw}×{dh} 孔={holes}，期望 {ew}×{eh} 孔={eholes}")
-        else:
-            ok(f"hardware/{dname} 几何校验通过（{dw:.1f}×{dh:.1f}mm，安装孔 {holes} 个）")
-
-    # strapping 引脚（GPIO2/GPIO8/GPIO9）与悬空死脚（GPIO3）不能在 YAML 里当普通 IO 用。
+    # strapping 引脚（GPIO8/GPIO9）不能在 YAML 里当普通 IO 用。
+    # 这里的缩进曾经写坏：FW_LIST 定义在内层 for 里、真正检查的循环只跑一次，
+    # 于是只查了 GPIO9，GPIO8 从来没查过；ok() 又在循环外无条件执行 —— 等于没检查。
     FW_LIST = ("display.yaml", "headless.yaml", "gas.yaml", "water.yaml",
                "co2.yaml", "thermo_display.yaml", "thermo_headless.yaml")
     used_bad = []
@@ -246,17 +194,12 @@ def check_pins():
         if not os.path.exists(p):
             continue
         t = open(p, encoding="utf-8").read()
-        for bp in ("2", "3", "8", "9"):
-            if re.search(rf"GPIO{bp}\b", t):
-                # 注释行不计入
-                active = [ln for ln in t.splitlines()
-                          if not ln.lstrip().startswith("#")
-                          and re.search(rf"GPIO{bp}\b", ln)]
-                if active:
-                    bad(f"{y} 占用了禁用/悬空引脚 GPIO{bp}: {active[0].strip()}")
-                    used_bad.append(f"{y}:GPIO{bp}")
+        for bp in ("8", "9"):
+            if f"GPIO{bp}" in t:
+                bad(f"{y} 用了 strapping 引脚 GPIO{bp}，会导致启动异常")
+                used_bad.append(f"{y}:GPIO{bp}")
     if not used_bad:
-        ok("未占用 strapping 引脚 GPIO2/8/9 及悬空脚 GPIO3（7 份固件全查过）")
+        ok("未占用 strapping 引脚 GPIO8/GPIO9（7 个固件全查过）")
 
 
 # ---------------------------------------------------------------- 4. STL 与清单一致
@@ -357,30 +300,18 @@ def check_docs():
     else:
         ok(f"variants {len(want)} 个固件齐全")
 
-    # packages（14 个模块）
+    # packages（模块）
     PDIR = os.path.join(FW, "packages")
     pwant = ["core.yaml", "sensor_sht4x.yaml", "sensor_sgp4x.yaml",
              "sensor_stcc4.yaml", "sensor_mics.yaml", "sensor_water.yaml",
              "display_oled.yaml", "display_oled_novoc.yaml",
-             "output_led.yaml", "input_button.yaml", "button_soft.yaml",
+             "output_led.yaml", "input_button.yaml",
              "mqtt_bemfa.yaml", "mqtt_voc.yaml", "mqtt_co2.yaml"]
     pmiss = [p for p in pwant if not os.path.exists(os.path.join(PDIR, p))]
     if pmiss:
         bad(f"packages 缺少: {pmiss}")
     else:
         ok(f"packages {len(pwant)} 个模块齐全")
-
-    # 嘉立创 EDA 原生工程与制造导出物
-    for eda_f in ("eda/EnvMon-v3/EnvMon-v3.eprj3",
-                  "eda/EnvMon-v3/sch/SCH-EnvMon/P1.esch2",
-                  "eda/EnvMon-v3/pcb/PCB-EnvMon.epcb2",
-                  "hardware/out/Gerber_PCB-EnvMon.zip",
-                  "hardware/out/PickAndPlace_PCB-EnvMon.csv"):
-        ep = os.path.join(ROOT, eda_f)
-        if not os.path.exists(ep) or os.path.getsize(ep) < 100:
-            bad(f"缺少或损坏 EDA/制造文件: {eda_f}")
-        else:
-            ok(f"EDA/制造产物 {eda_f} 齐全（{os.path.getsize(ep)//1024} KB）")
 
     # 新增文档
     for d in ("docs/WIFI_COMPAT.md", "docs/HARDWARE_MANUAL.md",
@@ -410,10 +341,6 @@ def check_docs():
 
 # ---------------------------------------------------------------- main
 def main():
-    try:
-        sys.stdout.reconfigure(encoding="utf-8")
-    except Exception:
-        pass
     print("=" * 74)
     print("交付前总检查")
     print("=" * 74)

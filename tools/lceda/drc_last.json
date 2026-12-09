@@ -1,7 +1,68 @@
 {
- "state": "passed",
- "totalCount": 0,
+ "state": "failed",
+ "totalCount": 4,
  "failedItems": 0,
- "violations": [],
- "checkedAt": 1796722072679
+ "violations": [
+  {
+   "ruleName": "Common",
+   "errorType": "No Connection",
+   "layerIds": [
+    12
+   ],
+   "position": {
+    "x": 2002,
+    "y": 1063
+   },
+   "obj1": "9a94f641889b4761",
+   "obj1Type": "Via",
+   "explanation": "Common",
+   "globalIndex": "err0"
+  },
+  {
+   "ruleName": "Common",
+   "errorType": "No Connection",
+   "layerIds": [
+    1
+   ],
+   "position": {
+    "x": 2089.477,
+    "y": 1062.993
+   },
+   "obj1": "cc0622bbed157ef4e11",
+   "obj1Type": "SMD Pad",
+   "explanation": "Common",
+   "globalIndex": "err1"
+  },
+  {
+   "ruleName": "Common",
+   "errorType": "No Connection",
+   "layerIds": [
+    12
+   ],
+   "position": {
+    "x": 2002,
+    "y": 1259.8
+   },
+   "obj1": "951981e1bd7e90c8",
+   "obj1Type": "Via",
+   "explanation": "Common",
+   "globalIndex": "err2"
+  },
+  {
+   "ruleName": "Common",
+   "errorType": "No Connection",
+   "layerIds": [
+    1
+   ],
+   "position": {
+    "x": 2129.9,
+    "y": 1259.844
+   },
+   "obj1": "eafe7cd53c506eeae8",
+   "obj1Type": "SMD Pad",
+   "explanation": "Common",
+   "globalIndex": "err3"
+  }
+ ],
+ "checkedAt": 1796788532923
 }

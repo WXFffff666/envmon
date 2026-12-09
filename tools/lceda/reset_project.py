@@ -28,16 +28,8 @@ def main() -> int:
     except Exception:
         pass
 
-    mode = "full"
-    if "--stage-old" in sys.argv:
-        mode = "stage"
-    elif "--purge-old" in sys.argv:
-        mode = "purge"
-
     cmd = [sys.executable, os.path.join(HERE, "lceda.py"), "js",
-           os.path.join(HERE, "reset_docs.js"),
-           "--args", json.dumps({"mode": mode}),
-           "--timeout", "300000"]
+           os.path.join(HERE, "reset_docs.js"), "--timeout", "300000"]
     p = subprocess.run(cmd, capture_output=True, timeout=600)
     out = (p.stdout or b"").decode("utf-8", "replace")
     i = out.find("{")

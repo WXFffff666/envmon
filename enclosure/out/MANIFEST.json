@@ -16,73 +16,73 @@
       "bbox_mm": [
         65.7,
         59.7,
-        8.0
+        3.8
       ],
-      "volume_mm3": 6944.3,
-      "est_material_g": 3.1,
+      "volume_mm3": 6588.1,
+      "est_material_g": 2.9,
       "watertight": true,
-      "overhang_mm2": 147.3,
+      "overhang_mm2": 306.0,
       "orientation": "外表面（光滑面）贴热床",
       "rotate": "已翻面，无需再转",
-      "supports": "不需要（四边卡扣凸缘与按键导筒朝上自然生长）",
-      "notes": "翻面导出外表面最光洁；OLED 直插主板 J2 免剪脚"
+      "supports": "不需要（凸缘朝上自然生长）",
+      "notes": "翻面导出，打出来外表面最光洁；OLED 卡位柱会自动桥接"
     },
     {
       "file": "A_shell_bottom.stl",
       "bbox_mm": [
         65.7,
         59.7,
-        22.2
+        19.0
       ],
-      "volume_mm3": 17101.6,
-      "est_material_g": 7.6,
+      "volume_mm3": 15407.8,
+      "est_material_g": 6.8,
       "watertight": true,
-      "overhang_mm2": 224.4,
+      "overhang_mm2": 284.9,
       "orientation": "底面贴热床",
       "rotate": "无需旋转",
-      "supports": "局部需要（USB 沉台开孔与背面磁铁槽悬空处）",
-      "notes": "4 颗 M2×5 从壳内锁入螺柱，底壳背面无螺丝孔"
+      "supports": "需要（USB 与按键开孔处悬空）",
+      "notes": "开孔朝侧面，避免支撑料落进腔体"
     },
     {
       "file": "B_cover_grille.stl",
       "bbox_mm": [
         65.7,
         59.7,
-        8.0
+        2.75
       ],
-      "volume_mm3": 8118.3,
-      "est_material_g": 3.6,
+      "volume_mm3": 7663.2,
+      "est_material_g": 3.4,
       "watertight": true,
-      "overhang_mm2": 11.9,
+      "overhang_mm2": 0.0,
       "orientation": "外表面贴热床",
       "rotate": "已翻面，无需再转",
       "supports": "不需要",
-      "notes": "23 个格栅孔靠桥接成型，四边卡扣压入底壳锁紧"
+      "notes": "23 个格栅孔靠桥接成型，桥接距离 2mm 无需支撑"
     },
     {
       "file": "B_shell_bottom.stl",
       "bbox_mm": [
         65.7,
         59.7,
-        22.2
+        19.0
       ],
-      "volume_mm3": 17101.6,
-      "est_material_g": 7.6,
+      "volume_mm3": 15475.9,
+      "est_material_g": 6.9,
       "watertight": true,
-      "overhang_mm2": 224.4,
+      "overhang_mm2": 271.3,
       "orientation": "底面贴热床",
       "rotate": "无需旋转",
-      "supports": "局部需要（USB 沉台开孔与背面磁铁槽悬空处）",
-      "notes": "与 A 版底壳完全相同，可互换"
+      "supports": "需要（USB 与按键开孔处悬空）",
+      "notes": "与 A 版底壳相同"
     },
     {
       "file": "feet_x4.stl",
       "bbox_mm": [
-        16.4,
-        16.4,
+        60.7,
+        54.7,
         1.2
       ],
-      "volume_mm3": 149.7,
+      "volume_mm3": 135.5,
       "est_material_g": 0.1,
       "watertight": true,
       "overhang_mm2": 0.0,
@@ -114,10 +114,10 @@
         36.7,
         3.8
       ],
-      "volume_mm3": 2859.6,
-      "est_material_g": 1.3,
+      "volume_mm3": 2741.4,
+      "est_material_g": 1.2,
       "watertight": true,
-      "overhang_mm2": 144.0,
+      "overhang_mm2": 306.0,
       "orientation": "外表面贴热床",
       "rotate": "已翻面，无需再转",
       "supports": "不需要（凸缘朝上）",
@@ -128,12 +128,12 @@
       "bbox_mm": [
         54.7,
         36.7,
-        22.2
+        19.0
       ],
-      "volume_mm3": 10638.9,
-      "est_material_g": 4.7,
+      "volume_mm3": 9356.3,
+      "est_material_g": 4.2,
       "watertight": true,
-      "overhang_mm2": 184.4,
+      "overhang_mm2": 269.0,
       "orientation": "底面贴热床",
       "rotate": "无需旋转",
       "supports": "需要（USB/按键孔 + 磁铁凸台）",
@@ -144,12 +144,12 @@
       "bbox_mm": [
         34.7,
         30.7,
-        3.8
+        2.75
       ],
-      "volume_mm3": 2003.7,
-      "est_material_g": 0.9,
+      "volume_mm3": 1871.2,
+      "est_material_g": 0.8,
       "watertight": true,
-      "overhang_mm2": 12.5,
+      "overhang_mm2": 0.0,
       "orientation": "外表面贴热床",
       "rotate": "已翻面，无需再转",
       "supports": "不需要",
@@ -158,14 +158,14 @@
     {
       "file": "thermo_h_shell.stl",
       "bbox_mm": [
-        34.7,
+        42.2,
         30.7,
-        22.2
+        19.0
       ],
-      "volume_mm3": 6673.2,
-      "est_material_g": 3.0,
+      "volume_mm3": 5761.1,
+      "est_material_g": 2.6,
       "watertight": true,
-      "overhang_mm2": 169.7,
+      "overhang_mm2": 370.0,
       "orientation": "底面贴热床",
       "rotate": "无需旋转",
       "supports": "需要（USB/按键孔 + 磁铁凸台）",

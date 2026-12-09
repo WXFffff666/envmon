@@ -28,13 +28,10 @@ import sys
 import csv
 import json
 
+from PIL import Image, ImageDraw, ImageFont
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, ".."))
-DEPS = os.path.abspath(os.path.join(ROOT, "..", ".deps"))
-if os.path.isdir(DEPS) and DEPS not in sys.path:
-    sys.path.insert(0, DEPS)
-
-from PIL import Image, ImageDraw, ImageFont
 OUT_DIR = os.path.join(ROOT, "hardware", "out")
 BOM_DIR = os.path.join(ROOT, "bom")
 
@@ -616,8 +613,8 @@ def make_cover(doc):
             ("第 1 章", "这块板解决什么问题：系统框图 + 九个版本怎么选"),
             ("第 2 章", "怎么读这套图纸：四张图各看什么、图例"),
             ("第 3–4 章", "原理图横向整页 + 分块精讲：每个电阻为什么是这个值"),
-            ("第 5–6 章", "网络表（21 个网络）+ PCB 布局横向整页"),
-            ("第 7–9 章", "热设计铁律、走线宽度计算、30 个位号坐标"),
+            ("第 5–6 章", "网络表（22 个网络）+ PCB 布局横向整页"),
+            ("第 7–9 章", "热设计铁律、走线宽度计算、31 个位号坐标"),
             ("第 10–12 章", "接线图、BOM、逐项成本（实时抓价）"),
             ("第 13–14 章", "装配顺序、上电前必做、15 条验收清单"),
             ("附录 A–C", "固件引脚矩阵、打印说明、下单与免费券地址"),
@@ -632,13 +629,13 @@ def make_cover(doc):
         d.line([(PAD_L, y), (PW - PAD_R, y)], fill=RULE, width=max(1, p(2)))
         y += p(34)
         spec = [
-            ("主控", "ESP32-C3-MINI-1-N4（当前原生 PCB 专用；C6 焊盘号不同需改线）"),
+            ("主控", "ESP32-C3-MINI-1-N4（可选 C6 版，Wi-Fi 6 原生）"),
             ("板框", "61.0 × 55.0 mm · 双面 1.6mm · 绿油 OSP · 四角 R2"),
             ("传感器", "SHT40 温湿度 · SGP40 VOC · 扩展板挂 STCC4 真 CO2 / "
                        "MiCS-5524 燃气"),
-            ("接入", "巴法云 MQTT（004 品类温湿度同步米家 App，多参数进看板/HA）"),
-            ("制造", "嘉立创免费打板（每月 2 张券）+ 经济型 SMT（5 片起）或自焊"),
-            ("成本", "基础板 ¥61.09/套 SMT PCBA（含 ¥180 换料费），纯元件仅 ¥12.93/片"),
+            ("接入", "巴法云 MQTT → 米家 App，同一主题前缀分四类"),
+            ("制造", "嘉立创免费打板（每月 2 张券）+ 经济型 SMT，5 片起"),
+            ("成本", "基础板 ¥31.19/套 PCBA（5 片批量），100 片约 ¥15.19"),
         ]
         for k, v in spec:
             d.text((PAD_L, y), k, font=font(F_BOLD, p(15)), fill=DIM)

@@ -25,32 +25,16 @@ function textAnchorsOf(geo) {
   return { keys, got: m, count: (geo.textAnchors || []).length };
 }
 
-const projLibUuid = await eda.lib_LibrariesList.getProjectLibraryUuid().catch(() => 'project');
-
 for (const lcsc of lcscIds) {
   const rec = { lcsc };
   try {
-    // 优先查当前工程库（与 sch_SourcePrimitiveComponent.add「工程库有唯一副本则直接复用」的解析规则一致），
-    // 未命中再回退到系统库 getByLcscIds（如新增器件 C2718488）。
-    let dev = null;
-    let fromProjectLib = false;
-    if (projLibUuid) {
-      const hits = await eda.lib_Device.search(lcsc, projLibUuid).catch(() => []);
-      dev = (hits || []).find(x =>
-        x.supplierId === lcsc ||
-        (x.otherProperty && x.otherProperty['Supplier Part'] === lcsc)
-      ) || null;
-      if (dev) fromProjectLib = true;
-    }
-    if (!dev) {
-      dev = await eda.lib_Device.getByLcscIds(lcsc);
-    }
+    const dev = await eda.lib_Device.getByLcscIds(lcsc);
     if (!dev) { rec.error = 'device not found'; out.parts[lcsc] = rec; continue; }
     rec.name = dev.name;
-    rec.libraryUuid = fromProjectLib ? projLibUuid : dev.libraryUuid;
+    rec.libraryUuid = dev.libraryUuid;
     rec.deviceUuid = dev.uuid;
     rec.symbolUuid = dev.symbolUuid;
-    rec.symbolLibraryUuid = fromProjectLib ? projLibUuid : (dev.symbol && dev.symbol.libraryUuid);
+    rec.symbolLibraryUuid = dev.symbol && dev.symbol.libraryUuid;
     rec.footprintUuid = dev.footprintUuid;
     rec.designatorPrefix = dev.otherProperty && dev.otherProperty.Designator;
     rec.manufacturerPart = dev.otherProperty && dev.otherProperty['Manufacturer Part'];

@@ -14,9 +14,6 @@ import json
 import glob
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DEPS = os.path.abspath(os.path.join(HERE, "..", "..", ".deps"))
-if os.path.isdir(DEPS) and DEPS not in sys.path:
-    sys.path.insert(0, DEPS)
 OUT = os.path.join(HERE, "out")
 HW_OUT = os.path.abspath(os.path.join(HERE, "..", "hardware", "out"))
 PARTS_DIR = os.path.join(OUT, "parts_preview")
@@ -29,103 +26,63 @@ from PIL import Image, ImageDraw, ImageFont
 
 FONT_DIR = r"C:\Windows\Fonts"
 
-# 全部 12 个 3D 模型的分类与说明（10 个外壳/配件 STL + 2 个扩展子板 3D 装配参考 STL，0 漏件）
+# 每个零件的说明（摆放/支撑来自 pack_stl.py 的 ORIENT）
 PART_INFO = {
     "A_shell_bottom.stl": {
-        "cat": "① 主机外壳 · 带屏版 (A)",
         "title": "带屏版底壳",
-        "use": "装 61×55 主板 + 背面 4 颗磁铁",
+        "use": "装 PCB + 磁铁",
         "orient": "底面贴热床，无需旋转",
-        "support": "局部支撑（USB 沉台孔 + 背面磁铁槽）",
-        "note": "4 颗 M2×5 从壳内锁入螺柱，正反面均无外露螺丝孔",
+        "support": "需要（USB/按键孔 + 磁铁凸台）",
+        "note": "螺丝从背面沉头孔进，正面看不到",
     },
     "A_cover_oled.stl": {
-        "cat": "① 主机外壳 · 带屏版 (A)",
-        "title": "带屏版顶盖（四边卡扣）",
-        "use": "上半部 26×19 屏幕窗 + 10 进气孔 + 2 按键导筒",
-        "orient": "已翻面导出，光滑外表面贴热床",
-        "support": "不需要（凸缘与按键导筒朝上生长）",
-        "note": "OLED 免剪脚直插主板 J2，顶盖四边卡扣压入锁紧",
+        "title": "带屏版顶盖",
+        "use": "26×19 屏幕窗 + 10 进气孔",
+        "orient": "已翻面，外表面贴热床",
+        "support": "不需要（凸缘朝上）",
+        "note": "OLED 模块从背面压进 4 个卡位柱",
     },
     "B_shell_bottom.stl": {
-        "cat": "② 主机外壳 · 无屏版 (B)",
         "title": "无屏版底壳",
-        "use": "与 A 版底壳完全通用（61×55 主板）",
+        "use": "与 A 版通用（只少 2 个按键孔）",
         "orient": "底面贴热床，无需旋转",
-        "support": "局部支撑（USB 沉台孔 + 背面磁铁槽）",
-        "note": "带 USB-C 粗线头护套外沉台，插头直插到底",
+        "support": "需要（USB/按键孔 + 磁铁凸台）",
+        "note": "PCB 相同，可互换",
     },
     "B_cover_grille.stl": {
-        "cat": "② 主机外壳 · 无屏版 (B)",
-        "title": "无屏版顶盖（四边卡扣）",
-        "use": "23 孔蜂窝进气格栅 + 2 按键导筒",
-        "orient": "已翻面导出，光滑外表面贴热床",
+        "title": "无屏版顶盖",
+        "use": "23 孔进气格栅",
+        "orient": "已翻面，外表面贴热床",
         "support": "不需要",
-        "note": "适用无屏/燃气/CO2/水位版，竖挂墙面稳固不掉",
+        "note": "中心留实心，可贴标",
     },
     "panel_acrylic.stl": {
-        "cat": "③ 通用配件 · 面板与脚垫",
-        "title": "亚克力面板（定制参考件）",
-        "use": "正面装饰面板，立创面板 ¥20 起定制",
-        "orient": "非 3D 打印件（面板厂激光切割）",
+        "title": "亚克力面板（参考件）",
+        "use": "正面板，¥20 定制",
+        "orient": "不是 3D 打印件",
         "support": "—",
-        "note": "窗口已对齐上半部 OLED，下单上传至 szlcmb.com",
+        "note": "真实下单上传 DXF 到 szlcmb.com",
     },
     "feet_x4.stl": {
-        "cat": "③ 通用配件 · 面板与脚垫",
-        "title": "连体防滑脚垫 ×4",
-        "use": "桌面平放时贴于底壳四角",
-        "orient": "平底贴热床，无需旋转",
+        "title": "脚垫 ×4",
+        "use": "垫在底壳下面",
+        "orient": "平底贴热床",
         "support": "不需要",
-        "note": "井字细筋连成单件（0 孤岛），到货手掰即分 4 颗",
-    },
-    "thermo_d_shell.stl": {
-        "cat": "④ 独立温湿度计 · 紧凑外壳",
-        "title": "温湿度计带屏底壳",
-        "use": "装 50×32 紧凑温湿度计板 + 磁铁",
-        "orient": "底面贴热床，无需旋转",
-        "support": "局部支撑（USB 孔 + 磁铁槽）",
-        "note": "独立小板方案（需单独绘制 50×32 PCB）",
-    },
-    "thermo_d_cover.stl": {
-        "cat": "④ 独立温湿度计 · 紧凑外壳",
-        "title": "温湿度计带屏顶盖",
-        "use": "居中 26×19 屏幕窗 + 右侧 5 进气孔",
-        "orient": "已翻面导出，外表面贴热床",
-        "support": "不需要",
-        "note": "四边卡扣结构，0 非流形边水密网格",
-    },
-    "thermo_h_shell.stl": {
-        "cat": "④ 独立温湿度计 · 紧凑外壳",
-        "title": "温湿度计无屏迷你底壳",
-        "use": "装 30×26 迷你温湿度计板 + 双磁铁",
-        "orient": "底面贴热床，无需旋转",
-        "support": "局部支撑（USB 孔 + 磁铁槽）",
-        "note": "最小体积方案（需单独绘制 30×26 PCB）",
-    },
-    "thermo_h_cover.stl": {
-        "cat": "④ 独立温湿度计 · 紧凑外壳",
-        "title": "温湿度计无屏迷你顶盖",
-        "use": "多孔进气格栅 + 四边卡扣",
-        "orient": "已翻面导出，外表面贴热床",
-        "support": "不需要",
-        "note": "外表面贴热床免支撑直接成型",
+        "note": "4 个连成一片，打完掰开",
     },
     "exp_gas.stl": {
-        "cat": "⑤ 扩展子板 · 3D 装配参考",
-        "title": "燃气扩展板 3D 模型",
-        "use": "MiCS-5524（CO / H2 / 乙醇 / 甲烷）",
-        "orient": "非 3D 打印件（PCB 装配校验模型）",
+        "title": "燃气扩展板",
+        "use": "MiCS-5524（CO / H2 / 乙醇）",
+        "orient": "不是打印件（是 PCB）",
         "support": "—",
-        "note": "插主板 J3（用 Pin1/5/6，堵 Pin7 防反插）",
+        "note": "插主板 J3，用 Pin1/5/6",
     },
     "exp_co2.stl": {
-        "cat": "⑤ 扩展子板 · 3D 装配参考",
-        "title": "真 CO2 扩展板 3D 模型",
-        "use": "STCC4（真 CO2 ppm 直读）",
-        "orient": "非 3D 打印件（PCB 装配校验模型）",
+        "title": "CO2 扩展板",
+        "use": "STCC4（真 CO2 ppm）",
+        "orient": "不是打印件（是 PCB）",
         "support": "—",
-        "note": "插主板 J3（用 Pin2/7/8，堵 Pin1/5/6 防反插）",
+        "note": "插主板 J3，用 Pin2/7/8，3.3V 供电",
     },
 }
 
@@ -207,22 +164,19 @@ def render_iso(verts, faces, size=460, pad=20):
 
 def part_card(stl_path, info, stats):
     """单个零件的样板图：左渲染 + 右信息"""
-    v, f = load_stl(stl_path)
-    iso = render_iso(v, f)
-
-    x0 = 510
-    W, H = 1140, 548
+    W, H = 1100, 520
     img = Image.new("RGB", (W, H), (24, 26, 30))
     d = ImageDraw.Draw(img)
-    img.paste(iso, (24, 44))
 
-    cat = info.get("cat", "")
-    if cat:
-        d.text((x0, 20), cat, font=font(15, True), fill=(110, 200, 240))
-    d.text((x0, 44), info["title"], font=font(32, True), fill=(238, 241, 245))
-    d.text((x0, 88), os.path.basename(stl_path),
-           font=font(17), fill=(130, 138, 148))
-    d.line((x0, 118, W - 30, 118), fill=(60, 64, 70), width=1)
+    v, f = load_stl(stl_path)
+    iso = render_iso(v, f)
+    img.paste(iso, (24, 30))
+
+    x0 = 520
+    d.text((x0, 30), info["title"], font=font(34, True), fill=(238, 241, 245))
+    d.text((x0, 78), os.path.basename(stl_path),
+           font=font(18), fill=(130, 138, 148))
+    d.line((x0, 112, W - 30, 112), fill=(60, 64, 70), width=1)
 
     if stats.get("is_pcb"):
         # PCB 件：显示板面积而不是"估重 PETG"
@@ -330,7 +284,7 @@ def main():
         made.append(out)
         print("  ->", os.path.basename(out))
 
-    # ---------- 版本样板图（动态读取 bom/costs.json 真实价格，杜绝手抄旧价与 CO□ 方块字）
+    # ---------- 版本样板图
     sys.path.insert(0, HERE)
     try:
         import make_mockup as mk
@@ -338,59 +292,38 @@ def main():
         print("  [warn] 无法导入 make_mockup:", e)
         return
 
-    costs_p = os.path.abspath(os.path.join(HERE, "..", "bom", "costs.json"))
-    boards = json.load(open(costs_p, encoding="utf-8"))["boards"]
-    b_u, b_p = boards["base"]["per_unit"], boards["base"]["per_board"]
-    g_u, g_p = boards["gas"]["per_unit"], boards["gas"]["per_board"]
-    c_u, c_p = boards["co2"]["per_unit"], boards["co2"]["per_board"]
-    t_u, t_p = boards["thermo"]["per_unit"], boards["thermo"]["per_board"]
-
     variants = [
-        ("display", "带屏主力版", "display.yaml / envmon_display.yaml · SHT40 + SGP40 + OLED",
+        ("带屏版", "display.yaml · SHT40 + SGP40",
          mk.render_device(with_screen=True),
-         ["显示屏：0.96\" SSD1306 OLED（直插板顶 J2，免剪脚）",
-          "显示：SNTP 时间日期 / 温湿度 / VOC 分级",
-          "按键：SW1 翻页(GPIO0) · SW2 长按5s清配网(GPIO1)",
-          "米家：envmon004 同步温湿度，envvoc 看 VOC 曲线",
-          f"PCBA：SMT ¥{b_u:.2f}/套（自焊纯元件 ¥{b_p:.2f}/片）"]),
-        ("headless", "无屏主力版", "headless.yaml / envmon_headless.yaml · SHT40 + SGP40",
+         ["显示屏：0.96\" OLED 128×64",
+          "显示：时间 / 温湿度 / VOC 分级",
+          "GPIO0/1：按键",
+          "成本：基础板 ¥31.22/套"]),
+        ("无屏版", "headless.yaml · SHT40 + SGP40",
          mk.render_device(with_screen=False),
-         ["无显示屏（与带屏版共用同一块 61×55 PCB，免焊 J2）",
-          "交互：状态蓝灯 + 本地网页 + 米家 App / 小爱语音",
-          "按键：SW2 长按 5s 清 WiFi 重新配网(GPIO1)",
-          "外壳：B 版 23 孔蜂窝格栅四边卡扣顶盖",
-          f"PCBA：SMT ¥{b_u:.2f}/套（自焊纯元件 ¥{b_p:.2f}/片）"]),
-        ("gas", "厨房燃气版", "gas.yaml / envmon_gas.yaml · 主板 + MiCS-5524 扩展板",
+         ["无显示屏（不显示时间）",
+          "靠 LED + 网页 + 米家看数据",
+          "GPIO0/1：按键",
+          "成本：基础板 ¥31.22/套"]),
+        ("燃气版", "gas.yaml · + MiCS-5524",
          mk.render_device(with_screen=False),
-         ["扩展：燃气子板插 J3（用 Pin1/5/6，堵 Pin7 防反插）",
-          "检测：CO / H2 / 乙醇 / 甲烷相对浓度趋势",
-          "引脚：GPIO0 读传感器 AO · GPIO1 控 MOS 加热",
-          "配网复位：Web 网页或 Home Assistant 软按钮复位",
-          f"PCBA：主板 + 燃气子板 ¥{g_u:.2f}/套（子板元件 ¥{g_p:.2f}）"]),
-        ("co2", "卧室真 CO2 版", "co2.yaml / envmon_co2.yaml · 主板 + STCC4 扩展板",
+         ["加燃气扩展板（插 J3）",
+          "检测：CO / H₂ / 乙醇",
+          "GPIO0：ADC 读 AO",
+          "GPIO1：MOS 加热使能",
+          "成本：基础板 + 燃气板 ¥20.42/套"]),
+        ("CO2 版", "co2.yaml · + STCC4",
          mk.render_device(with_screen=False),
-         ["扩展：CO2 子板插 J3（用 Pin2/7/8，堵 Pin1/5/6 防反插）",
-          "检测：STCC4 真 CO2 ppm（380-32000 ppm 直读）",
-          "按键：GPIO0/1 物理按键功能与基础版完全一致",
-          "云端：温湿度进米家 004，CO2 ppm 进巴法曲线/HA/看板",
-          f"PCBA：主板 + CO2子板 ¥{c_u:.2f}/套（子板元件 ¥{c_p:.2f}）"]),
-        ("water", "水槽漏水检测版", "water.yaml / envmon_water.yaml · 主板 J4 接不锈钢电极",
-         mk.render_device(with_screen=False),
-         ["扩展：无需额外打扩展板，J4 引出两根不锈钢探针",
-          "检测：GPIO0 内部上拉检测水浸导通 + 温湿度 + VOC",
-          "按键：SW2(GPIO1) 长按 5s 清配网正常可用",
-          "告警：envleak016 推送巴法云 / HA / 本地看板告警",
-          f"PCBA：仅主板 SMT ¥{b_u:.2f}/套 + ¥3 电极线"]),
-        ("thermo", "独立迷你温湿度计", "thermo_display / thermo_headless.yaml · 仅 SHT40",
-         mk.render_device(with_screen=True, show_voc=False),
-         ["定位：去掉 SGP40 与扩展口的超紧凑独立小板方案",
-          "尺寸：带屏 50×32mm（壳 54.7×36.7）/ 无屏 30×26mm",
-          "功能：SHT40 高精温湿度 + SNTP 时钟 + 米家 004",
-          "提示：仓库含完整 DXF/STL/BOM/固件（PCB 需单独布线）",
-          f"PCBA：SMT ¥{t_u:.2f}/套（自焊纯元件仅 ¥{t_p:.2f}/片）"]),
+         ["加 CO₂ 扩展板（插 J3）",
+          "检测：真 CO2 ppm（380-32000）",
+          "GPIO0/1：按键（与基础版一致）",
+          "米家 019 可直接显示 ppm",
+          "成本：基础板 + CO2板 ¥25.21/套"]),
     ]
-    for key, title, sub, dev, lines in variants:
+    for title, sub, dev, lines in variants:
         card = variant_card(title, sub, dev, lines)
+        key = {"带屏版": "display", "无屏版": "headless",
+               "燃气版": "gas", "CO2 版": "co2"}.get(title, title)
         out = os.path.join(VAR_DIR, "variant_" + key + ".png")
         card.save(out)
         made.append(out)

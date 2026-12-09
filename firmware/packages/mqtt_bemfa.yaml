@@ -3,11 +3,11 @@
 #
 #  数据流：设备 → bemfa.com:9501 → 米家「其他平台设备 → 巴法」
 #
-#  主题命名与米家云同步范围说明：
-#    envmon004   004 = 温湿度传感器（巴法云官方直连同步米家/小爱）  payload: #温度#湿度
-#    envvoc      普通 MQTT 主题（巴法云控制台折线图 / App / HA）    payload: JSON
-#    envleak016  漏水 MQTT 主题（巴法云控制台 / App / HA，非米家直连品类） payload: {"on":true,"leak":true}
-#    envair019   空气质量 MQTT 主题（巴法云控制台 / App / HA，非米家直连品类） payload: {"on":true,"co2":850}
+#  主题命名规则（后缀决定品类，改错就不同步米家）：
+#    envmon004   004 = 温湿度传感器    payload: #温度#湿度
+#    envvoc      普通主题              payload: JSON（VOC 折线图）
+#    envleak016  016 = 漏水传感器      payload: {"on":true,"leak":true}
+#    envair019   019 = 空气质量传感器  payload: {"on":true,"co2":850}
 #
 #  019 的字段是 co2/pm25/hcho，【没有 voc】。
 #  所以 VOC 只能走普通主题 envvoc，用巴法云折线图看。

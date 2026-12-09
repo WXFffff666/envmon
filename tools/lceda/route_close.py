@@ -142,10 +142,10 @@ def main():
             w = float(t.get("w") or R.DEFAULT_WIDTH)
             ring = max(1, int(math.ceil((w / 2 + R.CLEAR + R.EPS) / R.CELL)))
             # 用两端点连成的直线封格
-            path = [(R.Grid.cell_of(g, t["x1"], t["y1"])[0],
-                     R.Grid.cell_of(g, t["x1"], t["y1"])[1], int(t["layer"])),
-                    (R.Grid.cell_of(g, t["x2"], t["y2"])[0],
-                     R.Grid.cell_of(g, t["x2"], t["y2"])[1], int(t["layer"]))]
+            path = [(g.cell_of(t["x1"], t["y1"])[0],
+                     g.cell_of(t["x1"], t["y1"])[1], int(t["layer"])),
+                    (g.cell_of(t["x2"], t["y2"])[0],
+                     g.cell_of(t["x2"], t["y2"])[1], int(t["layer"]))]
             # 沿线取点，逐点封
             (i1, j1, L), (i2, j2, _L2) = path
             steps = max(abs(i2 - i1), abs(j2 - j1), 1)
@@ -156,15 +156,14 @@ def main():
         for v in vias:
             g.block_via((v.get("net") or "").strip() or "?",
                         float(v["x"]), float(v["y"]))
-
         new_ops, done = [], 0
         for net, p1, p2 in items[: a.max_per_round]:
             n = (net or "").strip()
             if not n:
                 continue
-            width = R.WIDTH.get(n, R.DEFAULT_WIDTH)
-            s = (R.Grid.cell_of(g, p1[0], p1[1])[0], R.Grid.cell_of(g, p1[0], p1[1])[1], 1)
-            e = (R.Grid.cell_of(g, p2[0], p2[1])[0], R.Grid.cell_of(g, p2[0], p2[1])[1], 1)
+            width = R.width_of(n)
+            s = (g.cell_of(p1[0], p1[1])[0], g.cell_of(p1[0], p1[1])[1], 1)
+            e = (g.cell_of(p2[0], p2[1])[0], g.cell_of(p2[0], p2[1])[1], 1)
             g.leg_ok = set()
             path = R.astar(g, s, e, n)
             if not path:
@@ -180,6 +179,10 @@ def main():
                 # path_to_segments 输出 0 段，于是以前什么都没画，飞线数就不动了。
                 # 这里直接在两个真实端点之间补一段 L 形短线 —— 两端都在本网络
                 # 焊盘上，属于合法短跳；仍然要过出口校验，压到别人焊盘就换一种 L。
+                #
+                # ⚠️ 校验要用**真实端点坐标**而不是格中心，并且只查"别的网络的焊盘"：
+                # 极短飞线（如 3V3 (2091.5,1097.4)→(2089.5,1094.5)，只差 3mil）的两端
+                # 都在本网络自己的焊盘上，按 31mil 间距去查会把本网络焊盘自己判成冲突。
                 for swap in (False, True):
                     a1, b1 = (p1, p2) if not swap else (p2, p1)
                     cand = []
@@ -193,11 +196,30 @@ def main():
                     if not cand:
                         continue
                     _bad, off2 = R.validate_segments(cand, pads)
+                    if off2:
+                        continue
+                    if violates_traces(cand, traces):
+                        continue
+                    segs = cand
+                    break
+                # L 形两个方向都不通时，退一步：直接连直线（两端都在本网络焊盘上，
+                # 斜线在 EDA 里合法，只是 DRC 可能报角度；先保证连通）
+                if not segs:
+                    cand = [{"net": n, "layer": 1, "x1": p1[0], "y1": p1[1],
+                             "x2": p2[0], "y2": p2[1], "width": width}]
+                    _bad, off2 = R.validate_segments(cand, pads)
                     if not off2 and not violates_traces(cand, traces):
                         segs = cand
-                        break
             if not segs:
                 print(f"   ✗ {n} {p1}→{p2} 补不通")
+                # 诊断：为什么 L 形和直线都不通
+                cand = [{"net": n, "layer": 1, "x1": p1[0], "y1": p1[1],
+                         "x2": p2[0], "y2": p2[1], "width": width}]
+                _b, _o = R.validate_segments(cand, pads)
+                if _o:
+                    print(f"       直线压到: {sorted(_b.get(n, []))}")
+                elif violates_traces(cand, traces):
+                    print("       直线撞已有走线")
                 continue
             ok, offenders = R.validate_segments(segs, pads)
             if offenders:
@@ -217,8 +239,8 @@ def main():
             else:
                 # 直接补的 L 形短线也要占位，避免后面的飞线压在它上面
                 for sg in segs:
-                    c1 = R.Grid.cell_of(g, sg["x1"], sg["y1"])
-                    c2 = R.Grid.cell_of(g, sg["x2"], sg["y2"])
+                    c1 = g.cell_of(sg["x1"], sg["y1"])
+                    c2 = g.cell_of(sg["x2"], sg["y2"])
                     steps = max(abs(c2[0] - c1[0]), abs(c2[1] - c1[1]), 1)
                     pts = [(int(round(c1[0] + (c2[0] - c1[0]) * k / steps)),
                             int(round(c1[1] + (c2[1] - c1[1]) * k / steps)), 1)

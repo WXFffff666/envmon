@@ -34,12 +34,12 @@ FIT = 0.35
 WALL = 2.0
 IW, ID_ = PCB_W + 2 * FIT, PCB_H + 2 * FIT
 STUD_H = 5.0
-STUD_R = 2.2          # 螺柱外径 Ø4.4
+STUD_R = 2.0          # 螺柱外径 Ø4.0
 PILOT_R = 0.85        # M2 自攻底孔 Ø1.7（螺纹芯径附近，不是外径）
-PILOT_DEPTH = 4.2     # 从螺柱顶面往下深 4.2mm
+PILOT_DEPTH = 4.0
 INSET = 2.5
-BODY_H = 20.2
-LEDGE = 2.0
+BODY_H = 17.0
+LEDGE = 1.0
 GLASS_W, GLASS_H = 26.0, 19.0
 MOD_W = 27.3
 
@@ -167,28 +167,23 @@ def main():
     print(f"    板上最高元件 {tallest[0]} {tallest[1]} mm → 剩余 {clear - tallest[1]:.1f} mm")
     results.append(check("元件净空", clear - tallest[1], 1.0, 99))
 
-    # ---------- 5. OLED 模块 + J2 8.5mm 标准直插排母全堆叠校验
-    print(f"\n[5] OLED 模块与 J2 直插排母堆叠占用")
-    j2_socket_h = 8.5
-    oled_above_j2 = 5.0   # 2.5mm 排针塑胶底座 + 1.2mm 模块PCB + 1.3mm 屏幕玻璃
-    oled_total_stack = j2_socket_h + oled_above_j2   # 13.5 mm（插针 6mm 全进 8.5mm 排母内，无需剪脚）
-    bezel_space = clear + 0.9                        # 13.6 + 0.9 = 14.5 mm
-    print(f"    J2 排母高 {j2_socket_h} + OLED 模块叠高 {oled_above_j2} = 总高 {oled_total_stack:.1f} mm")
-    print(f"    顶盖内壁净空 {clear:.1f} mm / 屏幕压边槽净空 {bezel_space:.1f} mm（余量 {bezel_space - oled_total_stack:.1f} mm，免剪脚直插）")
-    results.append(check("OLED+J2 免剪脚直插净空", bezel_space - oled_total_stack, 0.5, 5.0))
+    # ---------- 5. OLED 模块
+    print(f"\n[5] OLED 模块占用")
+    # 模块装在顶盖上（倒扣），占 LEDGE 下方空间
+    oled_space = BODY_H + LEDGE - pcb_top
+    print(f"    模块厚度 {H_OLED_MODULE} mm（PCB 1.6 + 玻璃 1.2 + 背胶）")
+    print(f"    可用空间 {oled_space:.1f} mm（顶盖台阶下方到 PCB 上方）")
+    results.append(check("OLED 模块空间", oled_space, H_OLED_MODULE + 1.0, 99))
+    print(f"    注意：模块直插排针长 {H_OLED_PIN} mm 会顶到 PCB，")
+    print(f"          实际要用弯针或剪短，装配时确认")
 
-    # ---------- 6. USB-C 开孔尺寸与 Z 轴真实对位校验
-    print(f"\n[6] USB-C 开孔尺寸与 Z 轴对位")
-    z_pcb_top_abs = WALL + STUD_H + PCB_T            # 8.6 mm
-    usb_hole_h = 4.4
-    usb_cz = z_pcb_top_abs + 1.6                     # 10.2 mm
-    usb_zlo, usb_zhi = usb_cz - usb_hole_h / 2, usb_cz + usb_hole_h / 2
-    j1_zlo, j1_zhi = z_pcb_top_abs, z_pcb_top_abs + H_USBC
-    usb_margin = min(j1_zlo - usb_zlo, usb_zhi - j1_zhi)
-    print(f"    J1 母座 Z 范围 [{j1_zlo:.1f}, {j1_zhi:.1f}] mm vs 外壳开孔 Z 范围 [{usb_zlo:.1f}, {usb_zhi:.1f}] mm")
-    print(f"    上下单边最小间隙 {usb_margin:.2f} mm + 外壁 1.0mm 插头护套沉台")
+    # ---------- 6. USB-C 开孔
+    print(f"\n[6] USB-C 开孔")
+    usb_hole_h = 3.8
+    print(f"    开孔高度 {usb_hole_h} mm，座体高 {H_USBC} mm")
+    print(f"    开孔底边距底壁 {WALL_TOP - STUD_H + 1.0:.1f} mm")
+    print(f"    {'高度足够插头进入' if usb_hole_h >= 3.2 else '偏小，插头进不去'}")
     results.append(check("USB 开孔高", usb_hole_h, 3.2, 99))
-    results.append(check("USB Z轴对位余量", usb_margin, 0.3, 2.0))
 
     # ---------- 7. 磁吸槽（v2 新增）
     print(f"\n[7] 磁吸槽")

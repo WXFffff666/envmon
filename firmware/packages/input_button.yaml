@@ -2,10 +2,15 @@
 #  input_button.yaml · 按键模块
 #
 #  SW2（GPIO1）：长按 5 秒清 WiFi 重新配网
-#  SW1（GPIO0）：短按翻页（当前只有一页，留给未来扩展）
+#  SW1（GPIO3）：短按翻页（当前只有一页，留给未来扩展）
 #
-#  ⚠️ 水位版仅占用 GPIO0，SW2（GPIO1）仍可正常用作配网键；
-#     燃气版同时占用 GPIO0/GPIO1，应改用 button_soft.yaml（Web/HA 端恢复出厂）。
+#  ⚠️ GPIO0/GPIO1 在燃气版/水位版被占用（ADC / MOS / 水位输入），
+#     所以这个模块不能和 sensor_mics.yaml / sensor_water.yaml 同时用。
+#     燃气版和水位版把 button_pin 改成 GPIO3 —— 板上 SW1 就接在 GPIO3，键真实存在。
+#
+#  硬件：SW1/SW2 是 TS-1187B-C，1-2 同极、3-4 同极；
+#  极A(1+2) 接 GPIO，极B(3+4) 接 GND。平时断开，按下导通到 GND，
+#  与下面的 INPUT_PULLUP + inverted 匹配。
 #
 #  依赖：core.yaml
 # ============================================================================

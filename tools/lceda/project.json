@@ -1,14 +1,14 @@
 {
- "note": "工程文档的权威 id 表。由 tools/lceda/reset_docs.js 的输出写入；plan_sch.py / verify_sch.py 一律读这里，不要硬编码。换工程或重建文档后必须同步更新。",
+ "note": "工程文档的权威 id 表。由 tools/lceda/probe.js / pcb_import.js 的回读写入；所有脚本一律读这里，不要硬编码。工程被重建后 UUID 会全部变化，必须同步更新。",
  "projectId": "1dd06fa70cc6204906fb909a20ff421e5b840c4f402c948c3946418397061741",
  "projectFriendlyName": "环境监测器 EnvMon-v3",
  "projectDir": "D:/Works/环境监测器 EnvMon-v3",
  "boardName": "EnvMon",
+ "boardUuid": "427a5f0583709b1c",
  "schematicName": "SCH-EnvMon",
  "schematicUuid": "2a4ed2f5872bf1fd",
  "pageName": "P1",
  "pageUuid": "8dc822ebd8ce40e1",
  "pcbName": "PCB-EnvMon",
- "pcbUuid": "4c58b10297fd4f24",
- "boardUuid": "427a5f0583709b1c"
+ "pcbUuid": "4c58b10297fd4f24"
 }

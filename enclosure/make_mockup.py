@@ -19,25 +19,25 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DEPS = os.path.abspath(os.path.join(HERE, "..", "..", ".deps"))
-if os.path.isdir(DEPS) and DEPS not in sys.path:
-    sys.path.insert(0, DEPS)
 OUT = os.path.join(HERE, "out")
 os.makedirs(OUT, exist_ok=True)
 
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
-# ---------------- 比例（与 make_case.py 65.7 × 59.7 × 24.2 mm 真实几何严格一致）
+# ---------------- 比例
+# 设备图用 10px/mm：OLED 128x64 屏幕在 5px/mm 下只有 130px 宽，
+# 128 个屏幕像素几乎 1:1，文字必然挤。10px/mm 下屏幕 260px，
+# 1 个屏幕像素 = 2.03 画布像素，文字才排得开。
+# 上墙图另用 WALL_PX_PER_MM（小比例），把小设备图缩放进去，
+# 这样设备与手机参照物仍然同比例。
 PX_PER_MM = 10.0
 WALL_PX_PER_MM = 4.0
 
-OW, OD = 65.7, 59.7            # 外壳真实外形 mm（61×55 主板 + FIT + WALL）
-OH = 24.2                      # 整机组装总厚 mm（底壳 22.2 + 顶盖 2.0）
+OW, OD = 65.7, 45.7            # 外壳 mm
 W, H = int(OW * PX_PER_MM), int(OD * PX_PER_MM)
 R = int(8.0 * PX_PER_MM)       # 圆角 R8
 
 GLASS_W, GLASS_H = 26.0, 19.0  # OLED 玻璃 mm
-OLED_OY_MM = 11.5              # OLED 中心位于板上半部 (39.0 - 27.5 = +11.5 mm)
 GX, GY = int(GLASS_W * PX_PER_MM), int(GLASS_H * PX_PER_MM)
 
 FONT_DIR = r"C:\Windows\Fonts"
@@ -76,8 +76,7 @@ def mono(size):
 
 
 def draw_oled(d, x, y, t="26.5", h=58, voc=112,
-              time_str="14:01:22", date_str="12/07", voc_label="GOOD",
-              show_voc=True):
+              time_str="14:01:22", date_str="12/07", voc_label="GOOD"):
     """按 display.yaml 的真实布局画 OLED。
 
     关键：字体大小和坐标都用同一个基准 U（按屏幕宽度算），
@@ -108,20 +107,16 @@ def draw_oled(d, x, y, t="26.5", h=58, voc=112,
         d.rectangle((bx + 1, by + 1, bx + 1 + fw, by + bh - 1),
                     fill=(90, 200, 255))
 
-    # VOC 分级（独立温湿度计无 SGP40 时显示联网状态）
-    if show_voc:
-        col = {"GOOD": (90, 220, 130), "FAIR": (230, 210, 90),
-               "POOR": (240, 150, 70), "BAD": (240, 90, 70),
-               "VERY BAD": (220, 60, 60), "WARMUP": (140, 150, 160)}.get(
-            voc_label, (200, 200, 200))
-        d.text(P(2, 51), f"VOC {voc} {voc_label}", font=font(10 * U), fill=col)
-    else:
-        d.text(P(2, 51), "TH ONLY · WIFI OK", font=font(10 * U), fill=(90, 220, 130))
+    # VOC 分级
+    col = {"GOOD": (90, 220, 130), "FAIR": (230, 210, 90),
+           "POOR": (240, 150, 70), "BAD": (240, 90, 70),
+           "VERY BAD": (220, 60, 60), "WARMUP": (140, 150, 160)}.get(
+        voc_label, (200, 200, 200))
+    d.text(P(2, 51), f"VOC {voc} {voc_label}", font=font(10 * U), fill=col)
 
 
 def render_device(with_panel=False, with_screen=True,
                   t="26.5", h=58, voc=112, voc_label="GOOD",
-                  show_voc=True,
                   body=(244, 244, 242), edge=(205, 205, 202),
                   panel=(250, 250, 248)):
     """单个设备正面图（透明底，便于合成）"""
@@ -158,7 +153,7 @@ def render_device(with_panel=False, with_screen=True,
 
     if with_screen:
         gx0 = pad + (W - GX) // 2
-        gy0 = pad + int((OD / 2 - OLED_OY_MM) * PX_PER_MM) - GY // 2
+        gy0 = pad + (H - GY) // 2
         st = max(2, int(1.2 * PX_PER_MM))      # 内凹台阶
         # 台阶面（比玻璃大 2.4mm）
         d.rectangle((gx0 - st, gy0 - st, gx0 + GX + st, gy0 + GY + st),
@@ -172,8 +167,7 @@ def render_device(with_panel=False, with_screen=True,
                fill=(240, 240, 236, 255), width=1)
         d.line((gx0 + GX + st, gy0 - st, gx0 + GX + st, gy0 + GY + st),
                fill=(240, 240, 236, 255), width=1)
-        draw_oled(d, gx0, gy0, t=t, h=h, voc=voc, voc_label=voc_label,
-                  show_voc=show_voc)
+        draw_oled(d, gx0, gy0, t=t, h=h, voc=voc, voc_label=voc_label)
     else:
         # 无屏：进气格栅
         for cx in range(-3, 4):
@@ -190,23 +184,15 @@ def render_device(with_panel=False, with_screen=True,
         rr = 1.6 * PX_PER_MM
         d.ellipse((px - rr, py - rr, px + rr, py + rr), fill=(90, 220, 130, 255))
 
-    # 传感器进气孔（带屏版右侧 2x5，与 make_case.py y=+3.5mm 对齐正对 U2/U3）
+    # 传感器进气孔（带屏版右侧 2x5）
     if with_screen:
         for cx in range(2):
             for cy in range(-2, 3):
-                px = pad + W / 2 + (21.5 + cx * 4.2) * PX_PER_MM
-                py = pad + H / 2 - (3.5 + cy * 4.2) * PX_PER_MM
+                px = pad + W / 2 + (25.5 + cx * 4.2) * PX_PER_MM
+                py = pad + H / 2 + cy * 4.2 * PX_PER_MM
                 rr = 1.0 * PX_PER_MM
                 d.ellipse((px - rr, py - rr, px + rr, py + rr),
                           fill=(40, 42, 46, 255))
-
-    # 右下角 2 个顶按导孔（正对 SW2 y=16.22 与 SW1 y=8.22）
-    for sw_y in (16.22 - 27.5, 8.22 - 27.5):
-        px = pad + W / 2 + (56.0 - 30.5) * PX_PER_MM
-        py = pad + H / 2 - sw_y * PX_PER_MM
-        rr = 1.3 * PX_PER_MM
-        d.ellipse((px - rr, py - rr, px + rr, py + rr),
-                  fill=(55, 58, 64, 255), outline=(195, 195, 190, 255), width=1)
     return img
 
 
@@ -282,8 +268,8 @@ def render_wall():
     d.line((x, my - dev_h // 2, x, my + dev_h // 2), fill=(90, 94, 100), width=2)
     for yy in (my - dev_h // 2, my + dev_h // 2):
         d.line((x - 7, yy, x + 7, yy), fill=(90, 94, 100), width=2)
-    d.text((x + 14, my - 26), f"{OD:.1f} mm", font=f2, fill=(70, 74, 80))
-    d.text((x + 14, my + 6), f"厚 {OH:.1f} mm", font=f3, fill=(110, 114, 120))
+    d.text((x + 14, my - 26), "45.7 mm", font=f2, fill=(70, 74, 80))
+    d.text((x + 14, my + 6), "厚 21 mm", font=f3, fill=(110, 114, 120))
 
     d.text((px0 + 18, py0 + ph_h + 14), "手机 6.7\"（72 mm 宽）",
            font=f3, fill=(110, 114, 120))
@@ -298,7 +284,7 @@ def render_compare():
     上行：两个版本并排（缩小到 0.55）
     下行：三种 VOC 状态（缩小到 0.42），互不重叠
     """
-    W_IMG, H_IMG = 1560, 1180
+    W_IMG, H_IMG = 1560, 1000
     img = Image.new("RGB", (W_IMG, H_IMG), (38, 40, 44))
     d = ImageDraw.Draw(img)
 
@@ -307,7 +293,7 @@ def render_compare():
     f3 = font(17)
 
     # ---------- 上行：两个版本
-    k1 = 0.52
+    k1 = 0.55
     a = render_device(with_panel=False, with_screen=True)
     b = render_device(with_panel=False, with_screen=False)
     a = a.resize((int(a.width * k1), int(a.height * k1)), Image.LANCZOS)

@@ -5,7 +5,7 @@
 #  无显示屏 → 不显示时间（SNTP 仍在跑，只用于给上报数据打时间戳）
 #  靠 LED + 网页 + 米家看数据
 #
-#  ⚠️ GPIO0/GPIO1 用作按键，与 gas.yaml / water.yaml 不能混刷。
+#  ⚠️ SW2(GPIO1) 是配网键、SW1(GPIO3) 是翻页键，与 gas.yaml / water.yaml 不能混刷。
 #
 #  编译： esphome run firmware/headless.yaml
 # ============================================================================

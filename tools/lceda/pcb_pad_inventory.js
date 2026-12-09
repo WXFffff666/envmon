@@ -26,24 +26,7 @@ try {
   }
 } catch (e) { out.errors.push('boardLine: ' + String(e.message || e)); }
 
-// 位号映射（先读器件，以便按焊盘图元 ID 前 16 位反查所属器件位号 componentRef）
-const desByHead = {};
-try {
-  const comps = await eda.pcb_PrimitiveComponent.getAll();
-  out.components = (comps || []).map(c => {
-    const id = val(c, 'getState_PrimitiveId');
-    const designator = val(c, 'getState_Designator');
-    if (id && designator) desByHead[String(id).slice(0, 16)] = designator;
-    return {
-      id,
-      designator,
-      x: val(c, 'getState_X'),
-      y: val(c, 'getState_Y'),
-    };
-  });
-} catch (e) { out.errors.push('components: ' + String(e.message || e)); }
-
-// 焊盘：先拿全部 id，再逐个取状态，并补上所属器件位号 componentRef
+// 焊盘：先拿全部 id，再逐个取状态
 try {
   const ids = await eda.pcb_PrimitivePad.getAllPrimitiveId();
   const all = await eda.pcb_PrimitivePad.getAll();
@@ -52,13 +35,10 @@ try {
   for (const id of ids || []) {
     const p = byId[id];
     if (!p) continue;
-    const parentId = val(p, 'getState_ParentComponentPrimitiveId') || null;
-    const compRef = (parentId && desByHead[String(parentId).slice(0, 16)])
-      || desByHead[String(id).slice(0, 16)] || null;
+    const parentId = val(p, 'getState_ParentComponentPrimitiveId');
     out.pads.push({
       id,
-      parentId,
-      componentRef: compRef,
+      parentId: parentId || null,
       number: val(p, 'getState_PadNumber'),
       x: val(p, 'getState_X'),
       y: val(p, 'getState_Y'),
@@ -71,6 +51,17 @@ try {
     });
   }
 } catch (e) { out.errors.push('pads: ' + String(e.message || e)); }
+
+// 位号映射
+try {
+  const comps = await eda.pcb_PrimitiveComponent.getAll();
+  out.components = (comps || []).map(c => ({
+    id: val(c, 'getState_PrimitiveId'),
+    designator: val(c, 'getState_Designator'),
+    x: val(c, 'getState_X'),
+    y: val(c, 'getState_Y'),
+  }));
+} catch (e) { out.errors.push('components: ' + String(e.message || e)); }
 
 out.counts = { pads: out.pads.length, components: (out.components || []).length };
 return out;

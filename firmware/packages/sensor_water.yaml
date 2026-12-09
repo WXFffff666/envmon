@@ -46,7 +46,7 @@ binary_sensor:
           topic: "${topic_leak}/up"
           payload: '{"on":true,"leak":true,"err":"none"}'
           qos: 0
-          retain: true        # 保留消息，巴法云/订阅端重连即可看到最新报警状态
+          retain: true        # 保留消息，米家打开就能看到上次报警
     on_release:
       - logger.log:
           format: "water leak cleared"
